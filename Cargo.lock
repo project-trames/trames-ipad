@@ -897,7 +897,7 @@ dependencies = [
 
 [[package]]
 name = "trames-cli"
-version = "1.5.4"
+version = "1.6.0"
 dependencies = [
  "serde_json",
  "trames-cli-common",
@@ -920,14 +920,14 @@ dependencies = [
 
 [[package]]
 name = "trames-compute"
-version = "1.5.4"
+version = "1.6.0"
 dependencies = [
  "trames-host-compute",
 ]
 
 [[package]]
 name = "trames-core"
-version = "1.5.4"
+version = "1.6.0"
 dependencies = [
  "parking_lot",
  "serde_json",
@@ -953,7 +953,7 @@ dependencies = [
 
 [[package]]
 name = "trames-cpu"
-version = "1.5.4"
+version = "1.6.0"
 dependencies = [
  "trames-interpreter",
  "trames-memory",
@@ -999,7 +999,7 @@ version = "1.3.0"
 
 [[package]]
 name = "trames-ffi"
-version = "1.5.4"
+version = "1.6.0"
 dependencies = [
  "libc",
  "serde",

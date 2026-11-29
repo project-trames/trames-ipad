@@ -88,7 +88,7 @@ Trames separates **Linux OS semantics**, **instruction execution**, and **host p
 - iPad running **iPadOS 17.0 or later** (Apple Silicon M-series or A12X/A12Z+ recommended).
 
 ### App Store & TestFlight (In Preparation)
-App Store and TestFlight distribution is currently being prepared (see [`docs/legal/app-store-drafts/`](docs/legal/app-store-drafts/) for the licensing, privacy, and review drafts).
+App Store and TestFlight distribution is currently being prepared.
 
 ### Sideloading Pre-Built IPAs
 Until the App Store release is live, unsigned `.ipa` builds are published on [GitHub Releases](https://github.com/project-trames/trames-ipad/releases/latest):

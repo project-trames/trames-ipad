@@ -44,15 +44,28 @@ final class EnvironmentManagerTests:XCTestCase {
         app.terminate()
     }
     func testEnglishConfigurationAndroidAndCreationSheetInPortrait() {
-        let app=launch("en");manager(app,"Environments & Settings");choose(app,"android");app.buttons["environment-tab-configuration"].tap()
+        let app=launch("en");manager(app,"Environments & Settings")
+        #if TRAMES_ENABLE_ANDROID
+        choose(app,"android");app.buttons["environment-tab-configuration"].tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label ENDSWITH %@","Android init")).firstMatch.waitForExistence(timeout:5),app.debugDescription)
         XCTAssertFalse(app.textFields["environment-cwd"].exists)
         app.buttons["environment-tab-permissions"].tap()
         XCTAssertTrue(app.switches["environment-permission-clipboard"].waitForExistence(timeout:5),app.debugDescription)
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@","Mac Only")).firstMatch.exists)
+        #else
+        choose(app,"debian");app.buttons["environment-tab-configuration"].tap()
+        XCTAssertTrue(app.textFields["environment-cwd"].waitForExistence(timeout:5),app.debugDescription)
+        app.buttons["environment-tab-permissions"].tap()
+        XCTAssertTrue(app.switches["environment-permission-clipboard"].waitForExistence(timeout:5),app.debugDescription)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@","Mac Only")).firstMatch.exists)
+        #endif
         XCUIDevice.shared.orientation = .portrait
         let new=app.buttons["create-linux-environment"]
-        if !new.isHittable {app.navigationBars.buttons.firstMatch.tap()}
+        if !new.isHittable {
+            let showSidebar=app.buttons["Show Sidebar"].firstMatch
+            if showSidebar.exists {showSidebar.tap()} else {app.navigationBars.buttons.firstMatch.tap()}
+            XCTAssertTrue(new.waitForExistence(timeout:5),app.debugDescription)
+        }
         new.tap();XCTAssertTrue(app.textFields["environment-name"].waitForExistence(timeout:8),app.debugDescription)
         app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Distribution")).firstMatch.tap();app.buttons["Alpine"].firstMatch.tap()
         let name=app.textFields["environment-name"];name.tap();name.typeText(String(repeating:XCUIKeyboardKey.delete.rawValue,count:6)+"UI Alpine")

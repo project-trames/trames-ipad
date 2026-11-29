@@ -378,3 +378,7 @@
 "恢复为用户主目录" = "Reset to User Home";
 "语言" = "Language";
 "仅改变 Trames 界面，不改变环境内应用的主题或语言设置。" = "Only changes the Trames interface, without affecting guest themes or locale settings.";
+"添加" = "Add";
+"编辑" = "Edit";
+"删除" = "Delete";
+"重试" = "Retry";

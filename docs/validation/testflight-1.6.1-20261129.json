@@ -1,0 +1,46 @@
+{
+  "version": "1.6.1",
+  "build": "52",
+  "bundle_id": "org.trames.Trames",
+  "source_commit": "d6765c97d8579fa63ac1fac332ef76ab55828cb3",
+  "runtime_revision": "696a454fa3f016d44ac57d3c13edadb670006e2c",
+  "cli_revision": "978a7151472299ca9793ba27954df1b3d18d1a1f",
+  "uploaded_at": "2026-11-29T16:34:50+08:00",
+  "delivery_uuid": "1576ec72-b69b-44b8-ba60-21f3f0fc8e35",
+  "xcode_export_exit_code": 0,
+  "apple_delivery_result": "UPLOAD SUCCEEDED with no errors",
+  "backend_status_at_receipt": "Uploaded package is processing.",
+  "external_testing_allowed": true,
+  "shipping_bundles": [
+    {
+      "bundle": "org.trames.Trames",
+      "version": "1.6.1",
+      "build": "52",
+      "device_families": [
+        2
+      ],
+      "privacy_manifest": true,
+      "signature": "verified"
+    },
+    {
+      "bundle": "org.trames.Trames.FileProvider",
+      "version": "1.6.1",
+      "build": "52",
+      "device_families": [
+        2
+      ],
+      "privacy_manifest": true,
+      "signature": "verified"
+    },
+    {
+      "bundle": "org.trames.Trames.ShareExtension",
+      "version": "1.6.1",
+      "build": "52",
+      "device_families": [
+        2
+      ],
+      "privacy_manifest": true,
+      "signature": "verified"
+    }
+  ]
+}

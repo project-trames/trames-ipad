@@ -1,0 +1,15 @@
+--- a/MoltenVK/MoltenVK/GPUObjects/MVKImage.mm
++++ b/MoltenVK/MoltenVK/GPUObjects/MVKImage.mm
+@@ -502,6 +502,12 @@
+ 
+ 	auto& mtlFeats = getMetalFeatures();
+     bool usesTexelBuffer = (isMemoryHostAccessible() || mtlFeats.placementHeaps) && _image->_isLinear && !_image->getIsCompressed(); // Applicable memory layout
++#if MVK_OS_SIMULATOR
++    // MTLSimBuffer only permits linear texture views of private buffers. Keep
++    // host-visible linear images on the existing standalone texture path, whose
++    // flush/pull operations preserve mapped Vulkan memory contents.
++    usesTexelBuffer = usesTexelBuffer && !isMemoryHostAccessible();
++#endif
+ 
+     if (_image->_isLinearForAtomics || (usesTexelBuffer && mtlFeats.placementHeaps)) {
+         if (usesTexelBuffer && _deviceMemory->ensureMTLBuffer()) {

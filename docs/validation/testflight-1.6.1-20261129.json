@@ -42,5 +42,20 @@
       "privacy_manifest": true,
       "signature": "verified"
     }
-  ]
+  ],
+  "beta_review": {
+    "submitted_date": "2026-11-29",
+    "status_observed": "Waiting for Review",
+    "status_observed_zh": "\u6b63\u5728\u7b49\u5f85\u5ba1\u6838",
+    "external_group": "External Beta",
+    "external_group_id": "b965e738-137d-4281-b52d-3f384b02c532",
+    "internal_group": "Internal Testing",
+    "internal_group_id": "d35c3e89-e6b6-448c-a594-bfa23936796e",
+    "automatic_tester_notifications": false,
+    "tester_count": 0,
+    "public_link_created": false,
+    "encryption_algorithm_answer": "Standard encryption algorithms outside or alongside Apple OS encryption",
+    "france_distribution_answer": false,
+    "what_to_test": "Please test the core Trames experience as a local Linux workspace on your iPad:\n\n1. Linux environments: Initialize Alpine Linux, create a Debian 13 environment, install packages, and try your usual Linux command-line and developer tools. Optionally test importing a custom ARM64 rootfs.\n2. Terminal and workspace: Test text input, touch selection, hardware keyboard shortcuts, multiple terminal tabs, and detaching, moving, resizing, and docking floating windows.\n3. Built-in browser: Start a local web server in Linux, check local port discovery, and preview the server in the built-in browser.\n4. Files and sharing: Browse and edit environment files in the iPadOS Files app, read and write the shared folder, mount a selected folder, and import files using the Share Sheet.\n5. Graphics: If you use graphical Linux applications, test Wayland/Xwayland windows, optional Vulkan rendering, keyboard and pointer input, and clipboard interaction.\n6. Settings: Check per-environment configuration, CPU and memory settings, English/Simplified Chinese language switching, and light/dark appearance.\n7. Lifecycle and persistence: Switch away from Trames and return to check session recovery. Relaunch the app and confirm that environment settings and files persist.\n\nPlease report crashes, compatibility problems, unresponsive behavior, or file-sharing issues. Include your iPad model, iPadOS version, Linux distribution, relevant configuration, and steps to reproduce the problem."
+  }
 }

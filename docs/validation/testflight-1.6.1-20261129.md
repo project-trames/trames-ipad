@@ -43,3 +43,32 @@ ignored `target/testflight-1.6.1-20261129/`. The final archive is
 `Trames-ipad.xcarchive`. Xcode distribution logs are local only because they
 may include authentication material. See the
 [machine-readable delivery summary](testflight-1.6.1-20261129.json).
+
+## Beta review submission — 2026-11-29
+
+After Apple finished processing, build 1.6.1 (52) appeared in Firefox's
+TestFlight page. The owner chose to exclude France for this distribution.
+The encryption questionnaire was completed with standard encryption outside
+or alongside Apple OS encryption, based on the archived app's vendored
+OpenSSL AES acceleration; France distribution was answered No. The build
+then changed from missing export compliance to Ready to Submit.
+
+An empty `Internal Testing` group was created with automatic distribution
+disabled, followed by the `External Beta` group. Build 1.6.1 (52) was added
+to the external group and submitted to TestFlight App Review. Firefox visibly
+confirmed **Waiting for Review / 正在等待审核**. Automatic tester notifications
+were disabled; there were no testers and no public invitation link was created.
+
+The owner specified that this initial TestFlight should test Trames's general
+product functions. The submitted What to Test text therefore covers Linux
+environments and package workflows, terminals and floating windows, the built-in
+browser, Files/mounts/Share Sheet, Wayland/Xwayland/Vulkan, settings/language/theme,
+and lifecycle/persistence. It contains no IP_TOS-specific regression request.
+The saved build text was reopened and verified after submission. The existing
+Beta App Description already described the general product and was left intact.
+
+The exact submitted test text is included in the machine-readable summary;
+a local plain-text copy is at
+`target/testflight-1.6.1-20261129/what-to-test-general.txt`. Contact details and
+authentication data are omitted from this record. This submission is awaiting
+Apple's review and is not an approval or a public tester launch.

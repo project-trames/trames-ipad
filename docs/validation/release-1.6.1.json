@@ -1,0 +1,100 @@
+{
+  "version": "1.6.1",
+  "build": "52",
+  "date": "2026-11-29",
+  "runtime_revision": "696a454fa3f016d44ac57d3c13edadb670006e2c",
+  "runtime_fix_commit": "fa89defe",
+  "mac_paired_pin_commit": "fc90d71",
+  "validation": {
+    "apple_network_tests": 238,
+    "linux_network_tests": 238,
+    "original_openssh_connections": 8,
+    "apple_linux_clippy": "passed",
+    "ios_device_release": "passed",
+    "ios_simulator_release": "passed",
+    "dependency_notices": "139 reviewed dependencies / 117 original notice texts",
+    "simulator_smoke": {
+      "unique_passed_tests": 5,
+      "initial_passes_reused": 3,
+      "english_chinese_ui_retry_passes": 2,
+      "failed_tests_remaining": 0,
+      "note": "The initial English UI failure expected the old New Terminal button label. Both UI language assertions now match the existing New / \u65b0\u5efa menu. Product UI code was unchanged."
+    }
+  },
+  "device": {
+    "model": "iPad Air 11-inch (M3)",
+    "bundle_id": "org.trames.Trames",
+    "installed_version": "1.6.1",
+    "installed_build": "52",
+    "in_place_install": true,
+    "launch": "passed",
+    "process_recheck": "passed",
+    "extensions": [
+      "org.trames.Trames.FileProvider",
+      "org.trames.Trames.ShareExtension"
+    ]
+  },
+  "package": {
+    "file": "Trames-1.6.1-build52-unsigned.ipa",
+    "bytes": 36414810,
+    "sha256": "5d5721bde39c69f2c3cdd36f6397bc8fcd1dc3673d4700c641d69825699c6d1e",
+    "bundles": 3,
+    "signature_and_profile_removed": true,
+    "signed_unsigned_code_matches": [
+      {
+        "bundle_id": "org.trames.Trames",
+        "text_sha256": "6c49ae0f6ebe1c7cbcfb7425779e2a17ec3b38b3946ef7c3c046faad034b1204"
+      },
+      {
+        "bundle_id": "org.trames.Trames.FileProvider",
+        "text_sha256": "11fa5c9ee8d9e5b97ffd6a3975d1bb72478afbda5b8ea5d307072aec0020e619"
+      },
+      {
+        "bundle_id": "org.trames.Trames.ShareExtension",
+        "text_sha256": "248486700ad6950e0851f7a72a9b605e6fa2fd54b02725c00d35e03fd27733ff"
+      }
+    ],
+    "package_matches_prepared_unsigned_bundles": true,
+    "negative_metadata_checks_passed": 3
+  },
+  "package_negative_checks": [
+    "mismatched Share extension version rejected",
+    "mismatched Share extension app group rejected",
+    "unsupported extension point rejected"
+  ],
+  "scope": "SSH TCP IPv4 IP_TOS and IPv6 IPV6_TCLASS, original worker/native controls, virtual packet headers, inheritance and native gateway updates; no new coordinator thread.",
+  "limits": [
+    "No new full gVisor sweep.",
+    "Device acceptance covers installation and startup; the eight original SSH command sessions ran on the Apple host interpreter.",
+    "Public IPA is unsigned; the matching development-signed build was installed on the connected iPad."
+  ],
+  "source_archives": {
+    "musl-hybrid-1.2.5-source.tar.gz": {
+      "sha256": "9c9fbc8238ecf35d9812d52643fa22d833ad22b862ea68e43fd2064625ae2565",
+      "bytes": 1603944,
+      "entries": 46
+    },
+    "vulkan-native-upstream-source.tar.gz": {
+      "sha256": "1e402b77f0508708511f66cde84c11ceaa97ef60d6c6423f260c98e8dc3a4756",
+      "bytes": 14304354,
+      "entries": 40
+    },
+    "mesa-egl-25.1.9-source.tar.gz": {
+      "sha256": "b8c5838307778fdefbf38c2d98fad2f4e3174d630bcbe677756f3be70e5b70ff",
+      "bytes": 47260652,
+      "entries": 8
+    },
+    "xwayland-launcher-source.tar.gz": {
+      "sha256": "2e3e8e02a419b4914396ee27ec88d685eadb30bf02064d128e3528cd1cbf80d9",
+      "bytes": 13536,
+      "entries": 3
+    },
+    "xwayland-native-source.tar.gz": {
+      "sha256": "0273f596da5c73748ffec090782157b972305a316881a77f2c0875100e9f664c",
+      "bytes": 1333483,
+      "entries": 10
+    }
+  },
+  "package_gate_correction": "The release packager now validates File Provider and Share extension metadata separately; version, app group, extension point, Mach-O and notices checks remain enforced.",
+  "release_url": "https://github.com/project-trames/trames-ipad/releases/tag/v1.6.1"
+}

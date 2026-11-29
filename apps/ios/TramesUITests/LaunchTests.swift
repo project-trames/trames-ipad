@@ -32,10 +32,10 @@ final class LaunchTests: XCTestCase {
         XCTAssertFalse(app.staticTexts[language == "en" ? "本地内存" : "Local Memory"].exists)
     }
     func testEnglishApplicationLanguage() {
-        checkLanguage("en",actions:"New Terminal",manager:"Environments & Settings",generalSettings:"General Settings",appearance:"Appearance",done:"Done")
+        checkLanguage("en",actions:"New",manager:"Environments & Settings",generalSettings:"General Settings",appearance:"Appearance",done:"Done")
     }
     func testChineseApplicationLanguage() {
-        checkLanguage("zh-Hans",actions:"新建终端",manager:"环境与设置",generalSettings:"通用设置",appearance:"外观",done:"完成")
+        checkLanguage("zh-Hans",actions:"新建",manager:"环境与设置",generalSettings:"通用设置",appearance:"外观",done:"完成")
     }
     func testWorkspaceTabsDetachDockAndTerminalTitleRemainsVisible() {
         let app=launchApp(["--workspace-ui-acceptance"])

@@ -57,10 +57,17 @@ def package(app: Path, output: Path) -> None:
         if metadata.get("CFBundleSupportedPlatforms") != ["iPhoneOS"]:
             raise ValueError("Only an iPhoneOS device extension can be packaged")
         provider = metadata.get("NSExtension", {})
-        if provider.get("NSExtensionPointIdentifier") != "com.apple.fileprovider-nonui" or not provider.get("NSExtensionPrincipalClass"):
-            raise ValueError("Missing File Provider extension metadata")
-        if not info.get("TramesAppGroup") or provider.get("NSExtensionFileProviderDocumentGroup") != info["TramesAppGroup"]:
-            raise ValueError("File Provider must use the app's configured shared group")
+        point = provider.get("NSExtensionPointIdentifier")
+        if not provider.get("NSExtensionPrincipalClass"):
+            raise ValueError("Missing extension principal class")
+        if point == "com.apple.fileprovider-nonui":
+            if not info.get("TramesAppGroup") or provider.get("NSExtensionFileProviderDocumentGroup") != info["TramesAppGroup"]:
+                raise ValueError("File Provider must use the app's configured shared group")
+        elif point == "com.apple.share-services":
+            if not info.get("TramesAppGroup") or metadata.get("TramesAppGroup") != info["TramesAppGroup"]:
+                raise ValueError("Share extension must use the app's configured shared group")
+        else:
+            raise ValueError("Unsupported extension point: " + str(point))
         executable = metadata.get("CFBundleExecutable", "")
         if not executable or Path(executable).name != executable:
             raise ValueError("Invalid extension executable")

@@ -13,6 +13,7 @@ struct EnvironmentManagerView: View {
     let initialDestination: ManagerDestination?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = "system"
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     @StateObject private var editor = EnvironmentEditor()
     @State private var selected: ManagerDestination?
     @State private var creating = false
@@ -211,6 +212,7 @@ struct EnvironmentManagerView: View {
 private struct AppSettingsContent: View {
     @ObservedObject var workspace: WorkspaceModel
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = "system"
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     @State private var collectingAndroidDiagnostics = false
     @State private var androidDiagnosticsURL: URL?
     @State private var diagnosticsError: String?
@@ -223,7 +225,12 @@ private struct AppSettingsContent: View {
                         Text(L10n.text(style.title)).tag(style.rawValue)
                     }
                 }.accessibilityIdentifier("interface-style")
-                Text(L10n.text("仅改变 Trames 界面，不改变环境内应用的主题。")).font(.caption).foregroundStyle(.secondary)
+                Picker(L10n.text("语言"), selection: $appLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language.rawValue)
+                    }
+                }.accessibilityIdentifier("app-language")
+                Text(L10n.text("仅改变 Trames 界面，不改变环境内应用的主题或语言设置。")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L10n.text("内存与后台")) {
                 let available = WorkspaceModel.currentAvailableMemoryBytes()

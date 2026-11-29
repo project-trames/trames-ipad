@@ -376,3 +376,5 @@
 "跟随登录用户" = "Follow Login User";
 "留空时自动读取 /etc/passwd 中该用户的登录 Shell 与主目录（例如 Debian 默认 bash，chsh 修改后新终端即生效）。" = "When empty, automatically uses the login user's shell and home directory from /etc/passwd (e.g. bash on Debian; changes via chsh take effect in new terminals).";
 "恢复为用户主目录" = "Reset to User Home";
+"语言" = "Language";
+"仅改变 Trames 界面，不改变环境内应用的主题或语言设置。" = "Only changes the Trames interface, without affecting guest themes or locale settings.";

@@ -5,6 +5,7 @@ import TramesKit
 struct TramesApp: App {
     @StateObject private var workspace = WorkspaceModel()
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = "system"
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
@@ -14,6 +15,7 @@ struct TramesApp: App {
             }
                 .ignoresSafeArea(.keyboard)
                 .preferredColorScheme((InterfaceStyle(rawValue:interfaceStyle) ?? .system).colorScheme)
+                .environment(\.locale, (AppLanguage(rawValue: appLanguage) ?? .system).locale)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .inactive { workspace.inactive() }
                     else if phase == .background { workspace.background() }
@@ -24,6 +26,7 @@ struct TramesApp: App {
 }
 struct WorkspaceView: View {
     @ObservedObject var workspace: WorkspaceModel
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     #if TRAMES_ENABLE_PIP
     @ObservedObject private var pictureInPicture:WindowPictureInPicture
     init(workspace:WorkspaceModel) {self.workspace=workspace;self.pictureInPicture=workspace.pictureInPicture}

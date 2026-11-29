@@ -37,10 +37,10 @@ Trames turns your iPad into a local ARM64 Linux terminal and graphical workspace
 
 - **Multiple Local Linux Environments**: Start immediately with **Alpine Linux**, add **Debian 13** (shell or systemd), or import a custom ARM64 `tar`/`tar.gz` rootfs—each with persistent storage, independent package state, and a per-environment TOML profile.
 - **Standard Developer Toolchains**: Run unmodified ARM64 Linux tools including Git, OpenSSH, Vim/Neovim, Python, Node.js, Clang, GCC, Make, and CMake. Works offline once an environment is initialized.
-- **Multi-Tab Terminal & Floating Workspace**: SwiftTerm-based terminal with Unicode, true color, touch selection, hardware keyboard support, customizable extra keys, detachable floating windows, and Picture-in-Picture window preview.
-- **iPadOS Files & USB Integration**: Browse and edit regular files inside your Linux environments directly from the iPadOS **Files** app via the bundled File Provider extension, or transfer files through the in-app **Files** panel (`+ → Files`) and USB File Sharing.
-- **Optional Wayland & Vulkan Graphics**: Built-in Wayland compositor and Xwayland bridge that renders graphical Linux windows directly into iPadOS tabs or floating windows via Metal (MoltenVK), with hardware keyboard, pointer, and text clipboard support.
-- **Local-First & Private**: No user accounts, no ads, and no developer analytics or automatic log uploaders in production builds.
+- **Multi-Tab Terminal, Built-in Browser & Floating Workspace**: SwiftTerm-based terminal with Unicode, true color, touch selection, hardware keyboard support, customizable extra keys, detachable floating windows, and a built-in `WKWebView` localhost preview browser with automatic local port discovery and bookmarks.
+- **iPadOS Files, Live Mounts & Share Sheet Integration**: Access a live read-write shared folder at `/mnt/iPad/Shared`, mount custom iPadOS folders into Linux (`/mnt/iPad/<name>`), send files from any app via the iPadOS Share Sheet (`TramesShareExtension`), or browse environment files directly in the **Files** app via `TramesFileProvider` and USB File Sharing.
+- **Optional Wayland & Vulkan Graphics**: Built-in Wayland compositor and Xwayland bridge that renders graphical Linux windows directly into iPadOS tabs or floating windows via Metal (MoltenVK), with hardware keyboard, pointer, audio, and text clipboard support.
+- **Local-First & Private**: No user accounts, no ads, and no developer analytics or automatic log uploaders in production builds. Includes instant in-app appearance and language switching (English / Simplified Chinese) without restarting running Linux sessions.
 
 ### Realistic Performance & Scope Expectations
 
@@ -57,7 +57,7 @@ Trames separates **Linux OS semantics**, **instruction execution**, and **host p
 ```text
 ┌──────────────────────────────────────────────────────────┐
 │                 iPadOS Frontend (SwiftUI)                │
-│     Multi-Tab Terminal · Files · PiP · Metal Wayland     │
+│   Multi-Tab Terminal · Local Browser · Files · Wayland   │
 └────────────────────────────┬─────────────────────────────┘
                              │ Versioned C ABI (trames-ffi)
 ┌────────────────────────────┴─────────────────────────────┐
@@ -74,7 +74,7 @@ Trames separates **Linux OS semantics**, **instruction execution**, and **host p
 
 | Component | Location | Responsibility |
 | :--- | :--- | :--- |
-| **iPadOS App & File Provider** | [`apps/ios/`](apps/ios/) | SwiftUI workspace, SwiftTerm terminal, native SSH/SFTP, Metal Wayland presenter, and `TramesFileProvider` extension. |
+| **iPadOS App & Extensions** | [`apps/ios/`](apps/ios/) | SwiftUI workspace, SwiftTerm terminal, built-in localhost browser, Metal Wayland presenter, `TramesFileProvider`, and `TramesShareExtension`. |
 | **iPad Runtime Facade & FFI** | [`crates/`](crates/) | Thin composition crates (`trames-core`, `trames-cpu`, `trames-compute`, `trames-ffi`, `trames-cli`) binding the shared runtime without linking JIT. |
 | **Shared Userspace Kernel** | [`runtime/`](runtime/) ([`trames-runtime`](https://github.com/project-trames/trames-runtime)) | Platform-neutral Linux kernel semantics shared by `trames-ipad`, `trames-mac` (HVF), and `trames-linux` (KVM). |
 | **Shared Host CLI Engine** | [`cli/`](cli/) ([`trames-cli`](https://github.com/project-trames/trames-cli)) | Argument parsing, raw PTY lifecycle, signal forwarding, and `TRMEXEC1`/`TRAMES02` wire protocols. |
@@ -87,16 +87,16 @@ Trames separates **Linux OS semantics**, **instruction execution**, and **host p
 ### Requirements
 - iPad running **iPadOS 17.0 or later** (Apple Silicon M-series or A12X/A12Z+ recommended).
 
-### App Store & TestFlight (In Preparation)
-App Store and TestFlight distribution is currently being prepared.
+### App Store & TestFlight
+App Store and TestFlight distribution is currently being prepared. See the [Trames for iPad website](https://project-trames.github.io/ipad/), [Support & FAQ](https://project-trames.github.io/ipad/support/), and [Privacy Policy](https://project-trames.github.io/ipad/privacy/).
 
 ### Sideloading Pre-Built IPAs
 Until the App Store release is live, unsigned `.ipa` builds are published on [GitHub Releases](https://github.com/project-trames/trames-ipad/releases/latest):
 
 1. Download the unsigned `.ipa` from the latest release.
 2. Sign and install it with Xcode, AltStore, Sideloadly, or your preferred signing tool.
-   - To enable **Files** app integration, both the main app and `TramesFileProvider` must be signed with the same team and matching App Group (`group.org.trames.Trames` or your team's equivalent).
-3. Launch Trames and tap **+ → Linux Environments → New Environment** to initialize an Alpine or Debian environment.
+   - To enable **Files** app and **Share Sheet** integration, sign the main app, `TramesFileProvider`, and `TramesShareExtension` with the same team and matching App Group (`group.org.trames.Trames` or your team's equivalent).
+3. Launch Trames and tap **Environments & Settings** (sliders icon) → **+ New Environment** to initialize an Alpine or Debian environment.
 
 ---
 

@@ -22,7 +22,7 @@ Each Alpine, Debian, and custom environment appears as its own folder.
 | Browse directories | Yes | Works even while Trames is paused or stopped. |
 | Preview / Quick Look / copy / export regular files | Yes | Streamed in bounded chunks without launching a second kernel instance. |
 | Edit existing regular files in place | Yes | Supported for UTF-8 paths in editors that save in place. |
-| Create new files, rename, or delete | No | Use Trames's in-app **Files** panel or Linux shell commands instead. |
+| Create new files, rename, or delete | No | Use live shared folders (`/mnt/iPad/Shared` or custom mounted folders) or Linux shell commands instead. |
 | Open symlinks or `/proc`, `/sys`, `/dev` | No | Symlinks and special nodes show metadata only and are never followed onto the host. |
 
 ---
@@ -38,12 +38,14 @@ To avoid concurrent writes to the guest virtual filesystem, the File Provider ex
 
 ---
 
-## In-App Files Panel & USB File Sharing
+## Live Shared Folder, Custom Mounts & Share Sheet
 
-For creating new files, importing archives, or transferring large datasets:
+For creating new files, importing archives, or sharing live project directories between iPadOS and Linux:
 
-- **In-App Files Panel**: Import files via the system document picker or export guest files without overwriting existing destinations.
-- **USB File Sharing**: Connect your iPad to Finder (macOS) or Apple Devices (Windows) to transfer files into or out of Trames's `Documents` transfer folder, then import/export them from the in-app Files panel.
+- **Built-in Shared Folder (`/mnt/iPad/Shared`)**: Enabled by default under **Environments & Settings → Files and Sharing**. Maps directly to **On My iPad → Trames** in the Files app and the Finder / Apple Devices USB File Sharing directory with immediate read-write access.
+- **Custom Mounted Folders (`/mnt/iPad/<name>`)**: Add any authorized iPadOS folder under **Files and Sharing → Custom Mounted Folders** to mount it read-write inside the running Linux environment immediately.
+- **iPadOS Share Sheet (`TramesShareExtension`)**: Share files from Safari, Mail, Files, or other apps directly to Trames—incoming files are saved to `/mnt/iPad/Shared/Imports`.
+- **USB File Sharing**: Connect your iPad to Finder (macOS) or Apple Devices (Windows) and drag files directly into Trames; they appear live under `/mnt/iPad/Shared`.
 
 ---
 

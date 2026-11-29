@@ -151,7 +151,7 @@ bash scripts/build-ios.sh device
 
 ## License
 
-Trames iPad is licensed under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)).
+Trames iPad is licensed under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)), with a GPLv3 Section 7 additional permission for Apple App Store and TestFlight distribution ([`APP-STORE-EXCEPTION.md`](APP-STORE-EXCEPTION.md)).
 
 Third-party licenses and notices are recorded in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt) and [`docs/security/dependencies.md`](docs/security/dependencies.md).
 

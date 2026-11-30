@@ -1,0 +1,27 @@
+[
+  {
+    "name": "ffi.log.gz",
+    "sha256": "4f00da6237ac605f90d33e20b77cb529b2a540859cf2b8526f710fa6dd66fe72",
+    "uncompressed_sha256": "b6d54ba72a1b38ccf6033666162a4f9a6572be3445a26b7aa5c869a531c463e5"
+  },
+  {
+    "name": "mac.log.gz",
+    "sha256": "be16284165a88591c3e007a255b31dc55c5e108c73a48c1d05f982cc81f66f83",
+    "uncompressed_sha256": "0c3d8e69615de0ca6dcb4f03fd6cd896a5ee27b0464148e17bffceb5101fc603"
+  },
+  {
+    "name": "ios.log.gz",
+    "sha256": "ee7e179de70faaa36316ec62ea197a43ad93139e472ac0a2175574339f171927",
+    "uncompressed_sha256": "54b935205398bf640a4c44f407ad972c51f1231bb2cceea2e6c26a6b51f2cd6e"
+  },
+  {
+    "name": "linux.log.gz",
+    "sha256": "0f7a40006a0f549ffe5066e5906d76d92c7f87ee6d94e40047e7c78e2dd52bdb",
+    "uncompressed_sha256": "72f473625196c3e30ee5676400e30f7d59ca5e36b5b9978fc5e26471d1efd00f"
+  },
+  {
+    "name": "android.log.gz",
+    "sha256": "a55682bb4cc4758d5c72940a62cad73ca37ce57b76e9512e58809bb431d6a864",
+    "uncompressed_sha256": "bf627845f6a807e79f435587e8469a5ced831bdf2bcee259e5d143386582e962"
+  }
+]

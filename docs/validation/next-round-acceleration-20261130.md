@@ -214,3 +214,16 @@ Apple 仍是既有 fallback，不冒充真实 Apple JIT。原生 142、差分 15
 负向样本保留。Loop头部Vec、每早退元数据及代码岛开销记录在
 [3.5B 回执](../../runtime/docs/validation/jit-35b-20261130.md)。原生146、差分159、双端
 strict lint及产品jit host构建通过，未变/排除的产品与Apple fallback检查复用。继续3.5C。
+
+
+## JIT 3.5C 交付
+
+按完整循环逻辑寄存器使用掩码，把真实 cold guest [16,17,18,24,25,26,27,28] 放到
+完全空闲物理槽；显式编译期映射，不改全局 ABI。入口保留尚未落回 CPU bank 的活值，
+出口/故障/Rust桥接恢复原 ABI。Span 已消掉的基址读取不额外提升；无循环内映射检查。
+
+32 个正式进程输出通过。冷寄存器基准 serial/private 2.746×/2.748×、约native0.995×，
+gzip反而慢0.47%，为native2.643×，12单元仍6/12。原memory-hot原始行为与负向样本
+保留；编译期对象、入口/出口流量、text/RSS、不能提升的范围及回退见
+[3.5C 回执](../../runtime/docs/validation/jit-35c-20261130.md)。原生149、差分159、双端
+strict lint及产品jit host构建通过。继续3.5D，共享租约与primary布局。

@@ -1,0 +1,26 @@
+{
+  "runtime": "34cacbca900b88d6809126b996e05ce881c127e0",
+  "files": [
+    {
+      "name": "apple-clippy.log.gz",
+      "sha256": "1436a4b9c7b4426ac3d3a89f04dda08d1d915135028d01addccf54acd7f887a1"
+    },
+    {
+      "name": "native-units.log.gz",
+      "sha256": "ea20b908267dfc85142375d34c00e3083e376b38ff2b0530be8422faaad89d3d"
+    },
+    {
+      "name": "linux-clippy.log.gz",
+      "sha256": "b019b2aed3dca8293f9ea91fab1a62e1c1e77f3a0df3ef0a722f8d1628792d91"
+    },
+    {
+      "name": "linux-differential.log.gz",
+      "sha256": "625e054681c801c312e13430b1251fbd85591b27e68698a0027fa60ad9594537"
+    },
+    {
+      "name": "product-jit-build.log.gz",
+      "sha256": "bddb0736a36054fdcde84963e8238dc5c23caf08fbef7bee4a2c6e97038ad2c3"
+    }
+  ],
+  "reused": "jit-35a-product-pins-20261130/checks.json / memory-2b2-product-pins-20261130/checks.json: unchanged/excluded consumer scope in Runtime report. No device install or cross-build claimed."
+}

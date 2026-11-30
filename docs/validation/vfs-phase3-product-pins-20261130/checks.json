@@ -1,0 +1,36 @@
+{
+  "runtime": "0b7c1d8f2dff79aef466a84afbd2d7f5dcb0a405",
+  "scope": "release build/type checks on frozen Phase 3 source, no app installation or physical device acceptance; unchanged Swift reader evidence reused from Phase 1",
+  "files": [
+    {
+      "name": "ffi.log.gz",
+      "sha256": "84c7a7fa3ae0132669c1489ef0070d51670fd2dedcdf5074ce85ddf8bf860994",
+      "uncompressed_sha256": "696cbc5efa83b748fe53468ab59c5cb435407626d83bd18d4e2ba4f68e3f7a7a"
+    },
+    {
+      "name": "mac.log.gz",
+      "sha256": "99e924fb0de417127b2f6111a38faaf9be4930a5e32171ee2504dde13087d12f",
+      "uncompressed_sha256": "62d51ab4d8e85d6619fad00552d8ae8451aebffeb5ee26d98078f45ed77e6756"
+    },
+    {
+      "name": "linux.log.gz",
+      "sha256": "2436e0902ea6ee05e352ca6bc4919c32bcad7c07ea4ad927fcfd225fcfc3786c",
+      "uncompressed_sha256": "57dbcf55fb571a9c9499b75ab0fe2ea2c28fe5e7f4e276c481fccdbc2cef1a74"
+    },
+    {
+      "name": "android.log.gz",
+      "sha256": "9a7e2d2a93e6f55e0e00ceceb97466c9541068ad149115d433203373c6db5fd0",
+      "uncompressed_sha256": "28cabe1d55c3642cf5c97a8bd8f492a6800dc4c696fcce5b0034566f5ecb6b23"
+    },
+    {
+      "name": "ios.log.gz",
+      "sha256": "e23bd7f4ae5de04d3fb7bc99f160d4cb0ad9cf6a88d65c5e670395a5cda0788f",
+      "uncompressed_sha256": "84fdd22a04b085613c819f68f8c26051f9350b2663eb611ffbcef27bddbeced0"
+    },
+    {
+      "name": "ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6",
+      "uncompressed_sha256": "efcc250222f00922ca04e0af3c42591f97e905811a6a634c4573541a7057849b"
+    }
+  ]
+}

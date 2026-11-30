@@ -7,7 +7,7 @@ Track 6 直接移除旧细粒度性能变量，不保留兼容别名。
 
 | 主线 | 当前交付 | 尚未交付 |
 | --- | --- | --- |
-| VFS | Phase 0–2；逻辑 WAL / 延迟持久化与 hostfs 热路径，Runtime `c2619316` | Phase 3 读缓冲和同步完成已开始；Phase 4 待推进 |
+| VFS | Phase 0–3；延迟持久化、hostfs、读缓冲与同步完成，Runtime `0b7c1d8f` | Phase 4 纯拆分已通过双宿主类型检查 |
 | 内存 | 本轮尚无新交付 | 稳定直读、分片锁、已证明 provider 的共享 raw 路径 |
 | JIT | 本轮尚无新交付 | span 快检、扫描窗口、局部寄存器提升、共享 CFG |
 | 解释器 | 本轮尚无新交付 | 热 handler 去泛型、checked 分派、合格共享数据借用 |
@@ -97,3 +97,23 @@ Apple 私盘 read/pread 正式样本慢 2.6% / 5.5%，随后独立四轮交错�
 Apple +0.094MiB，Linux 近似不变。回退本阶段不改变格式，必须保留 Phase 1 延迟策略。
 [完整数值、失败、成本、回退与未实现项](../../runtime/docs/validation/vfs-phase2-20261130.md)，
 [产品配对证据](vfs-phase2-product-pins-20261130.md)。
+
+## VFS Phase 3 交付
+
+原读请求持有可复用输出跨等待/copyout，普通 position 内联；同步就绪工作直接完成，
+实际等待保留原请求。pread 原 OFD 的保留错误由回归发现并修复，不能提前释放文件锁。
+
+1.5× 目标未达到：guest direct read Apple / Linux 为 1.072× / 1.025×，pread
+1.012× / 0.998×；原 owned-Vec M3 约持平，Apple read 慢 1.5%。每次输出少一次分配
+及 4096 字节请求，普通 read 再少一个 16 字节 position Box；4MiB 工作集仍大于原
+256 页缓存，剩余约 1.5 次分配/操作。闲置 worker 额外缓存最多 64KiB，活动输出另计。
+
+Apple VFS 1323 项通过、2 项原忽略；Linux 最终全量进程 1331 通过、1 次 store 重开
+EBUSY、2 忽略，原样单项及十个相同 ELF 独立进程均通过。原因未定，保留到主线边界，
+没有生产重试。两端 direct 各 410 项、关闭模式 8+2 项、strict lint 和四端/iOS 检查通过。
+正式 Apple M4 慢 7.0%，独立四轮控制反为 1.044×，不复现；私盘 stat 正式慢 3.2%，
+这些均保留，不用补充样本替换正式结果。保持优化开启并继续下一阶段。
+
+[完整回执、失败、成本、未实现和回退](../../runtime/docs/validation/vfs-phase3-20261130.md)，
+[四端配对](vfs-phase3-product-pins-20261130.md)。Phase 4 仅移动正文，已核对 5135 行
+的完整片段等价；lib.rs 由 6847 行降至 1718 行，后续验证和交付独立进行。

@@ -1,0 +1,62 @@
+{
+  "runtime": "50ee8505198cff29d8b5784f57f4c186f1725676",
+  "files": [
+    {
+      "name": "interpreter-45a-apple-clippy.log.gz",
+      "sha256": "9ac437eb6fe84a29417e1528037b9845f405bcae7f56c10973ed8257e1a88d42"
+    },
+    {
+      "name": "interpreter-45a-apple-differential.log.gz",
+      "sha256": "2fa3078f63746473cbe05815e0650093df39cf036480e5e297cb54e793667442"
+    },
+    {
+      "name": "interpreter-45a-apple-differential2.log.gz",
+      "sha256": "bb6831212a94f7e723dfca8398b9d8e26ae308791bd4c121cc96d9efd87ceb7c"
+    },
+    {
+      "name": "interpreter-45a-apple-differential3.log.gz",
+      "sha256": "b70f7e03385ee9e9c97b69ddcefd5225fdad67148e007f27ce19b1ac9fc3c366"
+    },
+    {
+      "name": "interpreter-45a-apple-tests.log.gz",
+      "sha256": "2f6e094e23de656b2c6a382cff86c36d24b104018c74552e2289fcb8dc81b4b2"
+    },
+    {
+      "name": "interpreter-45a-apple-tests2.log.gz",
+      "sha256": "8c864c35186fd146d80468e036d5842fb097599a9a12835c08eab73411d1894f"
+    },
+    {
+      "name": "interpreter-45a-ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "interpreter-45a-ios.log.gz",
+      "sha256": "2ee72e09337d90764c2467b3ad0badd2bbe936adfe0e9626b0ded250b5b3b528"
+    },
+    {
+      "name": "interpreter-45a-ipad-ffi.log.gz",
+      "sha256": "d1d23fe48a6741fca37471a9590a3cc333ef421f9816c1038ddce1d0beb9d808"
+    },
+    {
+      "name": "interpreter-45a-linux-differential.log.gz",
+      "sha256": "1c427a1df4d853bf67a9357d9f566de63ef7aa22e83a353e32dd5608cef1e880"
+    },
+    {
+      "name": "interpreter-45a-linux-product.log.gz",
+      "sha256": "461e5edd97b5f90909a94c66037d26a57b29e913a1d6402785146caffe148e40"
+    },
+    {
+      "name": "interpreter-45a-linux-validation.log.gz",
+      "sha256": "054b779d6f7c6851deea0ec561bbdcfbd13acf8086b76967eaa98f1bf179478e"
+    },
+    {
+      "name": "interpreter-45a-mac-product.log.gz",
+      "sha256": "8dbe4ca66829dad2fbcf20326f095a2718955147b015a1b887b31df852ff5930"
+    },
+    {
+      "name": "interpreter-45a-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

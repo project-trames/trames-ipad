@@ -54,19 +54,29 @@ VKAPI_ATTR void VKAPI_CALL vkUpdateDescriptorSetWithTemplate(VkDevice device,VkD
     struct descriptor_batch batch;batch.device=D(device);batch.count=0;batch.used=0;
     for(uint32_t i=0;i<t->count;i++){
         const VkDescriptorUpdateTemplateEntry *e=t->entries+i;
-        VkDescriptorBufferInfo buffers[64];VkDescriptorImageInfo images[64];VkBufferView views[64];
         for(uint32_t at=0;at<e->descriptorCount;){
-        uint32_t count=e->descriptorCount-at;if(count>64)count=64;
-        const unsigned char *source=(const unsigned char *)data+e->offset+(size_t)at*e->stride;
-        for(uint32_t j=0;j<count;j++){
-            const void *record=source+j*e->stride;
-            if(e->descriptorType>=VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER && e->descriptorType<=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC)memcpy(buffers+j,record,sizeof(*buffers));
-            else if(e->descriptorType==VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER || e->descriptorType==VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER)memcpy(views+j,record,sizeof(*views));
-            else memcpy(images+j,record,sizeof(*images));
-        }
-        VkWriteDescriptorSet write={.sType=VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,.dstSet=set,.dstBinding=e->dstBinding,.dstArrayElement=e->dstArrayElement+at,
-            .descriptorCount=count,.descriptorType=e->descriptorType,.pBufferInfo=buffers,.pImageInfo=images,.pTexelBufferView=views};
-        descriptor_write(&batch,&write);at+=count;
+            uint32_t count=e->descriptorCount-at;if(count>64)count=64;
+            if(batch.used+count*3>DESCRIPTOR_BATCH_WORDS)descriptor_batch_flush(&batch);
+            uint64_t *payload=batch.payload+batch.used;
+            const unsigned char *source=(const unsigned char *)data+e->offset+(size_t)at*e->stride;
+            for(uint32_t j=0;j<count;j++){
+                const void *record=source+(size_t)j*e->stride;
+                if(e->descriptorType>=VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER && e->descriptorType<=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC){
+                    VkDescriptorBufferInfo value;memcpy(&value,record,sizeof(value));
+                    payload[j*3]=(uint64_t)value.buffer;payload[j*3+1]=value.offset;payload[j*3+2]=value.range;
+                }else if(e->descriptorType==VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER || e->descriptorType==VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER){
+                    VkBufferView value;memcpy(&value,record,sizeof(value));payload[j*3]=(uint64_t)value;payload[j*3+1]=0;payload[j*3+2]=0;
+                }else{
+                    VkDescriptorImageInfo value;memcpy(&value,record,sizeof(value));
+                    payload[j*3]=e->descriptorType>=VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE?0:(uint64_t)value.sampler;
+                    payload[j*3+1]=e->descriptorType==VK_DESCRIPTOR_TYPE_SAMPLER?0:(uint64_t)value.imageView;
+                    payload[j*3+2]=e->descriptorType==VK_DESCRIPTOR_TYPE_SAMPLER?0:value.imageLayout;
+                }
+            }
+            uint64_t row[9]={33,batch.device->key,(uint64_t)set,e->dstBinding,e->dstArrayElement+at,count,e->descriptorType,PTR(payload),0};
+            memcpy(batch.records[batch.count],row,sizeof(row));batch.used+=count*3;
+            if(++batch.count==descriptor_batch_limit(&batch))descriptor_batch_flush(&batch);
+            at+=count;
         }
     }
     descriptor_batch_flush(&batch);

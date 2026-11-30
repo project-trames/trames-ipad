@@ -3,7 +3,8 @@
 // end inside the public Vulkan update; external synchronization stays with the
 // caller, and no per-device/global algorithm lock or deferred update is added.
 #define DESCRIPTOR_BATCH_CAPABILITY 16384UL
-#define DESCRIPTOR_BATCH_COUNT 32
+#define DESCRIPTOR_BATCH_WIDE_CAPABILITY (1UL<<17)
+#define DESCRIPTOR_BATCH_COUNT 128
 #define DESCRIPTOR_BATCH_WORDS (256*3)
 struct descriptor_batch {
     Dispatch *device;
@@ -13,6 +14,7 @@ struct descriptor_batch {
     // updates do not reserve 64 descriptors for every record on guest stacks.
     uint64_t payload[DESCRIPTOR_BATCH_WORDS];
 };
+static unsigned descriptor_batch_limit(const struct descriptor_batch *b){return (b->device->capabilities[0]&DESCRIPTOR_BATCH_WIDE_CAPABILITY)?128:32;}
 static void descriptor_batch_flush(struct descriptor_batch *batch) {
     if(!batch->count)return;
     if(batch->count>1 && (batch->device->capabilities[0]&DESCRIPTOR_BATCH_CAPABILITY))
@@ -30,12 +32,12 @@ static void descriptor_batch_write(struct descriptor_batch *batch,const VkWriteD
     memcpy(payload,data,words*sizeof(uint64_t));batch->used+=words;
     uint64_t record[9]={33,batch->device->key,(uint64_t)w->dstSet,w->dstBinding,w->dstArrayElement,w->descriptorCount,w->descriptorType,PTR(payload),0};
     memcpy(batch->records[slot],record,sizeof(record));
-    if(++batch->count==DESCRIPTOR_BATCH_COUNT)descriptor_batch_flush(batch);
+    if(++batch->count==descriptor_batch_limit(batch))descriptor_batch_flush(batch);
 }
 static void descriptor_batch_copy(struct descriptor_batch *batch,const VkCopyDescriptorSet *c) {
     uint64_t record[9]={216,batch->device->key,(uint64_t)c->srcSet,c->srcBinding,c->srcArrayElement,(uint64_t)c->dstSet,c->dstBinding,c->dstArrayElement,c->descriptorCount};
     memcpy(batch->records[batch->count],record,sizeof(record));
-    if(++batch->count==DESCRIPTOR_BATCH_COUNT)descriptor_batch_flush(batch);
+    if(++batch->count==descriptor_batch_limit(batch))descriptor_batch_flush(batch);
 }
 static void descriptor_write(struct descriptor_batch *batch,const VkWriteDescriptorSet *original_write) {
       const VkWriteDescriptorSet *original=original_write;if(!VALID(original,VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET) || !original->descriptorCount)checked(VK_ERROR_FEATURE_NOT_PRESENT);

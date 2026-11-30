@@ -20,19 +20,19 @@ static void apply_record(unsigned op,const uint64_t *a){
 struct result trames_vulkan_call(uint64_t op,const uint64_t *a,size_t size){
     assert(size==128);native_calls++;
     if(op==250){
-        assert(a[0]==7 && a[2]>1 && a[2]<=32);const uint64_t *rows=(const void *)(uintptr_t)a[1];
+        assert(a[0]==7 && a[2]>1 && a[2]<=128);const uint64_t *rows=(const void *)(uintptr_t)a[1];
         for(unsigned i=0;i<a[2];i++)apply_record((unsigned)rows[i*9],rows+i*9+1);
     }else apply_record((unsigned)op,a);
     return (struct result){0,0};
 }
 static void run(int fast){
-    Dispatch d={.key=7,.capabilities={fast?DESCRIPTOR_BATCH_CAPABILITY:0},.lock=PTHREAD_MUTEX_INITIALIZER};d.device=&d;
+    Dispatch d={.key=7,.capabilities={fast?(16384UL|(fast==2?DESCRIPTOR_BATCH_WIDE_CAPABILITY:0)):0},.lock=PTHREAD_MUTEX_INITIALIZER};d.device=&d;
     VkDevice device=(void *)&d;VkWriteDescriptorSet writes[72];VkDescriptorBufferInfo data[300];
     for(unsigned i=0;i<300;i++)data[i]=(VkDescriptorBufferInfo){.buffer=(VkBuffer)(uintptr_t)(1000+i),.offset=i*16,.range=32};
     for(unsigned i=0;i<72;i++)writes[i]=(VkWriteDescriptorSet){.sType=VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,.dstSet=(VkDescriptorSet)1,.dstBinding=i,.descriptorCount=1,.descriptorType=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,.pBufferInfo=data+i};
     VkCopyDescriptorSet copies[2]={{.sType=VK_STRUCTURE_TYPE_COPY_DESCRIPTOR_SET,.srcSet=(VkDescriptorSet)1,.dstSet=(VkDescriptorSet)1,.srcBinding=0,.dstBinding=100,.descriptorCount=1},{.sType=VK_STRUCTURE_TYPE_COPY_DESCRIPTOR_SET,.srcSet=(VkDescriptorSet)1,.dstSet=(VkDescriptorSet)1,.srcBinding=100,.dstBinding=101,.descriptorCount=1}};
     native_calls=0;memset(saved,0,sizeof(saved));vkUpdateDescriptorSets(device,72,writes,2,copies);
-    assert(native_calls==(fast?3:74));for(unsigned i=0;i<72;i++)assert(saved[i][0]==1000+i && saved[i][1]==i*16);assert(saved[100][0]==1000 && saved[101][0]==1000);
+    assert(native_calls==(fast==2?1:fast?3:74));for(unsigned i=0;i<72;i++)assert(saved[i][0]==1000+i && saved[i][1]==i*16);assert(saved[100][0]==1000 && saved[101][0]==1000);
     native_calls=0;writes[0].descriptorCount=130;vkUpdateDescriptorSets(device,1,writes,0,NULL);
     assert(native_calls==(fast?1:3));for(unsigned i=0;i<130;i++)assert(saved[i][0]==1000+i && saved[i][1]==i*16);
     native_calls=0;writes[0].descriptorCount=300;vkUpdateDescriptorSets(device,1,writes,0,NULL);
@@ -47,8 +47,8 @@ static void run(int fast){
     for(unsigned i=0;i<72;i++){padded[i].value=data[i];entries[i]=(VkDescriptorUpdateTemplateEntry){.dstBinding=i,.descriptorCount=1,.descriptorType=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,.offset=i*sizeof(*padded)+offsetof(struct padded,value),.stride=sizeof(*padded)};}
     VkDescriptorUpdateTemplateCreateInfo info={.sType=VK_STRUCTURE_TYPE_DESCRIPTOR_UPDATE_TEMPLATE_CREATE_INFO,.descriptorUpdateEntryCount=72,.pDescriptorUpdateEntries=entries,.templateType=VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_DESCRIPTOR_SET,.descriptorSetLayout=(VkDescriptorSetLayout)1};
     VkDescriptorUpdateTemplate t;assert(vkCreateDescriptorUpdateTemplate(device,&info,NULL,&t)==VK_SUCCESS);native_calls=0;memset(saved,0,sizeof(saved));vkUpdateDescriptorSetWithTemplate(device,(VkDescriptorSet)1,t,padded);
-    assert(native_calls==(fast?3:72));for(unsigned i=0;i<72;i++)assert(saved[i][0]==1000+i && saved[i][1]==i*16);vkDestroyDescriptorUpdateTemplate(device,t,NULL);
+    assert(native_calls==(fast==2?1:fast?3:72));for(unsigned i=0;i<72;i++)assert(saved[i][0]==1000+i && saved[i][1]==i*16);vkDestroyDescriptorUpdateTemplate(device,t,NULL);
     native_calls=0;vkUpdateDescriptorSets(device,0,NULL,0,NULL);assert(native_calls==0);vkUpdateDescriptorSets(device,1,writes,0,NULL);assert(native_calls==1);
     pthread_mutex_destroy(&d.lock);
 }
-int main(void){run(0);run(1);puts("descriptor batch: payload lifetime, >32 records, >64 elements, ordered copies, padded templates and legacy fallback passed (72 writes: 72 -> 3 native calls)");}
+int main(void){run(0);run(1);run(2);puts("descriptor batch: payload lifetime, >32 records, >64 elements, ordered copies, padded templates and legacy fallback passed (72 writes: 72 -> 3/1 native calls)");}

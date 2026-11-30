@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "repositories": {
+    "ipad": {
+      "path": ".",
+      "kind": "git",
+      "description": "Public iPad product, embedding ABI and interpreter integration"
+    },
+    "runtime": {
+      "path": "runtime",
+      "kind": "git",
+      "description": "Shared runtime; override to a standalone checkout if needed"
+    },
+    "cli": {
+      "path": "cli",
+      "kind": "git",
+      "description": "Shared frontend; override to a standalone checkout if needed"
+    },
+    "mac": {
+      "path": "../trames-mac",
+      "kind": "git",
+      "description": "macOS product and HVF"
+    },
+    "linux": {
+      "path": "../trames-linux",
+      "kind": "git",
+      "description": "Linux product and KVM"
+    },
+    "android": {
+      "path": "../trames-android",
+      "kind": "git",
+      "description": "Android product, interpreter and opt-in software JIT"
+    },
+    "private": {
+      "path": "../trames-private",
+      "kind": "artifacts",
+      "description": "Private distribution/device materials; not a Git repository on this machine"
+    }
+  },
+  "tasks": [
+    {
+      "id": "ipad.format",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "timeout": 120,
+      "source": ".github/workflows"
+    },
+    {
+      "id": "runtime.format",
+      "repository": "runtime",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "timeout": 120,
+      "source": ".github/workflows"
+    },
+    {
+      "id": "mac.format",
+      "repository": "mac",
+      "tier": 0,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "timeout": 120,
+      "source": ".github/workflows"
+    },
+    {
+      "id": "linux.format",
+      "repository": "linux",
+      "tier": 0,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "timeout": 120,
+      "source": ".github/workflows"
+    },
+    {
+      "id": "android.format",
+      "repository": "android",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "timeout": 120,
+      "source": ".github/workflows"
+    },
+    {
+      "id": "cli.verify",
+      "repository": "cli",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "workflow": {
+        "path": ".github/workflows/check.yml",
+        "job": "verify"
+      },
+      "timeout": 1800
+    },
+    {
+      "id": "runtime.boundaries",
+      "repository": "runtime",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "argv": [
+        "{python}",
+        "scripts/check-execution-boundaries.py"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "runtime.software-jit",
+      "repository": "runtime",
+      "tier": 0,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "workflow": {
+        "path": ".github/workflows/runtime.yml",
+        "job": "software-jit"
+      },
+      "architectures": [
+        "arm64"
+      ],
+      "timeout": 1800
+    },
+    {
+      "id": "mac.build",
+      "repository": "mac",
+      "tier": 0,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "none"
+      ],
+      "workflow": {
+        "path": ".github/workflows/macos.yml",
+        "job": "build"
+      },
+      "timeout": 7200
+    },
+    {
+      "id": "android.software-cpu",
+      "repository": "android",
+      "tier": 0,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "workflow": {
+        "path": ".github/workflows/android.yml",
+        "job": "software-cpu"
+      },
+      "architectures": [
+        "arm64"
+      ],
+      "timeout": 3600
+    },
+    {
+      "id": "ipad.full-local-ci",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Adapt the conditional runtime-ci-reuse step before invoking run-local-ci.py on .github/workflows/linux.yml:runtime; preserve its full differential/integration/TSan/allocator checks."
+    },
+    {
+      "id": "runtime.full-workspace",
+      "repository": "runtime",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Resolve host-conditional ALSA and musl setup in .github/workflows/runtime.yml:verify, then delegate the original checks without dropping steps."
+    },
+    {
+      "id": "linux.build-unit",
+      "repository": "linux",
+      "tier": 0,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Resolve matrix and conditional build-unit steps in .github/workflows/build.yml; retain native reference vs KVM acceptance distinction."
+    },
+    {
+      "id": "ipad.ios-build",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Bind the existing scripts/build-ios.sh recipe to pinned guest inputs and an explicit signing/build configuration; do not install or publish during build QA."
+    },
+    {
+      "id": "android.apk-build",
+      "repository": "android",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "windows"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Bind scripts/build.sh or build.ps1 with pinned SDK/NDK/JDK and separate interpreter-only/JIT APK outputs; local-ci is a bash adapter, not a PowerShell runner."
+    },
+    {
+      "id": "ipad.busybox",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/busybox.py",
+      "blocked": "Bind the selected production engine and immutable BusyBox fixtures; require exact output and compression round-trip hashes."
+    },
+    {
+      "id": "ipad.node",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/nodejs.py",
+      "blocked": "Bind engine and signed Node fixture; verify default V8 JIT/GC, timers, HTTP and child-process output."
+    },
+    {
+      "id": "ipad.wayland-cube",
+      "repository": "ipad",
+      "tier": 0,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/wayland.py",
+      "blocked": "Add explicit engine selection and a native pixel oracle: current frame/protocol checks do not prove Apple pixels or 30 presented frames."
+    },
+    {
+      "id": "ipad.devtools",
+      "repository": "ipad",
+      "tier": 1,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/m6.py",
+      "blocked": "Extract deterministic Vim/Git/Python/sqlite/GCC/pthread business assertions from existing application workloads and bind fixtures/engine."
+    },
+    {
+      "id": "ipad.code-server",
+      "repository": "ipad",
+      "tier": 1,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/code-server.py",
+      "blocked": "Bind disposable Node store, engine, browser/package inputs and assert opened_file, editing_verified and terminal_verified in result.json; exit status alone is insufficient."
+    },
+    {
+      "id": "ipad.foot-xwayland",
+      "repository": "ipad",
+      "tier": 1,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/foot-wayland.py; .github/workflows/xwayland-dialog.yml",
+      "blocked": "Bind selected engine and original clients; verify rendered output, input echo and window close."
+    },
+    {
+      "id": "ipad.hostfs-io-locks",
+      "repository": "ipad",
+      "tier": 1,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/hostfs-interop.py; tests/integration/io-uring.py; tests/integration/blocking-flock.py",
+      "blocked": "Bind fixture preparation, disposable host/guest stores and engine; retain native-reference output assertions."
+    },
+    {
+      "id": "ipad.crash-recovery",
+      "repository": "ipad",
+      "tier": 1,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/storage.py; tests/performance/storage-durability.py",
+      "blocked": "Implement deterministic fsync/checkpoint + process-group SIGKILL/reopen/WAL verification; distinguish acknowledged durability from uncommitted writes."
+    },
+    {
+      "id": "ipad.firefox",
+      "repository": "ipad",
+      "tier": 3,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/firefox.py",
+      "blocked": "Bind engine and offline local page, require JS plus canvas/native pixel oracle and bounded clean close; no diagnostic sandbox/graphics bypass in acceptance."
+    },
+    {
+      "id": "ipad.docker",
+      "repository": "ipad",
+      "tier": 3,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/integration/docker-default-lifecycle.py",
+      "blocked": "Bind engine and disposable Debian/systemd fixtures; assert image/container/overlay/network/TTY lifecycle and cleanup."
+    },
+    {
+      "id": "runtime.gvisor",
+      "repository": "runtime",
+      "tier": 2,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/gvisor/{batch,interpreter,compare,normalize}.py",
+      "blocked": "Freeze original binaries/native reference and classify exact cases in tests/release-gate/gvisor.json. Reuse existing harnesses; add JIT/KVM transport adapters before claiming those engines."
+    },
+    {
+      "id": "runtime.performance",
+      "repository": "runtime",
+      "tier": 3,
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "engines": [
+        "interpreter",
+        "hvf",
+        "jit",
+        "kvm"
+      ],
+      "source": "tests/perf/run.py; docs/validation",
+      "blocked": "Bind fixed-work CPU/memory/Vulkan/VFS candidates and a comparable frozen release baseline using tests/release-gate/performance.json; no baseline means blocked, not pass."
+    },
+    {
+      "id": "runtime.sanitizers",
+      "repository": "runtime",
+      "tier": 3,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "none"
+      ],
+      "source": "../.github/workflows/linux.yml:runtime",
+      "blocked": "Reuse original fully instrumented TSan core and native allocator sanitizer steps via the full-local-ci adapter; record covered tests and exact runtime identity."
+    },
+    {
+      "id": "mac.applications",
+      "repository": "mac",
+      "tier": 1,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "hvf"
+      ],
+      "source": "tests/integration/mac-cli.py; tests/integration/mac-exec.py; tests/integration/mac-packages.py",
+      "blocked": "Bind existing Mac acceptance recipes to an isolated Dev app registry, guest fixtures and strict per-test receipts; test production HVF path."
+    },
+    {
+      "id": "mac.desktop",
+      "repository": "mac",
+      "tier": 1,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "hvf"
+      ],
+      "source": "tests/integration/mac-controls.py; tests/integration/mac-manager.py; tests/integration/mac-channels.py",
+      "blocked": "Bind existing Mac acceptance recipes to an isolated Dev app registry, guest fixtures and strict per-test receipts; test production HVF path."
+    },
+    {
+      "id": "mac.lifecycle",
+      "repository": "mac",
+      "tier": 3,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "hvf"
+      ],
+      "source": "tests/integration/mac-systemd.py; tests/integration/mac-docker.py; tests/integration/mac-host-lifecycle.py",
+      "blocked": "Bind existing Mac acceptance recipes to an isolated Dev app registry, guest fixtures and strict per-test receipts; test production HVF path."
+    },
+    {
+      "id": "linux.applications",
+      "repository": "linux",
+      "tier": 1,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "kvm"
+      ],
+      "source": ".github/workflows/applications.yml",
+      "blocked": "Bind original workflow inputs and audited receipts on a real ARM64 Linux KVM host. Native presentation/reference or build-only success must not count as KVM acceptance."
+    },
+    {
+      "id": "linux.services",
+      "repository": "linux",
+      "tier": 1,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "kvm"
+      ],
+      "source": ".github/workflows/services.yml",
+      "blocked": "Bind original workflow inputs and audited receipts on a real ARM64 Linux KVM host. Native presentation/reference or build-only success must not count as KVM acceptance."
+    },
+    {
+      "id": "linux.hardware",
+      "repository": "linux",
+      "tier": 3,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "kvm"
+      ],
+      "source": ".github/workflows/hardware.yml",
+      "blocked": "Bind original workflow inputs and audited receipts on a real ARM64 Linux KVM host. Native presentation/reference or build-only success must not count as KVM acceptance."
+    },
+    {
+      "id": "linux.presentation",
+      "repository": "linux",
+      "tier": 1,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "kvm"
+      ],
+      "source": ".github/workflows/presentation.yml",
+      "blocked": "Bind original workflow inputs and audited receipts on a real ARM64 Linux KVM host. Native presentation/reference or build-only success must not count as KVM acceptance."
+    },
+    {
+      "id": "linux.performance",
+      "repository": "linux",
+      "tier": 3,
+      "hosts": [
+        "linux"
+      ],
+      "engines": [
+        "kvm"
+      ],
+      "source": ".github/workflows/performance.yml",
+      "blocked": "Bind original workflow inputs and audited receipts on a real ARM64 Linux KVM host. Native presentation/reference or build-only success must not count as KVM acceptance."
+    },
+    {
+      "id": "android.device",
+      "repository": "android",
+      "tier": 3,
+      "hosts": [
+        "macos",
+        "linux",
+        "windows"
+      ],
+      "engines": [
+        "interpreter",
+        "jit"
+      ],
+      "blocked": "Bind an explicitly selected physical Android device, matching non-debuggable APK, app-UID workload receipts, input/rendering/lifecycle oracles and device cleanup; Linux software-cpu tests are separate coverage.",
+      "engine_hosts": {
+        "jit": [
+          "macos",
+          "linux",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "ipad.device",
+      "repository": "ipad",
+      "tier": 3,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "interpreter"
+      ],
+      "blocked": "Bind selected physical iPad, exact installed build and isolated test environment; verify GUI/browser/terminal, graphics and app lifecycle. Desktop interpreter is not device evidence."
+    },
+    {
+      "id": "private.distribution-materials",
+      "repository": "private",
+      "tier": 3,
+      "hosts": [
+        "macos"
+      ],
+      "engines": [
+        "none"
+      ],
+      "blocked": "Bind an explicit version/build artifact index and matching public/private device receipts. Do not infer legal draft adoption, store submission or distribution from file presence."
+    }
+  ]
+}

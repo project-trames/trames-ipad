@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "baseline_ready": false,
+  "baseline": null,
+  "regression_percent": 8,
+  "metric_groups": {
+    "cpu": [
+      "gzip-fixed-work"
+    ],
+    "memory": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+    ],
+    "vulkan": [
+      "submit-1024-root",
+      "recording",
+      "coherent-upload",
+      "coherent-download"
+    ],
+    "vfs": [
+      "private-metadata",
+      "hostfs-stat",
+      "read-4k",
+      "write-4k"
+    ]
+  },
+  "required_identity": [
+    "source_shas",
+    "binary_sha256",
+    "fixture_sha256",
+    "host_os",
+    "host_cpu",
+    "host_page_size",
+    "engine",
+    "driver",
+    "toolchain",
+    "workload",
+    "unit",
+    "direction"
+  ],
+  "rules": [
+    "Compare matching host/engine/workload cohorts with original output assertions.",
+    "Interleave baseline/candidate runs; keep raw samples and report median and dispersion.",
+    "A >8% regression requires investigation; do not silently refresh the frozen baseline.",
+    "Missing/incomparable baseline is blocked; old microbenchmarks do not prove application performance."
+  ]
+}

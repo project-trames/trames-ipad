@@ -1,0 +1,24 @@
+name: Release QA scaffold (no product acceptance)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test only synthetic release QA workloads
+        run: python3 tests/release-gate/harness_test.py
+      - name: Validate and list the full matrix without running it
+        run: python3 scripts/run-release-gate.py --hosts all --list

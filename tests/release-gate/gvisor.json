@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "baseline_ready": false,
+  "source": "runtime/tests/gvisor/upstream.json",
+  "inventory": null,
+  "native_reference": null,
+  "binary_hashes": {},
+  "required": [],
+  "tracked_xfail": [],
+  "excluded": [],
+  "cross_engine_core": [
+    "mmap",
+    "mprotect",
+    "mremap",
+    "brk",
+    "futex",
+    "fork",
+    "vfork",
+    "exec",
+    "sigaction",
+    "sigaltstack",
+    "rt_sigtimedwait",
+    "kill",
+    "epoll",
+    "pipe",
+    "memfd"
+  ],
+  "rules": {
+    "classification": "Every original enabled case needs an exact name and classification; no unclassified cases may pass the gate. Entries require suite, case and reason; required needs no exemption reason.",
+    "required": "All native-passing required cases must pass; timeout, crash, unexpected skip, missing XML and not-run block the gate.",
+    "tracked_xfail": "Require exact expected outcome and reason. New failures block; XPASS requires promotion review. Never reclassify a new regression to hide it.",
+    "excluded": "Require an architecture/fixture boundary reason; report separately and retain the inventory denominator."
+  }
+}

@@ -201,3 +201,16 @@ BiasTlb，普通/fast 版本同时支持必执行同块 R+W 探测合并。后�
 Apple 仍是既有 fallback，不冒充真实 Apple JIT。原生 142、差分 159、Apple 差分
 154 项及双端 strict lint 通过。初次漏统计配置/旧断言失败、资源开销、复用检查和
 回退见[JIT 3.5A 回执](../../runtime/docs/validation/jit-35a-20261130.md)。继续 3.5B。
+
+
+## JIT 3.5B 交付
+
+结构化多早退、双向小步长指针采用页内窗口；内部访存不查 TLB，窗口耗尽回原调度借下页，
+未映射页/部分状态/指针更新/精确退休均与解释器对照。现有 jit_regions 可关闭新窗口。
+任意内部菱形 CFG 与共享早退租约仍待后续，未宣称完整 longest_match 覆盖。
+
+32 进程四轮交错输出一致，新扫描 serial/private 14.251×/2.927×；private仍为native
+1.381×。3.67MiB gzip 约慢0.12%，native2.620×，门槛仍6/12，未达标和原微基准
+负向样本保留。Loop头部Vec、每早退元数据及代码岛开销记录在
+[3.5B 回执](../../runtime/docs/validation/jit-35b-20261130.md)。原生146、差分159、双端
+strict lint及产品jit host构建通过，未变/排除的产品与Apple fallback检查复用。继续3.5C。

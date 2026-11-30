@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/private/tmp/interpreter-p2-ipad-product.log",
+    "receipt": "interpreter-p2-ipad-product.log.gz",
+    "sha256": "71ed496ea670b7f1a4d2d739d51fc517fbe979520e59ddeff2c2f1cd0e72bfc5"
+  },
+  {
+    "path": "/private/tmp/interpreter-p2-mac-product.log",
+    "receipt": "interpreter-p2-mac-product.log.gz",
+    "sha256": "ca836e20ee6c206f7cbea63ec13aea3993c9ed02af2b08a98ebc618cc764ce06"
+  },
+  {
+    "path": "/private/tmp/interpreter-p2-android-native.log",
+    "receipt": "interpreter-p2-android-native.log.gz",
+    "sha256": "efd11656514c34994938fb1b57a9e2bcb6dc8f05dfca8237293e8854820d1b76"
+  },
+  {
+    "path": "/private/tmp/interpreter-p2-delivery-ios.log",
+    "receipt": "interpreter-p2-delivery-ios.log.gz",
+    "sha256": "e458e8c1e4a047684e01753e62d9be5937b1c1e0d237d75c070d73a7c193a7a5"
+  },
+  {
+    "path": "target/local-ci/io/interpreter-p2-linux-product.log",
+    "receipt": "interpreter-p2-linux-product.log.gz",
+    "sha256": "e8de1e255cc0c1c2c89cf426db2a943534bc257c97ab82b0e1e63a9daedce340"
+  },
+  {
+    "path": "target/local-ci/io/interpreter-p2-app-perf-policy-build.log",
+    "receipt": "interpreter-p2-app-perf-policy-build.log.gz",
+    "sha256": "56a4d883e0a2f209585dd8ffc71a2a0a2db36f50632c6c16298d70a7a270983e"
+  }
+]

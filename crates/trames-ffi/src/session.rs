@@ -1404,6 +1404,7 @@ fn run(
     .map_err(|e| e.to_string())?;
     if let Some(config) = &manifest {
         runtime.cpu.set_interpreter_data_tlb(config.flags.interpreter_data_tlb);
+        runtime.cpu.set_interpreter_cooperative(config.flags.interpreter_cooperative);
     }
     if let Some(cpus) = cpu_count {
         runtime.cpu_count = cpus;

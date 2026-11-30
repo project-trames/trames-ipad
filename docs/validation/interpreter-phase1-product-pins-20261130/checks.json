@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/private/tmp/interpreter-p1-ipad-product-final.log",
+    "receipt": "interpreter-p1-ipad-product-final.log.gz",
+    "sha256": "9a6535c7cfce36136589b5fda024d05f801745dc7a7ba0b45b4d0d7d3cbca6c2"
+  },
+  {
+    "path": "/private/tmp/interpreter-p1-mac-product-final.log",
+    "receipt": "interpreter-p1-mac-product-final.log.gz",
+    "sha256": "44fe6fde10c7e6317f8ab1806714744b9048c2861721ca4bd461a732e7492150"
+  },
+  {
+    "path": "target/local-ci/io/interpreter-p1-linux-product.log",
+    "receipt": "interpreter-p1-linux-product.log.gz",
+    "sha256": "fbdedb1d6aa1c6b3ab5d96ecaf8c1fcf1f7717aa370198f761218470e4e365cb"
+  },
+  {
+    "path": "target/local-ci/io/interpreter-p1-app-final-zero-build.log",
+    "receipt": "interpreter-p1-app-final-zero-build.log.gz",
+    "sha256": "12e19f8d2efb7e00945681027b1c7609ba3d7eb32a0a9e6d28171715d04e5abc"
+  }
+]

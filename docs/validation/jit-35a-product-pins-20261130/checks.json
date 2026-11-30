@@ -1,0 +1,30 @@
+{
+  "runtime": "e0083ad0c026402043f4537c4ce8070a61423bc1",
+  "files": [
+    {
+      "name": "apple-fallback.log.gz",
+      "sha256": "e8901a72c0411b17e3c68b256df75f9a9e92ac90413096db23c8fe517cf58eae"
+    },
+    {
+      "name": "apple-clippy.log.gz",
+      "sha256": "e142cca7afbe7c6a690ace058854ad32ae789df904ac2927cc92237397cebb82"
+    },
+    {
+      "name": "native-units.log.gz",
+      "sha256": "2f937d174246676c6281c2216e0aaee8ff1b71957c634400ff476147adf8a340"
+    },
+    {
+      "name": "linux-clippy.log.gz",
+      "sha256": "28c355960110a144d779e0bbad48b541f291a543883e0a71b303c272829c5b92"
+    },
+    {
+      "name": "linux-differential.log.gz",
+      "sha256": "3515862817b76ba9364b496f7b499d619cb5c9c5d384646379bbbc3556dcd143"
+    },
+    {
+      "name": "product-jit-build.log.gz",
+      "sha256": "fce7c29281c0b8d992156b46575d2bde5fd856762b638f5e7900646b32b72102"
+    }
+  ],
+  "reused": "memory-2b2-product-pins-20261130/checks.json: unchanged/excluded consumers; see Runtime phase report for exact scope. No device install or cross-build claimed."
+}

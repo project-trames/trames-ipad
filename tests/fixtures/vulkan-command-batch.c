@@ -9,7 +9,7 @@ static int memfd_create(const char *name,unsigned flags){(void)name;(void)flags;
 #endif
 #include "../../accelerator/vulkan/icd.c"
 static unsigned native_calls,applied,expected_count,batches;
-static uint64_t expected[1024][3];
+static uint64_t expected[8192][3];
 static const unsigned char *packet;
 static size_t packet_size;
 static int payload_case,fail_batch;
@@ -17,7 +17,7 @@ static unsigned custom_live;
 static int deny_scratch;
 static void *custom_allocate(void *user,size_t size,size_t alignment,VkSystemAllocationScope scope){
     (void)user;assert(alignment<=16);
-    if(size==sizeof(CommandBatch)){assert(scope==VK_SYSTEM_ALLOCATION_SCOPE_COMMAND);if(deny_scratch)return NULL;}
+    if(scope==VK_SYSTEM_ALLOCATION_SCOPE_COMMAND && deny_scratch)return NULL;
     void *p=malloc(size);if(p)custom_live++;return p;
 }
 static void custom_free(void *user,void *p){(void)user;if(p){assert(custom_live);custom_live--;free(p);}}
@@ -62,7 +62,19 @@ static void verify(unsigned op,const uint64_t *a){
     }
 }
 struct result trames_vulkan_call(uint64_t op,const uint64_t *a,size_t size){
-    assert(size==128);native_calls++;
+    assert(size<=128 && !(size%8));uint64_t args[16]={0};memcpy(args,a,size);a=args;native_calls++;
+    if(op==COMMAND_TAPE_OPERATION){
+        batches++;assert(a[0]==7 && a[3] && a[3]<=8192);
+        if(fail_batch)return (struct result){(uint64_t)(int64_t)VK_ERROR_DEVICE_LOST,0};
+        const uint64_t *tape=(const void *)(uintptr_t)a[2];
+        for(unsigned at=0;at<a[3];){
+            uint64_t header=tape[at];unsigned argc=(header>>16)&31,words=(header>>32)&65535;
+            assert(argc>=2 && argc<=16 && words>argc && words<=a[3]-at);
+            uint64_t owned[16]={0};memcpy(owned,tape+at+1,argc*8);assert(owned[0]==a[0] && owned[1]==a[1]);
+            packet=(const void *)(tape+at);packet_size=words*8;verify(header&65535,owned);at+=words;
+        }
+        packet=NULL;packet_size=0;
+    }else
     if(op==COMMAND_BATCH_OPERATION){
         batches++;assert(a[0]==7 && a[3] && a[3]<=64 && a[5]<=COMMAND_BATCH_BYTES);
         if(fail_batch)return (struct result){(uint64_t)(int64_t)VK_ERROR_DEVICE_LOST,0};
@@ -74,16 +86,16 @@ struct result trames_vulkan_call(uint64_t op,const uint64_t *a,size_t size){
     return (struct result){0,0};
 }
 static void reset(void){assert(applied==expected_count);native_calls=applied=expected_count=batches=0;payload_case=fail_batch=0;}
-static void init(Dispatch *d,Dispatch *c,int fast){memset(d,0,sizeof(*d));memset(c,0,sizeof(*c));d->key=7;d->device=d;d->capabilities[0]=fast?COMMAND_BATCH_CAPABILITY:0;c->key=8;c->device=d;pthread_mutex_init(&d->lock,NULL);}
+static void init(Dispatch *d,Dispatch *c,int fast){memset(d,0,sizeof(*d));memset(c,0,sizeof(*c));d->key=7;d->device=d;d->capabilities[0]=fast?COMMAND_BATCH_CAPABILITY:0;if(fast==2)d->capabilities[0]|=COMMAND_TAPE_CAPABILITY|(1UL<<19);__atomic_store_n(&vulkan_compact_calls,fast==2,__ATOMIC_RELAXED);c->key=8;c->device=d;pthread_mutex_init(&d->lock,NULL);}
 static void finish(Dispatch *d,Dispatch *c){command_batch_free(c);pthread_mutex_destroy(&d->lock);assert(applied==expected_count);}
 static void draws(int fast){
     reset();Dispatch d,c;init(&d,&c,fast);
     for(unsigned i=0;i<200;i++){
         expect(73,2,i+1);vkCmdDraw((void *)&c,i+1,1,0,0);
-        assert(native_calls==(fast?(i+1)/64:i+1));
+        assert(native_calls==(fast==2?0:fast?(i+1)/64:i+1));
     }
     expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==VK_SUCCESS);
-    assert(native_calls==(fast?5:201));finish(&d,&c);
+    assert(native_calls==(fast==2?1:fast?5:201));finish(&d,&c);
 }
 static void payloads(int fast){
     reset();payload_case=1;Dispatch d,c;init(&d,&c,fast);VkCommandBuffer cb=(void *)&c;
@@ -117,10 +129,10 @@ static void boundaries(void){
     memset(data,0,sizeof(data));expect(73,2,5);vkCmdDraw(cb,5,1,0,0);expect(39,1,8);assert(vkEndCommandBuffer(cb)==0);assert(native_calls==5);finish(&d,&c);
 }
 static void *draw_on_peer(void *p){vkCmdDraw(p,17,1,0,0);return NULL;}
-static void migration(void){
-    reset();Dispatch d,c;init(&d,&c,1);pthread_t thread;
+static void migration(int fast){
+    reset();Dispatch d,c;init(&d,&c,fast);pthread_t thread;
     expect(73,2,17);assert(!pthread_create(&thread,NULL,draw_on_peer,&c));pthread_join(thread,NULL);assert(!native_calls);
-    expect(73,2,18);vkCmdDraw((void *)&c,18,1,0,0);expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);assert(native_calls==2);finish(&d,&c);
+    expect(73,2,18);vkCmdDraw((void *)&c,18,1,0,0);expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);assert(native_calls==(fast==2?1:2));finish(&d,&c);
 }
 static void pools(void){
     reset();Dispatch d,unused;init(&d,&unused,1);
@@ -133,17 +145,44 @@ static void pools(void){
     expect(35,1,99);vkDestroyCommandPool((void *)&d,(VkCommandPool)99,NULL);
     expect(73,2,3);expect(35,1,100);vkDestroyCommandPool((void *)&d,(VkCommandPool)100,NULL);assert(!d.commands);finish(&d,&unused);
 }
-static void failed_publication(void){
-    reset();Dispatch d,c;init(&d,&c,1);vkCmdDraw((void *)&c,1,1,0,0);fail_batch=1;
+static void failed_publication(int fast){
+    reset();Dispatch d,c;init(&d,&c,fast);vkCmdDraw((void *)&c,1,1,0,0);fail_batch=1;
     assert(vkEndCommandBuffer((void *)&c)==VK_ERROR_DEVICE_LOST);assert(native_calls==1 && c.batch->count==0);
     assert(command_batch_flush(&c)==0 && native_calls==1);finish(&d,&c);
 }
 static void allocators(void){
-    for(deny_scratch=0;deny_scratch<2;deny_scratch++){
-        reset();Dispatch d,unused;init(&d,&unused,1);VkAllocationCallbacks hooks={.pfnAllocation=custom_allocate,.pfnFree=custom_free};
+    for(int fast=1;fast<=2;fast++)for(deny_scratch=0;deny_scratch<2;deny_scratch++){
+        reset();Dispatch d,unused;init(&d,&unused,fast);VkAllocationCallbacks hooks={.pfnAllocation=custom_allocate,.pfnFree=custom_free};
         Dispatch *c=dispatch_with_allocator(8,&d,&hooks,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);assert(c);
         for(unsigned i=0;i<3;i++){expect(73,2,i+1);vkCmdDraw((void *)c,i+1,1,0,0);}
-        expect(39,1,8);assert(vkEndCommandBuffer((void *)c)==0);assert(native_calls==(deny_scratch?4:2));free_dispatch(c);assert(!custom_live);finish(&d,&unused);
+        expect(39,1,8);assert(vkEndCommandBuffer((void *)c)==0);assert(native_calls==(deny_scratch?4:fast==2?1:2));free_dispatch(c);assert(!custom_live);finish(&d,&unused);
     }
 }
-int main(void){draws(0);draws(1);payloads(0);payloads(1);boundaries();migration();pools();failed_publication();allocators();puts("command batches: 200 draws 200 -> 4 publications; owned nested payloads, arena/full/oversized boundaries, thread handoff, pool isolation, custom allocator/OOM fallback and no failed replay passed");}
+static void many_pool_children(void){
+    reset();Dispatch d,unused;init(&d,&unused,2);Dispatch *children[260];
+    for(unsigned i=0;i<260;i++){
+        Dispatch *c=dispatch_with_allocator(100+i,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);assert(c);children[i]=c;
+        c->parent=i%2?99:100;c->next=d.commands;d.commands=c;vkCmdDraw((void *)c,i+1,1,0,0);
+    }
+    for(int i=259;i>=0;i--)if(i%2)expect(73,2,i+1);
+    expect(53,1,99);assert(vkResetCommandPool((void *)&d,(VkCommandPool)99,0)==0);
+    assert(native_calls==131);for(unsigned i=0;i<260;i++)assert(children[i]->batch->count==(i%2?0:1));
+    expect(35,1,99);vkDestroyCommandPool((void *)&d,(VkCommandPool)99,NULL);
+    for(int i=258;i>=0;i-=2)expect(73,2,i+1);
+    expect(35,1,100);vkDestroyCommandPool((void *)&d,(VkCommandPool)100,NULL);assert(!d.commands);finish(&d,&unused);
+}
+static void tape_capacity_and_reuse(void){
+    reset();Dispatch d,c;init(&d,&c,2);
+    for(unsigned i=0;i<2500;i++){expect(73,2,i+1);vkCmdDraw((void *)&c,i+1,1,0,0);assert(c.batch->used<=COMMAND_TAPE_BYTES);}
+    CommandBatch *same=c.batch;expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);assert(native_calls==3 && batches==3);
+    expect(40,1,8);assert(vkResetCommandBuffer((void *)&c,0)==0);
+    VkCommandBufferBeginInfo begin={.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};expect(38,1,8);assert(vkBeginCommandBuffer((void *)&c,&begin)==0);
+    expect(73,2,7);vkCmdDraw((void *)&c,7,1,0,0);expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);assert(c.batch==same);
+    finish(&d,&c);
+    reset();payload_case=1;init(&d,&c,2);unsigned char data[65536];for(unsigned i=0;i<sizeof(data);i++)data[i]=(unsigned char)(i*31);
+    expect(213,2,19);vkCmdUpdateBuffer((void *)&c,(VkBuffer)19,0,32000,data);
+    expect(213,2,20);vkCmdUpdateBuffer((void *)&c,(VkBuffer)20,0,32000,data);assert(!native_calls);
+    expect(213,2,21);vkCmdUpdateBuffer((void *)&c,(VkBuffer)21,0,sizeof(data),data);assert(native_calls==2);
+    expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);finish(&d,&c);
+}
+int main(void){draws(0);draws(1);draws(2);payloads(0);payloads(1);payloads(2);boundaries();migration(1);migration(2);pools();failed_publication(1);failed_publication(2);allocators();many_pool_children();tape_capacity_and_reuse();puts("legacy batches and compact tapes: owned nested payloads, compact arity, 2500 draws in 3 publications including End, reset reuse, capacity/oversized bounds, thread handoff, pool isolation, allocator fallback and failed replay passed");}

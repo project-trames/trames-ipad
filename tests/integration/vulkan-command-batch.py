@@ -17,11 +17,14 @@ with tempfile.TemporaryDirectory(prefix='trames-command-batch-') as directory:
     work = Path(directory)
     (work / 'sys').mkdir()
     (work / 'sys/auxv.h').write_text('unsigned long getauxval(unsigned long);\n')
-    subprocess.run([
-        os.environ.get('CC', 'cc'), '-O2', '-Wall', '-Wextra', '-Werror',
-        '-Wno-misleading-indentation', '-fsanitize=' + args.sanitizers,
-        '-I', str(work), '-I', str(headers),
-        str(root / 'tests/fixtures/vulkan-command-batch.c'),
-        '-pthread', '-o', str(work / 'test'),
-    ], check=True)
-    subprocess.run([str(work / 'test')], check=True)
+    for fixture in ('vulkan-command-batch', 'vulkan-compact'):
+        subprocess.run([
+            os.environ.get('CC', 'cc'), '-O2', '-Wall', '-Wextra', '-Werror',
+            '-Wno-misleading-indentation', '-fsanitize=' + args.sanitizers,
+            '-I', str(work), '-I', str(headers),
+            str(root / ('tests/fixtures/' + fixture + '.c')),
+            '-pthread', '-o', str(work / fixture),
+        ], check=True)
+        modes = ('', 'legacy', 'disabled') if fixture == 'vulkan-compact' else ('',)
+        for mode in modes:
+            subprocess.run([str(work / fixture), *([mode] if mode else [])], check=True)

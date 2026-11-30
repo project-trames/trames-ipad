@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Standard Linux ICD frontend. Only fixed-size, little-endian wire records
+// Standard Linux ICD frontend. Little-endian words and owned recording frames
 // cross NativeCall; every returned function pointer is ordinary guest ELF code.
 #define _GNU_SOURCE
 #define VK_ENABLE_BETA_EXTENSIONS
@@ -57,6 +57,9 @@ static int vulkan_env_flag(const char *name) {const char *v=getenv(name);return 
 #define VULKAN_OPTION(name,env) static int name(void) {static int state;int v=__atomic_load_n(&state,__ATOMIC_RELAXED);if(v)return v>0;v=vulkan_env_flag(env)?1:-1;__atomic_store_n(&state,v,__ATOMIC_RELAXED);return v>0;}
 VULKAN_OPTION(vulkan_batch_reset_enabled,"TRAMES_VULKAN_BATCH_RESET")
 VULKAN_OPTION(vulkan_wait_backoff_enabled,"TRAMES_VULKAN_WAIT_BACKOFF")
+VULKAN_OPTION(vulkan_compact_enabled,"TRAMES_VULKAN_COMPACT_WIRE")
+VULKAN_OPTION(vulkan_tape_enabled,"TRAMES_VULKAN_COMMAND_TAPE")
+static int vulkan_compact_calls;
 static uint64_t vulkan_wait_initial(void) {return vulkan_wait_backoff_enabled()?20000:1000000;}
 // Existing nanosleep yields the execution slot. Only the initial latency changes.
 static void vulkan_wait_backoff(uint64_t *delay,uint64_t remaining) {
@@ -64,13 +67,23 @@ static void vulkan_wait_backoff(uint64_t *delay,uint64_t remaining) {
     struct timespec sleep={0,(long)n};nanosleep(&sleep,NULL);
     *delay=*delay<500000?*delay*2:1000000;
 }
-static VkResult call(unsigned op, uint64_t a[16],const char *name) {
-    if (!vulkan_gate()) return VK_ERROR_INCOMPATIBLE_DRIVER;
-    VkResult r=(VkResult)(int32_t)trames_vulkan_call(op,a,128).value;
-    if(r<0 && vulkan_trace_enabled())fprintf(stderr,"Trames Vulkan: %s op=%u result=%d args=[%llx,%llx,%llx,%llx,%llx,%llx]\n",name,op,r,(unsigned long long)a[0],(unsigned long long)a[1],(unsigned long long)a[2],(unsigned long long)a[3],(unsigned long long)a[4],(unsigned long long)a[5]);
+static VkResult call_sized(unsigned op,const uint64_t *a,size_t bytes,const char *name) {
+    if(!vulkan_gate())return VK_ERROR_INCOMPATIBLE_DRIVER;
+    uint64_t legacy[16];const uint64_t *wire=a;size_t size=bytes;
+    // Bootstrap and older hosts keep the original 128-byte envelope. Capability
+    // negotiation happens once on physical-device discovery, before hot calls.
+    if(!__atomic_load_n(&vulkan_compact_calls,__ATOMIC_RELAXED)){
+        memset(legacy,0,sizeof(legacy));memcpy(legacy,a,bytes);wire=legacy;size=128;
+    }
+    VkResult r=(VkResult)(int32_t)trames_vulkan_call(op,wire,size).value;
+    if(r<0 && vulkan_trace_enabled()){
+        uint64_t preview[6]={0};memcpy(preview,a,bytes<sizeof(preview)?bytes:sizeof(preview));
+        fprintf(stderr,"Trames Vulkan: %s op=%u result=%d args=[%llx,%llx,%llx,%llx,%llx,%llx]\n",name,op,r,(unsigned long long)preview[0],(unsigned long long)preview[1],(unsigned long long)preview[2],(unsigned long long)preview[3],(unsigned long long)preview[4],(unsigned long long)preview[5]);
+    }
     return r;
 }
-#define CALL(op, ...) call(op,(uint64_t[16]){__VA_ARGS__},__func__)
+#define VULKAN_ARG_BYTES(...) sizeof((const uint64_t[]){__VA_ARGS__})
+#define CALL(op, ...) ((void)sizeof(char[VULKAN_ARG_BYTES(__VA_ARGS__)<=128?1:-1]),call_sized(op,(const uint64_t[]){__VA_ARGS__},VULKAN_ARG_BYTES(__VA_ARGS__),__func__))
 #define PTR(p) ((uint64_t)(uintptr_t)(p))
 // Unknown extension records belong to other loader/layer components. Decode
 // known records at their ingress; never reject or inspect unknown payloads.
@@ -196,6 +209,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkEnumeratePhysicalDevices(VkInstance instance,ui
     if (!out){*count=1;return VK_SUCCESS;}if (!*count)return VK_INCOMPLETE;
     Dispatch *i=D(instance);if(!i->physical)i->physical=dispatch_with_allocator(key,NULL,dispatch_allocator(i),VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE);if(!i->physical)return VK_ERROR_OUT_OF_HOST_MEMORY;
     checked(CALL(115,key,PTR(i->physical->capabilities)));
+    __atomic_store_n(&vulkan_compact_calls,(i->physical->capabilities[0]&(1UL<<19)) && vulkan_compact_enabled(),__ATOMIC_RELAXED);
     if(CALL(206,key,PTR(i->physical->compute_caps),4)!=VK_SUCCESS)memset(i->physical->compute_caps,0,sizeof(i->physical->compute_caps));
     *count=1;out[0]=(VkPhysicalDevice)i->physical;return VK_SUCCESS;
 }

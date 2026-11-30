@@ -20,8 +20,8 @@ static void descriptor_batch_flush(struct descriptor_batch *batch) {
     if(batch->count>1 && (batch->device->capabilities[0]&DESCRIPTOR_BATCH_CAPABILITY))
         checked(CALL(250,batch->device->key,PTR(batch->records),batch->count));
     else for(unsigned i=0;i<batch->count;i++){
-        uint64_t args[16]={0};memcpy(args,batch->records[i]+1,8*sizeof(uint64_t));
-        checked(call((unsigned)batch->records[i][0],args,__func__));
+        uint64_t args[8];memcpy(args,batch->records[i]+1,sizeof(args));
+        checked(call_sized((unsigned)batch->records[i][0],args,sizeof(args),__func__));
     }
     batch->count=0;batch->used=0;
 }

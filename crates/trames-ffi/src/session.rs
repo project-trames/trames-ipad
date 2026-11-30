@@ -1407,6 +1407,7 @@ fn run(
         runtime.cpu.set_interpreter_cooperative(config.flags.interpreter_cooperative);
         runtime.cpu.set_interpreter_cached_extensions(config.flags.interpreter_cached_extensions);
         runtime.cpu.set_interpreter_fusion(config.flags.interpreter_fusion);
+        runtime.cpu.set_native_stub_fusion(config.flags.native_stub_fusion);
     }
     if let Some(cpus) = cpu_count {
         runtime.cpu_count = cpus;

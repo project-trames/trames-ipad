@@ -74,7 +74,9 @@ def main():
         expected_smp = result.stdout
     report = dict(baseline_commit=args.baseline_commit,
                   host=platform.platform(), host_arch=platform.machine(),
-                  cpu_quota=Path('/sys/fs/cgroup/cpu.max').read_text().strip(),
+                  cpu_quota=(Path('/sys/fs/cgroup/cpu.max').read_text().strip()
+                             if Path('/sys/fs/cgroup/cpu.max').is_file() else None),
+                  cpu_cgroup=Path('/proc/self/cgroup').read_text().strip(),
                   cpu_affinity=len(os.sched_getaffinity(0)),
                   cpu_affinity_ids=sorted(os.sched_getaffinity(0)), emulated_host=args.emulated_host,
                   runner_sha256={name: digest(path) for name, path in binaries.items()},

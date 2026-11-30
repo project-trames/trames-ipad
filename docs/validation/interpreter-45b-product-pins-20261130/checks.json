@@ -1,0 +1,50 @@
+{
+  "runtime": "99fd4b3dab59e508f0b5a5a5aa5f6f0f5f103c15",
+  "files": [
+    {
+      "name": "interpreter-45b-apple-clippy.log.gz",
+      "sha256": "979b198e01655672fa5f20b5f6b4b994ace1a1eccf2cd8c738a31461cf9b0661"
+    },
+    {
+      "name": "interpreter-45b-apple-differential.log.gz",
+      "sha256": "2fdd1228a084efa07bc4cd08eddad46183572efb1253e999f9745a899877c7b2"
+    },
+    {
+      "name": "interpreter-45b-apple-tests.log.gz",
+      "sha256": "42e08cd3f28091bfd2824adcd7df6027e6d4dec0ff2cc591b4ff1fec304abe92"
+    },
+    {
+      "name": "interpreter-45b-ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "interpreter-45b-ios.log.gz",
+      "sha256": "6dc2280eeb905cba130f66a119406e2c7f064c902cbaac07773b1798fb9939fa"
+    },
+    {
+      "name": "interpreter-45b-ipad-ffi.log.gz",
+      "sha256": "1dc4003298c9cdfaef5526e48c7a5f6454046370d9ea8de4c06a2dff99c13435"
+    },
+    {
+      "name": "interpreter-45b-linux-differential.log.gz",
+      "sha256": "9059fb2e022e31bd5d1c24df1424e35d26f198e76fb9c1760012f0ed546eee28"
+    },
+    {
+      "name": "interpreter-45b-linux-product.log.gz",
+      "sha256": "10f462cd4581226a0b75ec017b7700774bff302e53ec0b945fbfd7a288d8ba4f"
+    },
+    {
+      "name": "interpreter-45b-linux-validation.log.gz",
+      "sha256": "4ab587e0d323e51a1dc7c7a388bdfac2d5c4305614a9a2e9de9e69db92f2dc18"
+    },
+    {
+      "name": "interpreter-45b-mac-product.log.gz",
+      "sha256": "67f40a217e0c9975e4cc1dcbda8366fbc871b372f1bbf005c03636fe913c8840"
+    },
+    {
+      "name": "interpreter-45b-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

@@ -1,0 +1,70 @@
+{
+  "runtime": "62a83d512849bf7acfe6e9d2ae1f99dacc2b5a0a",
+  "files": [
+    {
+      "name": "thunk-55a-android-product-tuned.log.gz",
+      "sha256": "f065998c9c26a551a629390605595996e7d73e9ee238d65c4f632408d231983a"
+    },
+    {
+      "name": "thunk-55a-android-product.log.gz",
+      "sha256": "fbfead61dd235c1da2de6c230a67dbd10a78a891dba5d86db3d373d9a0730f34"
+    },
+    {
+      "name": "thunk-55a-apple-clippy-tuned.log.gz",
+      "sha256": "f8c4467c3829a27ceaa8c7683ca74590022de37bc2a9a8a3fac906a3e444d31e"
+    },
+    {
+      "name": "thunk-55a-apple-clippy.log.gz",
+      "sha256": "35f73d8067cf2e9b97b80db0c6274d1d35fcf6ae3c865da8b92bf920bb38f142"
+    },
+    {
+      "name": "thunk-55a-ios-status-tuned.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "thunk-55a-ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "thunk-55a-ios.log.gz",
+      "sha256": "d2e3fb432256ab65394255d3c9480e7d6203504aa9960900a4f703b38440b3a0"
+    },
+    {
+      "name": "thunk-55a-ipad-ffi-tuned.log.gz",
+      "sha256": "1920023a2d3d53da9f2b0fd2db2e052ddb81be284f0c5863c50a584a8b0b6137"
+    },
+    {
+      "name": "thunk-55a-ipad-ffi.log.gz",
+      "sha256": "2268caac67aaac530484cc4083577515f00c99205df600b78cc51ee42eaabaf5"
+    },
+    {
+      "name": "thunk-55a-linux-product-tuned.log.gz",
+      "sha256": "0f1b20bd5c5628da3adb0ea0579353472f5f9fb0306d5c6b6467a7acc5d47a78"
+    },
+    {
+      "name": "thunk-55a-linux-product.log.gz",
+      "sha256": "a1b911c9580bef9db6efbed5ab369114daa0fa7e96e3178026414176f754ad69"
+    },
+    {
+      "name": "thunk-55a-linux-validation-tuned.log.gz",
+      "sha256": "358f69c245fcb1fe89aedec4d03359d11b0bab618c1fccac9d77088a876aa014"
+    },
+    {
+      "name": "thunk-55a-linux-validation.log.gz",
+      "sha256": "1a13c450c486a626bd00f9867331d2f8ea4c1a18fba3b6bd5029486f885ab64a"
+    },
+    {
+      "name": "thunk-55a-mac-product-tuned.log.gz",
+      "sha256": "947b34e3c756df7f8c7a5d0afa03e435c29a372f9a197363710b9525d57a0e35"
+    },
+    {
+      "name": "thunk-55a-mac-product.log.gz",
+      "sha256": "a3222adbd53f16cb2ed6c404831b4187a6fb6001c4a524f1d407015d54c98e7c"
+    },
+    {
+      "name": "thunk-55a-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

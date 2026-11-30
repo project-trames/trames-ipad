@@ -1,0 +1,26 @@
+{
+  "runtime": "c4eb470328ec5a281f4a30ba136fbb0e37a3611c",
+  "files": [
+    {
+      "name": "native-units.log.gz",
+      "sha256": "725f556c3827f6888b8e5e4b67a2c60837a0427b4e81ddc81643f46f6e66359a"
+    },
+    {
+      "name": "linux-differential.log.gz",
+      "sha256": "520635db376cb7f32ea1d9207ed2d088978ddf8d163ec4191ad566367c1b5800"
+    },
+    {
+      "name": "linux-clippy.log.gz",
+      "sha256": "d62ac9d3458d83e1da89c1d4b8499eacfcc5d087471fa37be0cc37b8423f1442"
+    },
+    {
+      "name": "apple-clippy.log.gz",
+      "sha256": "1b9858859694e834d9b2065787899d4b77bdeee98fd87866c10410f7b8a97ffd"
+    },
+    {
+      "name": "product-jit-build.log.gz",
+      "sha256": "bddb0736a36054fdcde84963e8238dc5c23caf08fbef7bee4a2c6e97038ad2c3"
+    }
+  ],
+  "reused": "Unchanged/excluded scope and mobile limitations exactly as Runtime 3.5D receipt."
+}

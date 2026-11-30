@@ -227,3 +227,16 @@ gzip反而慢0.47%，为native2.643×，12单元仍6/12。原memory-hot原始行
 保留；编译期对象、入口/出口流量、text/RSS、不能提升的范围及回退见
 [3.5C 回执](../../runtime/docs/validation/jit-35c-20261130.md)。原生149、差分159、双端
 strict lint及产品jit host构建通过。继续3.5D，共享租约与primary布局。
+
+
+## JIT 3.5D 交付
+
+Shared-primary inline checks preserve private cold fallback and original region guards.
+Structured early-exit loops use bounded shared leases; complete loops use <=four pages.
+Final154 native /159 exact differential, strict lint both hosts, product jit host
+build and scoped TSan stress pass. Four alternating cohorts/32 processes, plus
+separate first32 source/ELF samples retained. Gate 10/12; gzip3.67MiB
+351.017ms, 2.673x native, <=1.70x miss.
+Compiler/text/longer-lease costs, negatives, corrected capability assumption,
+unleased zero-RMW/general CFG gaps and rollback in [receipt](../../runtime/docs/validation/jit-35d-20261130.md).
+Continue Interpreter4.5A; all remaining tracks stay in scope.

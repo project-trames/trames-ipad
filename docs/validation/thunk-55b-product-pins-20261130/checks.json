@@ -1,0 +1,46 @@
+{
+  "runtime": "7d3b74abc57b56e2ebe7b899843484820d9b5032",
+  "files": [
+    {
+      "name": "thunk-55b-android-product.log.gz",
+      "sha256": "6411ba9ae95fc72fadf5259b031000abc24faacf93e9a0e91aa0347d624d3043"
+    },
+    {
+      "name": "thunk-55b-apple-clippy.log.gz",
+      "sha256": "f400108663fe5f2c6f52c6b319783d045b2520618df84886dbde97bf2f0fbd5a"
+    },
+    {
+      "name": "thunk-55b-apple-clippy2.log.gz",
+      "sha256": "e3eb6a6696e1620733b62f4d6df4f74d0e86f350f4c6bbd92a25a79af7a09bb4"
+    },
+    {
+      "name": "thunk-55b-ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "thunk-55b-ios.log.gz",
+      "sha256": "2e70a77abf63b86ac11fe89b9258cd065ab16c9d2d868cc6b1a20b30d19aefad"
+    },
+    {
+      "name": "thunk-55b-ipad-ffi.log.gz",
+      "sha256": "0c6fe3925baf735587436f8c448d071276e3d2eb20f9ba7f1153837947399195"
+    },
+    {
+      "name": "thunk-55b-linux-product.log.gz",
+      "sha256": "baec9b7758fa12ad3ac93f0d62ba9da7b5b559860b5b43fbc8e8bcda69761bcc"
+    },
+    {
+      "name": "thunk-55b-linux-validation.log.gz",
+      "sha256": "85905d7de7c8c1b85bec0e3c8c6bf8e1d9260fb51bff6c71b2534d2b60420754"
+    },
+    {
+      "name": "thunk-55b-mac-product.log.gz",
+      "sha256": "c171a7c42b35c6606b06486fc9ef210bda6fe6d99f8a8366e681772dafebfa53"
+    },
+    {
+      "name": "thunk-55b-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

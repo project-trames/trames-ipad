@@ -100,9 +100,10 @@ struct RootfsSnapshot {
         let body=Data(data.dropLast(8));guard Self.hash(body)==checksum else { throw RootfsCatalogError.invalidStore }
         var r=Reader(data:body)
         guard try r.take(8)==Data("TRAMESFS".utf8) else { throw RootfsCatalogError.invalidStore }
-        let version=try r.uint(4);guard version==3 || version==4 else { throw RootfsCatalogError.invalidStore }
+        let version=try r.uint(4);guard (3...5).contains(version) else { throw RootfsCatalogError.invalidStore }
         _=try r.uint(8);let limit=try r.uint(4);let next=try r.uint(8)
         let count=try r.uint(4),paths=try r.uint(4)
+        if version==5 {_=try r.uint(8)}
         guard limit<=1_000_000,count>0,count<=limit,paths<=limit else { throw RootfsCatalogError.invalidStore }
         struct Node { let inode:UInt64;let kind:UInt8;let mode:UInt32;let modified:Date }
         var nodes:[UInt64:Node]=[:]
@@ -114,7 +115,7 @@ struct RootfsSnapshot {
             let size=try r.uint(4);guard size<4096 else { throw RootfsCatalogError.invalidStore };_=try r.take(Int(size))
             nodes[inode]=Node(inode:inode,kind:tag,mode:mode,modified:Date(timeIntervalSince1970:Double(seconds)+Double(nanos)/1_000_000_000))
         }
-        if version==4 {
+        if version>=4 {
             let count=try r.uint(4);guard count<=nodes.count else { throw RootfsCatalogError.invalidStore }
             for _ in 0..<count {
                 let inode=try r.uint(8),count=try r.uint(4);guard nodes[inode] != nil,count>0,count<=128 else { throw RootfsCatalogError.invalidStore }
@@ -157,6 +158,7 @@ struct RootfsSnapshot {
         let size=try FileManager.default.attributesOfItem(atPath:url.path)[.size] as? NSNumber
         guard let size,size.uint64Value<=260*1024*1024 else {throw RootfsCatalogError.invalidStore}
         let wal=try Data(contentsOf:url)
+        if wal.starts(with:Data("TRMWAL02".utf8)) {return try replayLogical(image,wal)}
         var r=Reader(data:wal),frames:[Data]=[]
         while wal.count-r.offset>=16 {
             guard try r.take(8)==Data("TRMWAL01".utf8) else {throw RootfsCatalogError.invalidStore}
@@ -214,6 +216,144 @@ struct RootfsSnapshot {
         guard Self.hash(image)==expected else {throw RootfsCatalogError.invalidStore}
         return image
     }
+    /// Opaque inode records preserve the Rust wire layout. Replay does not touch
+    /// object files or acquire the writer lock; the final snapshot validates UI
+    /// metadata and parent links through the ordinary parser above.
+    private struct LogicalImage {
+        var sequence:UInt64=0
+        var next:UInt64
+        var fileLimit:UInt64
+        var nodeLimit:UInt64
+        var nodes:[UInt64:Data]=[:]
+        var attrs:[UInt64:Data]=[:]
+        var paths:[Data:UInt64]=[:]
+        var references:[UInt64:Int]=[:]
+        static func invalid() -> RootfsCatalogError { .invalidStore }
+        init(_ image:Data) throws {
+            guard image.count>=48, image.count<=128*1024*1024 else {throw Self.invalid()}
+            let body=Data(image.dropLast(8));var tail=Reader(data:Data(image.suffix(8)))
+            guard try RootfsSnapshot.hash(body)==tail.uint(8) else {throw Self.invalid()}
+            var d=Reader(data:body)
+            guard try d.take(8)==Data("TRAMESFS".utf8) else {throw Self.invalid()}
+            let version=try d.uint(4);guard (3...5).contains(version) else {throw Self.invalid()}
+            fileLimit=try d.uint(8);nodeLimit=try d.uint(4);next=try d.uint(8)
+            let count=try d.uint(4),pathCount=try d.uint(4)
+            guard count>0,count<=nodeLimit,pathCount<=nodeLimit,nodeLimit<=1_000_000 else {throw Self.invalid()}
+            if version==5 {sequence=try d.uint(8)}
+            for _ in 0..<count {
+                let inode=try d.uint(8),start=d.offset
+                _=try d.take(64);_=try Self.counted(&d,limit:4095)
+                guard inode>0,inode<next,nodes[inode]==nil else {throw Self.invalid()}
+                nodes[inode]=Data(body[start..<d.offset])
+            }
+            if version>=4 {
+                let count=try d.uint(4);guard count<=nodes.count else {throw Self.invalid()}
+                for _ in 0..<count {
+                    let inode=try d.uint(8)
+                    guard nodes[inode] != nil,attrs[inode]==nil else {throw Self.invalid()}
+                    attrs[inode]=try Self.attributes(&d)
+                }
+            }
+            for _ in 0..<pathCount {
+                let length=try d.uint(4),inode=try d.uint(8)
+                guard length>0,length<4096,nodes[inode] != nil else {throw Self.invalid()}
+                let path=try d.take(Int(length))
+                guard paths.updateValue(inode,forKey:path)==nil else {throw Self.invalid()}
+                references[inode,default:0]+=1
+            }
+            guard d.offset==body.count else {throw Self.invalid()}
+        }
+        static func counted(_ d:inout Reader,limit:UInt64) throws -> Data {
+            let n=try d.uint(4);guard n<=limit else {throw invalid()};return try d.take(Int(n))
+        }
+        static func attributes(_ d:inout Reader) throws -> Data {
+            let start=d.offset,count=try d.uint(4);guard count<=128 else {throw invalid()}
+            var total:UInt64=0,names=Set<Data>()
+            for _ in 0..<count {
+                let n=try d.uint(4),v=try d.uint(4);total+=n+v
+                guard n<=255,v<=65536,total<=65536 else {throw invalid()}
+                guard names.insert(try d.take(Int(n))).inserted else {throw invalid()}
+                _=try d.take(Int(v))
+            }
+            return Data(d.data[start..<d.offset])
+        }
+        mutating func path(_ key:Data,_ inode:UInt64?,touched:inout Set<UInt64>) throws {
+            guard !key.isEmpty,key.count<4096,key.first==47,!key.contains(0) else {throw Self.invalid()}
+            if let old=paths.removeValue(forKey:key) {references[old,default:0]-=1;touched.insert(old)}
+            if let inode {
+                guard nodes[inode] != nil else {throw Self.invalid()}
+                paths[key]=inode;references[inode,default:0]+=1;touched.insert(inode)
+            }
+        }
+        mutating func apply(_ body:Data,_ sequence:UInt64) throws {
+            var d=Reader(data:body);let next=try d.uint(8),fileLimit=try d.uint(8),nodeLimit=try d.uint(4),count=try d.uint(4)
+            guard nodeLimit>0,nodeLimit<=1_000_000,count<=body.count else {throw Self.invalid()}
+            var touched=Set<UInt64>()
+            for _ in 0..<count {
+                switch try d.uint(1) {
+                case 1:
+                    let inode=try d.uint(8),start=d.offset;_=try d.take(64);_=try Self.counted(&d,limit:4095)
+                    guard inode>0,inode<next else {throw Self.invalid()}
+                    nodes[inode]=Data(body[start..<d.offset]);attrs[inode]=try Self.attributes(&d);touched.insert(inode)
+                case 2:
+                    let key=try Self.counted(&d,limit:4095),inode=try d.uint(8)
+                    try path(key,inode==0 ? nil:inode,touched:&touched)
+                case 3:
+                    let from=try Self.counted(&d,limit:4095),to=try Self.counted(&d,limit:4095),exchange=try d.uint(1)
+                    guard exchange<=1,from != Data([47]),to != Data([47]),paths[from] != nil,exchange==0 || paths[to] != nil else {throw Self.invalid()}
+                    var moves:[(Data,Data,UInt64)]=[]
+                    for (a,b) in exchange==1 ? [(from,to),(to,from)]:[(from,to)] {
+                        guard let inode=paths[a],let node=nodes[inode] else {throw Self.invalid()}
+                        moves.append((a,b,inode))
+                        if node[12]==0 {
+                            let prefix=a+Data([47])
+                            for (key,inode) in paths where key.starts(with:prefix) {
+                                moves.append((key,b+key.dropFirst(a.count),inode))
+                            }
+                        }
+                    }
+                    for (a,_,_) in moves {try path(a,nil,touched:&touched)}
+                    for (_,b,inode) in moves {try path(b,inode,touched:&touched)}
+                default:throw Self.invalid()
+                }
+            }
+            guard d.offset==body.count else {throw Self.invalid()}
+            for inode in touched where references[inode,default:0]==0 {nodes.removeValue(forKey:inode);attrs.removeValue(forKey:inode);references.removeValue(forKey:inode)}
+            self.next=next;self.fileLimit=fileLimit;self.nodeLimit=nodeLimit;self.sequence=sequence
+        }
+        static func uint(_ out:inout Data,_ value:UInt64,_ size:Int=8) {for i in 0..<size {out.append(UInt8(truncatingIfNeeded:value >> (i*8)))}}
+        func encode() throws -> Data {
+            let live=references.keys.filter {references[$0,default:0]>0}.sorted()
+            guard !live.isEmpty,live.count<=nodeLimit,paths.count<=nodeLimit else {throw Self.invalid()}
+            var out=Data("TRAMESFS".utf8);Self.uint(&out,5,4);Self.uint(&out,fileLimit);Self.uint(&out,nodeLimit,4);Self.uint(&out,next)
+            Self.uint(&out,UInt64(live.count),4);Self.uint(&out,UInt64(paths.count),4);Self.uint(&out,sequence)
+            for inode in live {guard let node=nodes[inode] else {throw Self.invalid()};Self.uint(&out,inode);out.append(node)}
+            let attributed=live.filter {attrs[$0].map({$0 != Data(repeating:0,count:4)}) ?? false}
+            Self.uint(&out,UInt64(attributed.count),4)
+            for inode in attributed {Self.uint(&out,inode);out.append(attrs[inode]!)}
+            for path in paths.keys.sorted(by:{$0.lexicographicallyPrecedes($1)}) {Self.uint(&out,UInt64(path.count),4);Self.uint(&out,paths[path]!);out.append(path)}
+            guard out.count<=128*1024*1024-8 else {throw Self.invalid()}
+            Self.uint(&out,RootfsSnapshot.hash(out));return out
+        }
+    }
+    private static func replayLogical(_ image:Data,_ wal:Data) throws -> Data {
+        var image=try LogicalImage(image),r=Reader(data:wal),previous:UInt64?=nil
+        while wal.count-r.offset>=24 {
+            guard try r.take(8)==Data("TRMWAL02".utf8) else {throw RootfsCatalogError.invalidStore}
+            let start=r.offset,sequence=try r.uint(8),length=try r.uint(8)
+            guard sequence>0,previous==nil || previous!<UInt64.max && previous!+1==sequence,length>=24,length<=128*1024*1024 else {throw RootfsCatalogError.invalidStore}
+            if length+8>wal.count-r.offset {break}
+            let body=try r.take(Int(length)),end=r.offset,digest=try r.uint(8)
+            guard Self.hash(Data(wal[start..<end]))==digest else {throw RootfsCatalogError.invalidStore}
+            if sequence>image.sequence {
+                guard image.sequence<UInt64.max,image.sequence+1==sequence else {throw RootfsCatalogError.invalidStore}
+                try image.apply(body,sequence)
+            }
+            previous=sequence
+        }
+        return try image.encode()
+    }
+
     private final class JournalBuffer {
         let data:Data
         init(_ data:Data) {self.data=data}

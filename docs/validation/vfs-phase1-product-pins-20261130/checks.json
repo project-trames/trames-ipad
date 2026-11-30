@@ -1,0 +1,83 @@
+{
+  "runtime": "3fd7455979602d916988fefbd10d54ddc36a9e79",
+  "checked_source": "Frozen staged source in Runtime Phase-1 receipt; product snapshots consume the same Runtime source and matching SHA-256 dependency locks.",
+  "date": "2026-12-01",
+  "scope": "release build/type checks; no app installation, physical device acceptance or publication",
+  "files": [
+    {
+      "name": "ffi.log.gz",
+      "sha256": "62391e63ce0cb9d68ea8cee9e4ea3951092cfd1f6a711163f2e72e39ca535cfd",
+      "uncompressed_sha256": "104fcb0ab915eded16a26a0f31f837a10218c173ad1afb29918ace910d683bff"
+    },
+    {
+      "name": "mac.log.gz",
+      "sha256": "99e924fb0de417127b2f6111a38faaf9be4930a5e32171ee2504dde13087d12f",
+      "uncompressed_sha256": "62d51ab4d8e85d6619fad00552d8ae8451aebffeb5ee26d98078f45ed77e6756"
+    },
+    {
+      "name": "linux.log.gz",
+      "sha256": "bafc546502d5ec8d535974ed33ee0e4d332a0515c93028488a7385f925816955",
+      "uncompressed_sha256": "31d80b2a664266dda57660b0e40145c16104d98d997083783e3243a004e4da12"
+    },
+    {
+      "name": "android.log.gz",
+      "sha256": "5271d80d00743be931174b14ffe2d0137a8a9bf789d4f0efe7c586579e508d04",
+      "uncompressed_sha256": "ed153ca1b91226776a6ebe352c3050a0530314a77dc680fb3ea3eb6439d70c80"
+    },
+    {
+      "name": "ios.log.gz",
+      "sha256": "c5a895b82cad73154a1e68d9ac449eb21d7e8c85cd9a3811d6ae567c9aaca8ce",
+      "uncompressed_sha256": "999f622b3129317076da41b07c15daff6412ed5e0a288097a68f3479ea43369c"
+    },
+    {
+      "name": "ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6",
+      "uncompressed_sha256": "efcc250222f00922ca04e0af3c42591f97e905811a6a634c4573541a7057849b"
+    },
+    {
+      "name": "fileprovider-device.log.gz",
+      "sha256": "ea6d5b9becffeff3fa570d28ea12b6aec55ca9100e19c1b0f4fca7b5b3665c49",
+      "uncompressed_sha256": "13e054b416b5956e7d391454d75a65e99c7cdaad1dbe8024df8f629f00c7cbb1"
+    },
+    {
+      "name": "fileprovider-simulator.log.gz",
+      "sha256": "ea6d5b9becffeff3fa570d28ea12b6aec55ca9100e19c1b0f4fca7b5b3665c49",
+      "uncompressed_sha256": "13e054b416b5956e7d391454d75a65e99c7cdaad1dbe8024df8f629f00c7cbb1"
+    },
+    {
+      "name": "fileprovider-final-typecheck.log.gz",
+      "sha256": "3475893cc111b5bb2ba3b13d1ca87c9c45244170386c29faa0796fba5c077bc1",
+      "uncompressed_sha256": "1a677bed3173562c3fc3c22ac7fceb39d1e1e7bb0705ea55a63525f46299def0"
+    },
+    {
+      "name": "reader-final.log.gz",
+      "sha256": "60b0117bb403db3add9e8edd7d4405bc5b6c1ad3123f9d5e59d79c5147ac646e",
+      "uncompressed_sha256": "47cb1e2b1e062c6b11b73a51a6b90d3890eaafe066aef0f80d017d642ac50fb0"
+    },
+    {
+      "name": "preflight.log.gz",
+      "sha256": "e53b60322a303725d45db6d6b6a24b27e4e4b4a9340d94c9943d4fea1f6b1113",
+      "uncompressed_sha256": "4c4c7bad242a1eefb1fdede3e2f0fdaae24ed1fe9ba2d900713e7294fb4336fb"
+    },
+    {
+      "name": "trames-android-notices.log.gz",
+      "sha256": "5a14f0839a42074561959a9d290c34d4aa2e0980fa903d6d39ff28034284fff0",
+      "uncompressed_sha256": "fec0a01697c1d9a08943d82ffed0349305bcdb6bcc59aac3422c74556808d4bf"
+    },
+    {
+      "name": "trames-linux-notices.log.gz",
+      "sha256": "927779a4b973c6ec86ea611ebdf4229d2915798ea66bf08e0c2332fb861b8e4f",
+      "uncompressed_sha256": "f92e91fdf1a9c6735daea71c11daaaeb3632ea9469039d6e2510bc0399f2fde6"
+    },
+    {
+      "name": "trames-mac-notices.log.gz",
+      "sha256": "5a14f0839a42074561959a9d290c34d4aa2e0980fa903d6d39ff28034284fff0",
+      "uncompressed_sha256": "fec0a01697c1d9a08943d82ffed0349305bcdb6bcc59aac3422c74556808d4bf"
+    },
+    {
+      "name": "trames-notices.log.gz",
+      "sha256": "5a14f0839a42074561959a9d290c34d4aa2e0980fa903d6d39ff28034284fff0",
+      "uncompressed_sha256": "fec0a01697c1d9a08943d82ffed0349305bcdb6bcc59aac3422c74556808d4bf"
+    }
+  ]
+}

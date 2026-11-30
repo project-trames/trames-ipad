@@ -1,0 +1,10 @@
+{
+  "runtime": "4fd61b46d5f1f1a22c60eab1767a9ccd656c2710",
+  "files": [
+    {
+      "name": "interpreter-45c-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

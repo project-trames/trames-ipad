@@ -1405,6 +1405,7 @@ fn run(
     if let Some(config) = &manifest {
         runtime.cpu.set_interpreter_data_tlb(config.flags.interpreter_data_tlb);
         runtime.cpu.set_interpreter_cooperative(config.flags.interpreter_cooperative);
+        runtime.cpu.set_interpreter_cached_extensions(config.flags.interpreter_cached_extensions);
     }
     if let Some(cpus) = cpu_count {
         runtime.cpu_count = cpus;

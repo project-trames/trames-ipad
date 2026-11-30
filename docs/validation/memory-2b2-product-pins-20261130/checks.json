@@ -1,0 +1,36 @@
+{
+  "runtime": "fc69abce251ba5b75aa3f4761c94cf138a66a1b0",
+  "scope": "release build/type checks on final Memory 2B-2 production source, no app installation or physical device acceptance; iOS memory device/simulator included; final canonical/backend source checked",
+  "files": [
+    {
+      "name": "ffi.log.gz",
+      "sha256": "d20dcb973fff2979ff51e9b3a561ee355500f06c994d370382c2c641fd40a39b",
+      "uncompressed_sha256": "7c262fb24be055a80d7d36d7008ce337de2364cce162b473bdee3d06a398aa7b"
+    },
+    {
+      "name": "mac.log.gz",
+      "sha256": "bad34ec338090be7023633d925ac9c8191b852661cbdc85f150d5d0b8161dc92",
+      "uncompressed_sha256": "7c33d5547ff40b4ad424b0c4622960d989ef9a9b55d4e78994f2d5f2541ecefb"
+    },
+    {
+      "name": "linux.log.gz",
+      "sha256": "e9daa06ad3e637fb2ac0bd41645ca761aad24e1c2a32ec9cf74db7dfe4940a20",
+      "uncompressed_sha256": "77a6362ea0338ba5e62868ecad231aae2133b2a6df112a5f920fc36466c5357c"
+    },
+    {
+      "name": "android.log.gz",
+      "sha256": "b53f0169a19f56943963b44fd83f2bf16a51b3ff571bee5bd056d3eedc9a07de",
+      "uncompressed_sha256": "f5f7ef3fb488ddb41dbc1afe76c53fafc9ed857c3f5ecf4b8f1a330bc8d87e90"
+    },
+    {
+      "name": "ios.log.gz",
+      "sha256": "7722a15ca5f188ed7f0004f46499ccd2e5a9c21e2323280db8c46c2f82ad2274",
+      "uncompressed_sha256": "5aff115c46dbe5f75da1b30045a7a565b149f5c31a416aebd3298274af0d80fe"
+    },
+    {
+      "name": "ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6",
+      "uncompressed_sha256": "efcc250222f00922ca04e0af3c42591f97e905811a6a634c4573541a7057849b"
+    }
+  ]
+}

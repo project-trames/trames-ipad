@@ -13,12 +13,12 @@ VKAPI_ATTR VkResult VKAPI_CALL vkWaitSemaphores(VkDevice d,const VkSemaphoreWait
     CHECK(info,VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO);
     if(!info->semaphoreCount || (info->flags&~VK_SEMAPHORE_WAIT_ANY_BIT))return VK_ERROR_FEATURE_NOT_PRESENT;
     if(D(d)->bridge&2)return CALL(202,KEY(d),PTR(info->pSemaphores),PTR(info->pValues),info->semaphoreCount,info->flags,timeout);
-    uint64_t began=now_ns();
+    uint64_t began=now_ns(),delay=vulkan_wait_initial();
     for(;;){
         VkResult r=CALL(119,KEY(d),PTR(info->pSemaphores),PTR(info->pValues),info->semaphoreCount,info->flags);
         if(r!=VK_TIMEOUT)return r;
         uint64_t elapsed=now_ns()-began;if(timeout!=UINT64_MAX && elapsed>=timeout)return VK_TIMEOUT;
-        struct timespec sleep={0,(long)(timeout==UINT64_MAX || timeout-elapsed>1000000?1000000:timeout-elapsed)};nanosleep(&sleep,NULL);
+        vulkan_wait_backoff(&delay,timeout==UINT64_MAX?UINT64_MAX:timeout-elapsed);
     }
 }
 VKAPI_ATTR VkResult VKAPI_CALL vkWaitSemaphoresKHR(VkDevice d,const VkSemaphoreWaitInfo *info,uint64_t timeout) {return vkWaitSemaphores(d,info,timeout);}
@@ -51,10 +51,11 @@ VKAPI_ATTR void VKAPI_CALL vkDestroyQueryPool(VkDevice d,VkQueryPool pool,const 
     if(pool)checked(CALL(139,KEY(d),(uint64_t)pool));
 if(allocator || D(d)->custom_allocator)allocation_release(D(d),(uint64_t)pool);}
 VKAPI_ATTR VkResult VKAPI_CALL vkGetQueryPoolResults(VkDevice d,VkQueryPool pool,uint32_t first,uint32_t count,size_t size,void *out,VkDeviceSize stride,VkQueryResultFlags flags) {
+    uint64_t delay=vulkan_wait_initial();
     for(;;){
         VkResult r=CALL(141,KEY(d),(uint64_t)pool,first,count,size,PTR(out),stride,flags);
         if(r!=VK_NOT_READY || !(flags&VK_QUERY_RESULT_WAIT_BIT))return r;
-        struct timespec sleep={0,1000000};nanosleep(&sleep,NULL);
+        vulkan_wait_backoff(&delay,UINT64_MAX);
     }
 }
 VKAPI_ATTR void VKAPI_CALL vkCmdResetQueryPool(VkCommandBuffer c,VkQueryPool pool,uint32_t first,uint32_t count) {checked(COMMAND(140,c,(uint64_t)pool,first,count));}

@@ -87,7 +87,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateFramebuffer(VkDevice d,const VkFramebuffe
 }
 VKAPI_ATTR void VKAPI_CALL vkDestroyFramebuffer(VkDevice d,VkFramebuffer fb,const VkAllocationCallbacks *allocator) {if(fb)checked(CALL(69,KEY(d),(uint64_t)fb));if(allocator || D(d)->custom_allocator)allocation_release(D(d),(uint64_t)fb);}
 static VkResult unsupported_graphics_pipeline(unsigned line) {
-    if(getenv("TRAMES_VULKAN_TRACE"))fprintf(stderr,"Trames Vulkan: unsupported graphics pipeline state at graphics.inc:%u\n",line);
+    if(vulkan_trace_enabled())fprintf(stderr,"Trames Vulkan: unsupported graphics pipeline state at graphics.inc:%u\n",line);
     return VK_ERROR_FEATURE_NOT_PRESENT;
 }
 VKAPI_ATTR void VKAPI_CALL vkCmdDrawIndirect(VkCommandBuffer c,VkBuffer buffer,VkDeviceSize offset,uint32_t count,uint32_t stride) {checked(COMMAND(203,c,(uint64_t)buffer,offset,count,stride));}
@@ -127,7 +127,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateGraphicsPipelines(VkDevice d,VkPipelineCa
     VkPipelineMultisampleStateCreateInfo unused_multisample={.sType=VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,.rasterizationSamples=VK_SAMPLE_COUNT_1_BIT};
     const VkPipelineMultisampleStateCreateInfo *m=r->rasterizerDiscardEnable?&unused_multisample:info->pMultisampleState;CHECK(m,VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO);
     if(m->flags || !m->rasterizationSamples || m->rasterizationSamples>VK_SAMPLE_COUNT_64_BIT || (m->rasterizationSamples&(m->rasterizationSamples-1))){
-        if(getenv("TRAMES_VULKAN_TRACE"))fprintf(stderr,"Trames Vulkan: multisample flags=%u samples=%u shading=%u coverage=%u alphaOne=%u mask=%08x\n",m->flags,m->rasterizationSamples,m->sampleShadingEnable,m->alphaToCoverageEnable,m->alphaToOneEnable,m->pSampleMask?m->pSampleMask[0]:UINT32_MAX);
+        if(vulkan_trace_enabled())fprintf(stderr,"Trames Vulkan: multisample flags=%u samples=%u shading=%u coverage=%u alphaOne=%u mask=%08x\n",m->flags,m->rasterizationSamples,m->sampleShadingEnable,m->alphaToCoverageEnable,m->alphaToOneEnable,m->pSampleMask?m->pSampleMask[0]:UINT32_MAX);
         return unsupported_graphics_pipeline(__LINE__);
     }
     const VkPipelineDepthStencilStateCreateInfo *z=(r->rasterizerDiscardEnable || (!info->renderPass && (!rendering || (!rendering->depthAttachmentFormat && !rendering->stencilAttachmentFormat))))?NULL:info->pDepthStencilState;

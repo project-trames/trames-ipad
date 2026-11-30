@@ -1,0 +1,25 @@
+{
+  "runtime": "c6f77a7cad52ecd31f89496e325ca108dc906d12",
+  "checks": [
+    {
+      "name": "ipad-ffi",
+      "log": "ipad-ffi.log.gz",
+      "sha256": "860c06fa015a696f3ee57109d740130b461e5f6cac927dd5494d13473bdff3a9"
+    },
+    {
+      "name": "mac",
+      "log": "mac.log.gz",
+      "sha256": "9640d7a0ef3d94c6a9fed4ac8bde8fdd8569ee81ef58faf4f9881dcbe2acc1d7"
+    },
+    {
+      "name": "linux",
+      "log": "linux.log.gz",
+      "sha256": "a93e129ddfcbd594e62116faa28beb88dae59629a7e540f0724e6d5ffe30c09d"
+    },
+    {
+      "name": "android-host-app",
+      "log": "android-host-app.log.gz",
+      "sha256": "9098e5436b2f9115feeb64889db338788f639c30695977047a42f3f51c14fbe2"
+    }
+  ]
+}

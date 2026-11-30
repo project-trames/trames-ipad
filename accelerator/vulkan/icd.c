@@ -40,10 +40,34 @@ typedef struct dispatch {
 #define DEVICE(h) (D(h)->device)
 #define DEVKEY(h) (DEVICE(h)->key)
 #include "allocator.inc"
+// Immutable process ABI and diagnostic options; no libc query on steady calls.
+static int vulkan_gate(void) {
+    static int state;int value=__atomic_load_n(&state,__ATOMIC_RELAXED);
+    if(__builtin_expect(value!=0,1))return value>0;
+    value=getauxval(0x54520008UL)==0x10006UL?1:-1;
+    __atomic_store_n(&state,value,__ATOMIC_RELAXED);return value>0;
+}
+static int vulkan_trace_enabled(void) {
+    static int state;int value=__atomic_load_n(&state,__ATOMIC_RELAXED);
+    if(__builtin_expect(value!=0,1))return value>0;
+    value=getenv("TRAMES_VULKAN_TRACE")?1:-1;
+    __atomic_store_n(&state,value,__ATOMIC_RELAXED);return value>0;
+}
+static int vulkan_env_flag(const char *name) {const char *v=getenv(name);return !v || (strcmp(v,"0") && strcmp(v,"false") && strcmp(v,"off"));}
+#define VULKAN_OPTION(name,env) static int name(void) {static int state;int v=__atomic_load_n(&state,__ATOMIC_RELAXED);if(v)return v>0;v=vulkan_env_flag(env)?1:-1;__atomic_store_n(&state,v,__ATOMIC_RELAXED);return v>0;}
+VULKAN_OPTION(vulkan_batch_reset_enabled,"TRAMES_VULKAN_BATCH_RESET")
+VULKAN_OPTION(vulkan_wait_backoff_enabled,"TRAMES_VULKAN_WAIT_BACKOFF")
+static uint64_t vulkan_wait_initial(void) {return vulkan_wait_backoff_enabled()?20000:1000000;}
+// Existing nanosleep yields the execution slot. Only the initial latency changes.
+static void vulkan_wait_backoff(uint64_t *delay,uint64_t remaining) {
+    uint64_t n=*delay<remaining?*delay:remaining;
+    struct timespec sleep={0,(long)n};nanosleep(&sleep,NULL);
+    *delay=*delay<500000?*delay*2:1000000;
+}
 static VkResult call(unsigned op, uint64_t a[16],const char *name) {
-    if (getauxval(0x54520008UL)!=0x10006UL) return VK_ERROR_INCOMPATIBLE_DRIVER;
+    if (!vulkan_gate()) return VK_ERROR_INCOMPATIBLE_DRIVER;
     VkResult r=(VkResult)(int32_t)trames_vulkan_call(op,a,128).value;
-    if(r<0 && getenv("TRAMES_VULKAN_TRACE"))fprintf(stderr,"Trames Vulkan: %s op=%u result=%d args=[%llx,%llx,%llx,%llx,%llx,%llx]\n",name,op,r,(unsigned long long)a[0],(unsigned long long)a[1],(unsigned long long)a[2],(unsigned long long)a[3],(unsigned long long)a[4],(unsigned long long)a[5]);
+    if(r<0 && vulkan_trace_enabled())fprintf(stderr,"Trames Vulkan: %s op=%u result=%d args=[%llx,%llx,%llx,%llx,%llx,%llx]\n",name,op,r,(unsigned long long)a[0],(unsigned long long)a[1],(unsigned long long)a[2],(unsigned long long)a[3],(unsigned long long)a[4],(unsigned long long)a[5]);
     return r;
 }
 #define CALL(op, ...) call(op,(uint64_t[16]){__VA_ARGS__},__func__)
@@ -471,16 +495,24 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateSemaphore(VkDevice d,const VkSemaphoreCre
     return CALL(54,KEY(d),PTR(out),type?type->semaphoreType:0,type?type->initialValue:0);
 }
 VKAPI_ATTR void VKAPI_CALL vkDestroySemaphore(VkDevice d,VkSemaphore s,const VkAllocationCallbacks *allocator) {if(s)checked(CALL(55,KEY(d),(uint64_t)s));if(allocator || D(d)->custom_allocator)allocation_release(D(d),(uint64_t)s);}
-VKAPI_ATTR VkResult VKAPI_CALL vkResetFences(VkDevice d,uint32_t count,const VkFence *fences) {for(uint32_t i=0;i<count;i++){VkResult r=CALL(50,KEY(d),(uint64_t)fences[i]);if(r!=VK_SUCCESS)return r;}return VK_SUCCESS;}
+VKAPI_ATTR VkResult VKAPI_CALL vkResetFences(VkDevice d,uint32_t count,const VkFence *fences) {
+    if(!count)return VK_SUCCESS;
+    if(count>1 && (D(d)->bridge&8) && vulkan_batch_reset_enabled()) {
+        // Keep transport staging bounded without imposing a new API count cap.
+        for(uint32_t at=0;at<count;){uint32_t n=count-at;if(n>65536)n=65536;VkResult r=CALL(50,KEY(d),PTR(fences+at),n);if(r!=VK_SUCCESS)return r;at+=n;}
+        return VK_SUCCESS;
+    }
+    for(uint32_t i=0;i<count;i++){VkResult r=CALL(50,KEY(d),(uint64_t)fences[i]);if(r!=VK_SUCCESS)return r;}return VK_SUCCESS;
+}
 VKAPI_ATTR VkResult VKAPI_CALL vkGetFenceStatus(VkDevice d,VkFence f) {return CALL(51,KEY(d),(uint64_t)f);}
 static uint64_t now_ns(void) {struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return (uint64_t)t.tv_sec*1000000000UL+(uint64_t)t.tv_nsec;}
 VKAPI_ATTR VkResult VKAPI_CALL vkWaitForFences(VkDevice d,uint32_t count,const VkFence *fences,VkBool32 all,uint64_t timeout) {
     if(D(d)->bridge&2)return CALL(201,KEY(d),PTR(fences),count,all,timeout);
-    if(!count)return VK_ERROR_FEATURE_NOT_PRESENT;uint64_t began=now_ns();
+    if(!count)return VK_ERROR_FEATURE_NOT_PRESENT;uint64_t began=now_ns(),delay=vulkan_wait_initial();
     for(;;){unsigned ready=0;for(uint32_t i=0;i<count;i++){VkResult r=vkGetFenceStatus(d,fences[i]);if(r==VK_SUCCESS)ready++;else if(r!=VK_NOT_READY)return r;}
         if(ready==(all?count:1) || (!all && ready))return VK_SUCCESS;
         uint64_t elapsed=now_ns()-began;if(timeout!=UINT64_MAX && elapsed>=timeout)return VK_TIMEOUT;
-        struct timespec sleep={0,(long)(timeout==UINT64_MAX || timeout-elapsed>1000000?1000000:timeout-elapsed)};nanosleep(&sleep,NULL);
+        vulkan_wait_backoff(&delay,timeout==UINT64_MAX?UINT64_MAX:timeout-elapsed);
     }
 }
 // Queue submission packing shares Sync2's call-owned stack/spill arena below.

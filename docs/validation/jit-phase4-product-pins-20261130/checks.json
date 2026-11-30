@@ -1,0 +1,14 @@
+{
+  "trames-phase4-ipad-core.log": {
+    "bytes": 9555,
+    "sha256": "ae1d3abe4b45f6b79a59c781da4bb71b77ee87ce0e85ad883cd6ea2447c10264"
+  },
+  "trames-phase4-mac-product.log": {
+    "bytes": 10254,
+    "sha256": "d765c8536d7ad93a12fd1c94bd62760e7beebaf18d2db35dae0c58e6c89481ec"
+  },
+  "phase4-linux-product-final.log": {
+    "bytes": 12963,
+    "sha256": "366fa807e563aa3f42c66f1b72d59d1623ef669342cad75b7fa18777a044655a"
+  }
+}

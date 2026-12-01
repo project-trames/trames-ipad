@@ -1,0 +1,11 @@
+{
+  "runtime": "8f773d25de071211d736033e10e57dbf2641918c",
+  "pin_commits": {
+    "trames": "75423159c8dd2f34d85f57cb419e7917e42b811d",
+    "trames-mac": "9fe898cfa5c64a6245472434cd51c9f6865125dc",
+    "trames-linux": "1607dc40e0bee492af703f4ad85e5c554f6043c7",
+    "trames-android": "39152fe71008b17b77cd37fabf2aa377a953942a"
+  },
+  "scope": "Pin commits before docs-only final index, all four products pair Runtime above; production checks reused from6B for pure6C.",
+  "receipt": "../../runtime/docs/validation/next-round-outcome-20261130.md"
+}

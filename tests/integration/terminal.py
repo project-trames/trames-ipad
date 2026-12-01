@@ -86,7 +86,11 @@ def main():
             p.write_text('#!/bin/sh\nexec ' + shlex.join([qemu, '-cpu', 'cortex-a53', busybox, name]) + ' "$@"\n')
             p.chmod(0o755)
         storage = ['--storage', str(Path(folder) / 'store')] if os.getenv('TRAMES_TEST_STORAGE') == 'disk' else ['--memory']
-        actual = exercise([runner, *storage, '--install-busybox', '--env', 'PS1=trames-test> ', '--pty', busybox, 'ash', '-i'],
+        # A shell running as global PID 1 makes its child job groups orphaned;
+        # Linux then discards default job-control stop signals. Keep a real
+        # parent so this exercises the same ordinary shell context as QEMU.
+        actual = exercise([runner, *storage, '--install-busybox', '--env', 'PS1=trames-test> ', '--pty', busybox,
+                           'ash', '-c', '/bin/busybox ash -i; trames_qa_status=$?; exit "$trames_qa_status"'],
                           {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TERM': 'xterm'})
         reference = exercise([qemu, '-cpu', 'cortex-a53', '-E', 'PS1=trames-test> ', busybox, 'ash', '-i'],
                              {'PATH': str(bin_), 'LANG': 'C', 'TERM': 'xterm', 'PS1': 'trames-test> '})

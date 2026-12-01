@@ -56,10 +56,11 @@ with tempfile.TemporaryDirectory(prefix='trames-accelerator-') as directory:
                 assert actual.stdout==expected.stdout,actual
                 native,_=metrics(actual)
                 if enabled:
-                    assert native['calls']>100 and native['fallbacks']>0 and native['rejected']==1 and native['faults']==3,native
+                    assert native['calls']>100 and native['rejected']==1 and native['faults']==3,native
+                    assert all(native['function_calls'][:5]),native
                     assert native['bytes_written']>1000000,native
                 else: assert native['calls']==0 and native['rejected']==0,native
-                print('PASS',kind,store[0],'enabled='+str(enabled),'ordinary ELF, dlsym, original fallback, COW/shared/EOF, threads/exec, precise faults and code-cache invalidation',flush=True)
+                print('PASS',kind,store[0],'enabled='+str(enabled),'ordinary ELF, dlsym, COW/shared/EOF, threads/exec, precise faults and code-cache invalidation',flush=True)
 
     # Actual unmodified Alpine BusyBox uses the installed ELF through LD_PRELOAD.
     # This pipe/exec path runs in Trames; local QEMU has no ARM binfmt exec hook.

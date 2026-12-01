@@ -22,7 +22,7 @@ for count in (1,2,4):
     # A cohort retains blocked futex/I/O peers too; only actually dispatched
     # assignments increment worker_slices. Check real overlap independently.
     if count>1:assert 0<metrics['parallel_rounds']<=metrics['worker_slices'] and 1<metrics['peak_parallel_cpus']<=count,metrics
-    else:assert metrics['parallel_rounds']==0,metrics
+    else:assert 0<metrics['parallel_rounds']<=metrics['worker_slices'] and metrics['peak_parallel_cpus']==1,metrics
     print(f'{count} CPU:',json.dumps(metrics),flush=True)
     sustained=subprocess.run([runner,'--memory','--cpus',str(count),'--metrics',
         '--max-instructions','100000000',str(fixture),'work','4','300000'],capture_output=True,timeout=120)
@@ -30,7 +30,7 @@ for count in (1,2,4):
     m=re.search(rb'trames metrics: (\{[^\n]+\})',sustained.stderr);assert m,sustained.stderr
     profile=json.loads(m[1])
     if count>1:assert profile['parallel_rounds']>0 and profile['worker_chunks']>0,profile
-    else:assert profile['worker_chunks']==profile['parallel_rounds']==0,profile
+    else:assert profile['worker_chunks']>0 and profile['parallel_rounds']>0 and profile['peak_parallel_cpus']==1,profile
     print(f'{count} CPU sustained fixed work:',json.dumps(profile),flush=True)
 print(oracle.stdout.decode(),end='')
 print('SMP: native Linux/QEMU and interpreter 1/2/4 CPU workflows agree')

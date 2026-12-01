@@ -31,7 +31,10 @@ def guest(store,*args,imports=(),env=(),initialize=False,memory=False):
 
 def oracle(prefix,program,*args,env=None):
     cmd=[QEMU,'-cpu','cortex-a53','-L',prefix]
-    for key,value in (env or {}).items():cmd+=['-E',f'{key}={value}']
+    # QEMU can fall back to the host's /etc/ld-musl-aarch64.path when the
+    # guest has none. Keep Alpine's own normal search paths for this oracle.
+    settings={'LD_LIBRARY_PATH':'/lib:/usr/local/lib:/usr/lib',**(env or {})}
+    for key,value in settings.items():cmd+=['-E',f'{key}={value}']
     return cmd+[prefix/program.lstrip('/'),*args]
 
 def cert(folder,name,host='127.0.0.1'):

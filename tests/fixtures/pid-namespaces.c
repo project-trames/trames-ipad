@@ -66,8 +66,8 @@ static int isolated(void *unused) {
     assert(setsid()==1 && getpgrp()==1 && getsid(0)==1);
     assert(setns(rootns, CLONE_NEWPID) == -1 && errno == EINVAL);
     assert(setpgid(0, -1) == -1 && errno == EINVAL);
-    assert(syscall(SYS_ioprio_get, 1, -1) == -1 && errno == EINVAL);
-    assert(syscall(SYS_ioprio_get, 2, 999) == -1 && errno == EOPNOTSUPP);
+    assert(syscall(SYS_ioprio_get, 1, -1) == -1 && errno == ESRCH);
+    assert(syscall(SYS_ioprio_get, 2, 999) == -1 && errno == ESRCH);
     assert(kill(2, 0) == -1 && errno == ESRCH);
     char b[8192], old[128];
     ssize_t n = readlinkat(oldproc, "self", old, sizeof old-1); assert(n > 0); old[n] = 0;

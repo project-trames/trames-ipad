@@ -21,10 +21,12 @@ static void reports(void) {
     CHECK(sysinfo(&s) == 0 && s.totalram * s.mem_unit == 12 * MiB);
     CHECK(s.freeram < s.totalram);
     struct rlimit r;
-    const int resources[] = {RLIMIT_AS, RLIMIT_DATA, RLIMIT_RSS};
+    const int resources[] = {RLIMIT_AS, RLIMIT_DATA};
     for (unsigned i = 0; i < sizeof resources / sizeof resources[0]; ++i) {
-        CHECK(getrlimit(resources[i], &r) == 0 && r.rlim_cur == 8 * MiB && r.rlim_max == 8 * MiB);
+        // Resident-page quotas do not impose a Linux virtual-address rlimit.
+        CHECK(getrlimit(resources[i], &r) == 0 && r.rlim_cur == RLIM_INFINITY && r.rlim_max == RLIM_INFINITY);
     }
+    CHECK(getrlimit(RLIMIT_RSS, &r) == 0 && r.rlim_cur == 8 * MiB && r.rlim_max == 8 * MiB);
     FILE *f = fopen("/proc/meminfo", "r");
     unsigned long total;
     CHECK(f && fscanf(f, "MemTotal: %lu kB", &total) == 1 && total == 12 * 1024);

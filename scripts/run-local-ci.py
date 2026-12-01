@@ -15,6 +15,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -166,9 +167,14 @@ def main():
     parser.add_argument('--native-arm64', action='store_true')
     parser.add_argument('--list', action='store_true')
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--keep-going', action='store_true', help='Collect independent failures before returning nonzero')
+    parser.add_argument('--step-timeout', type=float, default=0, help='Per-step watchdog in seconds; 0 disables it')
+    parser.add_argument('--min-free-gib', type=float, default=0, help='Stop before another step when disk space falls below this floor')
     parser.add_argument('--start', type=int, default=1, help='First shell step, one based')
     parser.add_argument('--stop', type=int, help='Last shell step, inclusive')
     args = parser.parse_args()
+    if args.step_timeout < 0 or args.min_free_gib < 0:
+        parser.error('timeout and free-space floor must be nonnegative')
     root = args.root.resolve()
     job = load_workflow(root / args.workflow)['jobs'][args.job]
     steps = [dict(s) for s in job['steps'] if 'run' in s]
@@ -214,6 +220,10 @@ def main():
                 step['run'] = step['run'].replace('cargo test -Zbuild-std ',
                     'cargo test -Zbuild-std -Zbuild-std-features=backtrace,panic-unwind,compiler-builtins-c ')
                 adaptations.append('ARM64 TSan uses LLVM compiler-runtime builtins; Rust std remains instrumented.')
+    if args.keep_going:
+        for step in steps:
+            step['run'] = step['run'].replace('cargo test ', 'cargo test --no-fail-fast ')
+        adaptations.append('Discovery round retains all Cargo test target failures with --no-fail-fast.')
     path_file, env_file = out / 'github-path', out / 'github-env'
     path_file.write_text('')
     env_file.write_text('')
@@ -238,6 +248,12 @@ def main():
             report['steps'].append(dict(index=i, status='not-run', name=step.get('name')))
             continue
         name = step.get('name', step['run'].splitlines()[0])
+        if shutil.disk_usage(out).free < args.min_free_gib * 1024 ** 3:
+            report['steps'].extend(dict(index=n, name=s.get('name', s['run'].splitlines()[0]),
+                                        status='not_run_disk_limit') for n, s in enumerate(steps[i-1:], i))
+            write_json(out / 'summary.json', report)
+            print('STOP: free space is below the configured floor; remaining steps are not run', flush=True)
+            return 1
         local_env = environment.copy()
         step_env = {k: expand(v, root) for k, v in step.get('env', {}).items()}
         local_env.update(step_env)
@@ -259,20 +275,33 @@ def main():
         script = out / ('step-%02d.sh' % i)
         script.write_text('set -euo pipefail\n' + step['run'] + '\n')
         began = time.time()
+        timed_out = False
         with (out / ('step-%02d.log' % i)).open('w') as log:
-            result = subprocess.run(['bash', str(script)], cwd=root, env=local_env,
-                                    stdout=log, stderr=subprocess.STDOUT)
+            result = subprocess.Popen(['bash', str(script)], cwd=root, env=local_env,
+                                      stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                result.wait(timeout=args.step_timeout or None)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+            finally:
+                try:
+                    os.killpg(result.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                result.wait()
         key, inputs = input_key(root, step, relevant_env, context)
         record = dict(index=i, name=name, input_key=key, inputs=inputs,
-                      status='passed' if result.returncode == 0 else 'failed',
+                      status='timed_out' if timed_out else 'passed' if result.returncode == 0 else 'failed',
                       exit_code=result.returncode, seconds=time.time() - began)
         write_json(record_path, record)
         report['steps'].append(record)
         write_json(out / 'summary.json', report)
         print('[%02d/%02d] %s %.2fs %s' % (i, len(steps), record['status'].upper(), record['seconds'], name), flush=True)
-        if result.returncode:
+        if result.returncode or timed_out:
             print((out / ('step-%02d.log' % i)).read_text(errors='replace')[-6000:], flush=True)
-            return result.returncode
+            if not args.keep_going:
+                return result.returncode or 1
+            continue
         for path in reversed(path_file.read_text().splitlines()):
             if path and path not in environment['PATH'].split(os.pathsep):
                 environment['PATH'] = path + os.pathsep + environment['PATH']
@@ -282,7 +311,7 @@ def main():
                 environment[k] = v
     report['completed'] = all(s.get('status') == 'passed' for s in report['steps'])
     write_json(out / 'summary.json', report)
-    return 0
+    return int(not report['completed'])
 
 
 if __name__ == '__main__':

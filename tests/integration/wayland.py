@@ -19,6 +19,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--prepare',action='store_true',help='install original signed offline inputs into a new store')
 parser.add_argument('--stages',nargs='+',choices=('info','windows','shm','editor','cube'),default=('info','windows','shm','editor','cube'))
 parser.add_argument('--musl-libc',type=Path,default=ROOT/'target/musl-hybrid/libc.so')
+parser.add_argument('--environment-config',type=Path,help='Original environment TOML for diagnostic flag ablation')
 args=parser.parse_args()
 store=Path(os.environ['TRAMES_WAYLAND_STORE']).resolve()
 if args.prepare:assert not store.exists(), 'prepare requires an absent test store'
@@ -49,6 +50,7 @@ options={'store':str(store),'volume_total':16<<30,'volume_available':16<<30,'net
          'vulkan_accelerator':True,'vulkan_icd':str(ROOT/'target/vulkan-guest/libtrames_vulkan_icd.so'),
          'musl_libc':str(args.musl_libc.resolve())}
 if args.prepare:options['rootfs']=str(ROOT/'target/alpine-download/alpine-minirootfs-3.22.6-aarch64.tar.gz')
+if args.environment_config:options['environment_config']=args.environment_config.read_text()
 data=json.dumps(options).encode();session=api.trames_session_open(data,len(data));assert session
 retained=[];text='';start=time.monotonic()
 try:

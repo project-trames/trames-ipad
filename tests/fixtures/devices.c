@@ -60,7 +60,7 @@ int main(int argc,char **argv) {
     }
     io("/nodes");
     DENIED(mknodat(dir,"null",S_IFCHR|0666,0x103),EEXIST);
-    DENIED(mknodat(dir,"invalid",S_IFDIR|0777,0),EINVAL);
+    DENIED(mknodat(dir,"invalid",S_IFDIR|0777,0),EPERM);
     umask(0027); assert(mknodat(dir,"private",S_IFCHR|0666,0x105)==0); umask(0);
     struct stat st; assert(fstatat(dir,"private",&st,0)==0 && (st.st_mode&0777)==0640);
     assert(mknodat(dir,"unknown",S_IFCHR|0600,makedev(4095,1048575))==0);

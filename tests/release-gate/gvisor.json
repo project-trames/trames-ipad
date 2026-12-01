@@ -23,12 +23,30 @@
     "kill",
     "epoll",
     "pipe",
-    "memfd"
+    "memfd",
+    "prctl_setuid"
   ],
   "rules": {
     "classification": "Every original enabled case needs an exact name and classification; no unclassified cases may pass the gate. Entries require suite, case and reason; required needs no exemption reason.",
     "required": "All native-passing required cases must pass; timeout, crash, unexpected skip, missing XML and not-run block the gate.",
     "tracked_xfail": "Require exact expected outcome and reason. New failures block; XPASS requires promotion review. Never reclassify a new regression to hide it.",
     "excluded": "Require an architecture/fixture boundary reason; report separately and retain the inventory denominator."
+  },
+  "requested_suites": [
+    "prctl_setuid"
+  ],
+  "additional_control_coverage": {
+    "runtime_revision": "7fc4360c0011d2f1b54aeb2b17d7db8e6fd9fb5f",
+    "commands": [
+      "PR_GET_TIMING",
+      "PR_SET_TIMING",
+      "PR_SET_TIMERSLACK",
+      "PR_GET_TIMERSLACK",
+      "PR_TASK_PERF_EVENTS_DISABLE",
+      "PR_TASK_PERF_EVENTS_ENABLE",
+      "PR_GET_TID_ADDRESS",
+      "PR_GET_AUXV"
+    ],
+    "policy": "Run original upstream prctl_setuid cases plus a separately labelled native-vs-guest ABI fixture for commands absent from the pinned upstream suite; retain runtime conformance coverage."
   }
 }

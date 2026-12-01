@@ -76,6 +76,7 @@ name = "embedding"
 uuid = "{identity}"
 [resources]
 cpus = 2
+memory = "64MiB"
 [network]
 mode = "none"
 [components]
@@ -91,7 +92,6 @@ cwd = "/root"
     active=temporary/'environment'
     store.rename(active) # All Rust file owners/locks must already be released.
     options['store']=str(active); options.pop('rootfs')
-    options.update(memory_budget_bytes=64<<20, process_memory_budget_bytes=32<<20)
     handle=request(api.trames_session_open,payload=options)
     assert handle,error()
     wait(lambda:status(handle)['phase']!='starting')
@@ -103,12 +103,12 @@ cwd = "/root"
     send(handle,b"printf '\\033[31mABI_READY\\033[0m\\n'\n")
     wait(lambda:(output.extend(drain(handle)) or b'\x1b[31mABI_READY\x1b[0m' in output))
     send(handle,b"awk '/MemTotal/ {print \"MEMORY_TOTAL_\" $2}' /proc/meminfo; printf 'MEMORY_PROCESS_%s\\n' \"$(ulimit -v)\"\n")
-    wait(lambda:(output.extend(drain(handle)) or (b'MEMORY_TOTAL_65536\r\n' in output and b'MEMORY_PROCESS_32768\r\n' in output)))
+    wait(lambda:(output.extend(drain(handle)) or (b'MEMORY_TOTAL_65536\r\n' in output and b'MEMORY_PROCESS_unlimited\r\n' in output)))
     def bridge_command(method, params):
         output.clear()
         device='clipboard' if method.startswith('clipboard.') else 'info'
         payload=json.dumps(params,separators=(',',':'))
-        send(handle,("trames rpc "+device+" "+method+" '"+payload+"'; printf '\\nBRIDGE_DONE:%d\\n' $?\n").encode())
+        send(handle,("trames --json debug rpc "+device+" "+method+" '"+payload+"'; printf '\\nBRIDGE_DONE:%d\\n' $?\n").encode())
     def native_request():
         b=ctypes.create_string_buffer(65536)
         found=[]

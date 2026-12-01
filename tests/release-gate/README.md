@@ -1,7 +1,9 @@
 # 跨仓 Release QA 脚手架
 
-当前阶段只搭建调度、清单与证据接口。完整测试、应用修复、真机操作和发版均等待所有者后续指令。
-默认入口只生成计划；新增工作流也只允许手动运行脚手架自测，不启动产品验收。
+所有者已授权执行跨产品完整测试及集中修复，首轮发现记录见
+[release-qa-20261201-round1.md](../../docs/validation/release-qa-20261201-round1.md)。
+本轮 iPad 使用模拟器，Android 产品及真机暂不执行；最终完整复测和报告仍须单独完成。
+默认入口仍只生成计划；手动脚手架自测工作流不启动产品验收。
 
 ## 范围与入口
 
@@ -63,26 +65,26 @@ Mac build、Android software-cpu 原有工作流。工作流中的工具链/系�
 
 1. 给真实应用脚本绑定生产引擎和不可变 fixture，并隔离运行 store。
 2. 对 code-server 强制检查 `result.json` 的 `browser.opened_file`、
-   `browser.editing_verified`、`browser.terminal_verified`。
+   `browser.reopened_file`、`browser.editing_verified`、`browser.terminal_verified`。
 3. 给 Wayland/vkcube 补齐实际呈现帧及 Apple 原生像素验收。现有 `wayland.py`
    只证明协议/FFI/帧生命周期，不能替代像素验证。
 4. 以原生 Linux 相同 ELF 与完整 inventory 建立 gVisor 精确用例分类，
    保留原有 XML/退出状态核验，并补齐 JIT/KVM transport。
 5. 实现明确持久化边界的强杀恢复测试；冻结可比性能基线及原始样本。
-6. 分别绑定 iPad/Android 真机，验证产品输入、渲染及前后台生命周期。
+6. 按本轮范围绑定 iPad 模拟器；真机与 Android 产品验收不计为本轮通过项。
 
 `gvisor.json` 和 `performance.json` 是待填充的基线契约，当前 `baseline_ready=false`。
 它们尚未驱动测试或做结果分类，关联任务保持 blocked。
 不能把空 required、空 xfail、未比较的性能数据或已有截图解释为验收通过。
 
-## 执行与证据协议（后续获准后使用）
+## 执行与证据协议
 
 实际执行必须添加 `--execute`，且只能选择当前宿主。不会通过 SSH 自动部署到其他机器。
 完整矩阵需要在对应宿主分别运行；当前没有跨宿主合并成发版许可的实现。
 脚手架不打 tag、不上传安装包、不修改商店信息。
 
 ```sh
-# 以下命令会运行真实 CLI 检查，须留到获准执行时
+# 以下命令会运行真实 CLI 检查
 python3 scripts/run-release-gate.py --only cli.verify --execute --resume
 ```
 
@@ -102,6 +104,7 @@ python3 scripts/run-release-gate.py --only cli.verify --execute --resume
       "path": "{output}/result.json",
       "checks": [
         {"pointer": ["browser", "opened_file"], "equals": true},
+        {"pointer": ["browser", "reopened_file"], "equals": true},
         {"pointer": ["browser", "editing_verified"], "equals": true},
         {"pointer": ["browser", "terminal_verified"], "equals": true}
       ]
@@ -126,6 +129,11 @@ python3 scripts/run-release-gate.py --only cli.verify --execute --resume
 工作流任务不复用外层 PASS，而是交给原有本地 CI 核对步骤，避免丢失构建产物。
 当前跨仓依赖按整个所选范围保守失效；尚未实现 crate 级依赖裁剪。
 工具链、SDK、GPU driver 等额外身份须在接入对应适配器时绑定，当前结果不构成发版许可。
+
+隔离构建前先清理其他环境的旧编译缓存，保留源码、输入、基线二进制和测试证据，
+将删除目录和实际结果写入回执。Apple 共用主仓 `target`，Linux 共用本轮已有 target；
+禁止增量编译，主构建最多 2 个 jobs，下一步骤前检查至少 20 GiB 可用空间。
+不因重跑或诊断再复制整套编译环境。
 
 状态区分 planned、not_run、blocked、passed、failed、timed_out、infrastructure_error、
 invalidated 和 interrupted。只有实际执行且所选项全部 passed 才置 `passed=true`。

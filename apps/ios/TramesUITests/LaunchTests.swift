@@ -188,11 +188,15 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.buttons["open-manager"].waitForExistence(timeout:20))
         let newTerminal=app.buttons["session-actions"]
         XCTAssertTrue(newTerminal.waitForExistence(timeout:20))
-        XCTAssertEqual(newTerminal.label,"新建终端")
+        XCTAssertEqual(newTerminal.label,"新建")
+        newTerminal.tap()
+        for identifier in ["new-terminal-action", "new-browser-action"] {
+            XCTAssertTrue(app.descendants(matching:.any).matching(identifier:identifier).firstMatch.waitForExistence(timeout:5))
+        }
         XCTAssertFalse(app.buttons["原生 CoreMark"].exists)
         XCTAssertFalse(app.buttons["SSH 连接"].exists);XCTAssertFalse(app.buttons["Files / SFTP"].exists)
     }
-    func testGuestNativeRequestRequiresVisibleConsent() {
+    func testGuestNativeManagerRequestReachesTheVisibleHostManager() {
         let app=launchApp()
         let ready=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@","Alpine"),object:app.staticTexts["session-state"])
         XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:120),.completed)
@@ -207,18 +211,18 @@ final class LaunchTests: XCTestCase {
             dock.tap()
             XCTAssertTrue(terminalTab.waitForExistence(timeout:5))
         }
-        app.descendants(matching:.any).matching(identifier:"terminal-viewport").firstMatch.tap()
-        app.typeText("trames rpc info device.info '{}'\n")
-        XCTAssertTrue(app.buttons["bridge-deny"].waitForExistence(timeout:20))
-        app.buttons["bridge-deny"].tap()
-        let gone=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.buttons["bridge-deny"])
-        XCTAssertEqual(XCTWaiter.wait(for:[gone],timeout:10),.completed)
-        app.descendants(matching:.any).matching(identifier:"terminal-viewport").firstMatch.tap()
-        app.typeText("trames rpc info device.info '{}'\n")
-        XCTAssertTrue(app.buttons["bridge-allow"].waitForExistence(timeout:20))
-        app.buttons["bridge-allow"].tap()
-        let accepted=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.buttons["bridge-allow"])
-        XCTAssertEqual(XCTWaiter.wait(for:[accepted],timeout:10),.completed)
+        // Native access follows the environment policy and OS grants. The
+        // retired app-global allow/deny dialog is not part of this product.
+        for _ in 0..<2 {
+            app.descendants(matching:.any).matching(identifier:"terminal-viewport").firstMatch.tap()
+            app.typeText("trames host gui\n")
+            let done=app.buttons["完成"]
+            XCTAssertTrue(done.waitForExistence(timeout:20),app.debugDescription)
+            XCTAssertTrue(app.descendants(matching:.any).matching(identifier:"environment-row-alpine").firstMatch.exists)
+            done.tap()
+            let closed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:done)
+            XCTAssertEqual(XCTWaiter.wait(for:[closed],timeout:10),.completed)
+        }
     }
     func testLaunchAlpineRotateExitAndReopenPersistentStore() {
         let app=launchApp()
@@ -238,6 +242,8 @@ final class LaunchTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [exited], timeout: 30), .completed)
         app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","close-tab-terminal-")).firstMatch.tap()
         app.buttons["session-actions"].tap()
+        let newTerminal=app.descendants(matching:.any).matching(identifier:"new-terminal-action").firstMatch
+        XCTAssertTrue(newTerminal.waitForExistence(timeout:5));newTerminal.tap()
         let reopened = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Alpine"), object: app.staticTexts["session-state"])
         XCTAssertEqual(XCTWaiter.wait(for: [reopened], timeout: 30), .completed)
     }

@@ -54,7 +54,8 @@ int main(int argc, char **argv) {
     struct statfs fs;
     assert(fstatfs(original, &fs) == 0 && fs.f_type == 0x6e736673);
     assert(ioctl(original, 0xb703) == CLONE_NEWUTS);
-    assert(unshare(CLONE_NEWUTS | CLONE_NEWUSER) == -1 && errno == EINVAL);
+    // CLONE_NEWUSER is implemented. CLONE_IO is not an unshare flag on Linux.
+    assert(unshare(CLONE_NEWUTS | CLONE_IO) == -1 && errno == EINVAL);
     assert(stat("/proc/self/ns/uts", &after) == 0 && before.st_ino == after.st_ino);
     pid_t child = fork(); assert(child >= 0);
     if (!child) { assert(sethostname("shared", 6) == 0); _exit(0); }

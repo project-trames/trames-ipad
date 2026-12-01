@@ -129,6 +129,21 @@ class LocalCiTests(unittest.TestCase):
         script.write_text(script.read_text() + '# changed test input\n')
         self.assertEqual(run(), 0)
         self.assertEqual((self.root / 'count').read_text(), 'run\nrun\n')
+        workflow['jobs']['runtime']['steps'][2]['run'] = 'exit 17'
+        workflow['jobs']['runtime']['steps'].append({'name': 'after failure', 'run': 'printf reached > after'})
+        self.assertEqual(run(['--keep-going']), 1)
+        self.assertEqual((self.root / 'after').read_text(), 'reached')
+        summary = json.loads((self.root / 'evidence/summary.json').read_text())
+        self.assertEqual([s['status'] for s in summary['steps']], ['passed', 'passed', 'failed', 'passed'])
+        self.assertFalse(summary['completed'])
+        workflow['jobs']['runtime']['steps'][2]['run'] = 'sleep 10'
+        self.assertEqual(run(['--keep-going', '--step-timeout', '0.1']), 1)
+        summary = json.loads((self.root / 'evidence/summary.json').read_text())
+        self.assertEqual(summary['steps'][2]['status'], 'timed_out')
+        self.assertEqual(summary['steps'][3]['status'], 'passed')
+        self.assertEqual(run(['--keep-going', '--min-free-gib', '1000000']), 1)
+        summary = json.loads((self.root / 'evidence/summary.json').read_text())
+        self.assertTrue(all(s['status'] == 'not_run_disk_limit' for s in summary['steps']))
 
 
 if __name__ == '__main__':

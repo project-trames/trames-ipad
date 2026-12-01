@@ -23,7 +23,7 @@ static void waited(pid_t pid) { int status; assert(waitpid(pid,&status,0)==pid &
 static _Atomic int ready, release;
 static void *member(void *unused) { (void)unused; atomic_store(&ready,1); while(!atomic_load(&release))sched_yield(); return NULL; }
 int main(void) {
-    expect(ROOT "/cgroup.controllers","cpuset cpu memory pids\n");
+    expect(ROOT "/cgroup.controllers","cpuset cpu io memory pids\n");
     assert(mkdir(CG,0755)==0 && mkdir(CG "/leaf",0755)==0);
     DENIED(access(CG "/pids.max",F_OK),ENOENT);
     int ctrl=open(CG "/cgroup.subtree_control",O_WRONLY); assert(ctrl>=0);

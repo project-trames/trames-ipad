@@ -69,7 +69,8 @@ final class LocalFuseTests: XCTestCase {
                 XCTAssertEqual(try session.send(Data(command.utf8)), command.utf8.count)
                 let began = Date()
                 var output = Data()
-                while String(decoding: output, as: UTF8.self).range(of: "\\nFUSE_HOSTED_DONE:[0-9]+\\r?\\n", options: .regularExpression) == nil {
+                // Match on normalized lines: Foundation cannot start this match inside a CRLF character.
+                while String(decoding: output, as: UTF8.self).replacingOccurrences(of: "\r", with: "").range(of: "\\nFUSE_HOSTED_DONE:[0-9]+\\r?\\n", options: .regularExpression) == nil {
                     output.append(try session.receive())
                     let status = try session.status()
                     guard status.phase == "running", Date().timeIntervalSince(began) < 150, output.count <= 2 << 20 else {

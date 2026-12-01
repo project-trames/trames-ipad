@@ -1,0 +1,92 @@
+{
+  "version": "1.6.1",
+  "build": "55",
+  "runtime": "8f773d25de071211d736033e10e57dbf2641918c",
+  "root_base": "102284ae001979b5affe5774dbad5ea6579b3a13",
+  "device": "connected physical iPad Air 11-inch (M3)",
+  "app_executable_sha256": "2690f78b7faf3295df07d4b550a60313382c179d692cf78648880ab14ccba01e",
+  "rust_static_library_sha256": "92483e398a466f43466a5866531f3d3c94da9ef23930b05706119daa3f9b8314",
+  "guest_vulkan": {
+    "libtrames_vulkan_icd.so": {
+      "sha256": "62f00525e306593cf6a3bac98e505cd1f7dc3ac3d4a7d8373b1465c5a08f31de",
+      "bytes": 227776
+    },
+    "libtrames_vulkan_icd_glibc.so": {
+      "sha256": "29646e4c3cb19bc96841cc85bfd3ed9288750e6ad337c232b6fe3f01a2722d0d",
+      "bytes": 198648
+    },
+    "manifest.json": {
+      "sha256": "cff308b2b1d36d56f36ca1ea79766b4974ab4fe7b6d4133dc393f819812d9161",
+      "bytes": 8935
+    },
+    "trames.json": {
+      "sha256": "f72a091739ec9a6cbbfd6415019e990b586fc51e8f0f29f530d2f089cc15cce4",
+      "bytes": 136
+    },
+    "GPL-3.0.txt": {
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    }
+  },
+  "extensions": [
+    {
+      "id": "org.trames.Trames.FileProvider",
+      "version": "55"
+    },
+    {
+      "id": "org.trames.Trames.ShareExtension",
+      "version": "55"
+    }
+  ],
+  "checks": {
+    "source_checked_guest": true,
+    "device_and_sim_rust_release_build": true,
+    "device_release_sign_build": true,
+    "codesign_deep_strict_with_keychain_access": true,
+    "installed_version_verified": "1.6.1 (55)",
+    "launch_succeeded": true
+  },
+  "scope": "Local development install, no App Store/TestFlight upload; no uninstall/reset. Launch success is not Vulkan/code-server or complete basic-app acceptance. User requested physical-device try-first, investigation deferred.",
+  "files": [
+    {
+      "name": "device-rust-build.log.gz",
+      "sha256": "6fc77fc79d0ab394eaf74cc1d168d1fe5903b435bb608fb1886199834212f415"
+    },
+    {
+      "name": "device-app-build.log.gz",
+      "sha256": "1db67ba6b7a420fb871bbc56e52504bd1e3a42326642861523a3945705e4a63f"
+    },
+    {
+      "name": "device-app-build55.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "name": "guest-vulkan-build.log.gz",
+      "sha256": "6f5cc52572b931a0c33842887bc00f7202648ce8b0e41b823e3c621c7c0bc3fd"
+    },
+    {
+      "name": "guest-vulkan-glibc-build.log.gz",
+      "sha256": "7917eff235f90fa033d8fae90ebbcd269f36bdfbef553e397e5933a396deb789"
+    },
+    {
+      "name": "simulator-rust-build.log.gz",
+      "sha256": "89e611acf4321cdbaa44e32fc35bab859cc4e759993414acae1003ee17c42ef8"
+    },
+    {
+      "name": "simulator-app-build.log.gz",
+      "sha256": "8c59cc17ca67ebe1ce773961f08a1ef476365dca56035f68b4f5a835858a90b5"
+    },
+    {
+      "name": "baseline-vulkan.log.gz",
+      "sha256": "6f797a111a9f31f90c67994743b8135cd43f79b9e3696ddeb9c853261f9dc639"
+    },
+    {
+      "name": "baseline-wayland.sample.gz",
+      "sha256": "2b2c6c8241355d732bb1c54d83c9cc8fda5b1cad201422dcd0db92e7e572e89f"
+    },
+    {
+      "name": "code-server-default-probe.log.gz",
+      "sha256": "2bb44fcc2148621226ecd68b21015b2a17749ff665a195f245766a6cd07b6378"
+    }
+  ]
+}

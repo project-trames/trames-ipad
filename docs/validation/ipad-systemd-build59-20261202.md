@@ -16,8 +16,12 @@ Apple、Linux 的 VFS 单元测试各 1260 项通过（2 项忽略），FFI 各 
 `target/ipad-preview-build59/`。
 
 另报的 App 自行退出尚无匹配 build 58 的崩溃/Jetsam 记录，不能由上述测试宣称修复。
-Debian 无参数 vkmark 退出后窗口残留仍在调查。显式 Wayland 模式的 Debian 原版
+更新后，用户在真机 59 号包上重跑无参数 `vkmark`，确认现在能自动关闭窗口。
+此次没有独立修改图形窗口退出清理代码；这次通过不能将旧会话窗口残留的根因归结于
+systemd 权限修复。显式 Wayland 模式的 Debian 原版
 vkmark 13 类场景、多终端、运行中新增终端及 SIGKILL 退出均能清空底层窗口列表；
 保留最后一帧的 UI 引用也未阻止回收。本地 Debian 官方包无参数在探测 display 插件时
 报 `ErrorExtensionNotPresent`，未复现真机可完成评分后的现象。集成测试补充退出后窗口
-必须消失的断言，Alpine 原版 13 类场景通过；这项覆盖不能视为真机问题已解决。
+必须消失的断言，Alpine 原版 13 类场景通过。真机观察以用户上述复测为准。
+
+包身份及验证摘要见[回执](ipad-systemd-build59-20261202/verification.json)。

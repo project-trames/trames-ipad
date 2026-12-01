@@ -1,0 +1,40 @@
+{
+  "version": "1.6.1",
+  "build": "59",
+  "runtime_commit": "c9640616",
+  "product_commit": "de91f5e8",
+  "bundles": [
+    {
+      "bundle": "org.trames.Trames.FileProvider",
+      "version": "1.6.1",
+      "build": "59"
+    },
+    {
+      "bundle": "org.trames.Trames.ShareExtension",
+      "version": "1.6.1",
+      "build": "59"
+    },
+    {
+      "bundle": "org.trames.Trames",
+      "version": "1.6.1",
+      "build": "59"
+    }
+  ],
+  "binary_sha256": "2fcd127b3413c7a4c312398ecc3c0a108d225978924bcacc93d02a038d5010e1",
+  "device_processes": [
+    {
+      "executable": "file:///private/var/containers/Bundle/Application/682C333C-2778-4A8A-8E5D-9B655DA0A917/Trames.app/Trames",
+      "processIdentifier": 2866
+    }
+  ],
+  "validation": {
+    "apple_vfs_passed": 1260,
+    "linux_vfs_passed": 1260,
+    "vfs_ignored_each": 2,
+    "apple_ffi_passed": 32,
+    "linux_ffi_passed": 32,
+    "original_systemd_shell": "passed in isolated host QA store",
+    "device_vkmark_default_exit": "owner confirmed automatic window close on build 59",
+    "device_crash_root_cause": "unconfirmed"
+  }
+}

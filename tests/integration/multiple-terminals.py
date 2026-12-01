@@ -87,6 +87,18 @@ with tempfile.TemporaryDirectory(prefix='trames-terminals-') as d:
         wait(lambda:status(last)['phase']=='running')
         run(last,"stty -echo; echo LAST_TTY_ALIVE",'LAST_TTY_ALIVE')
         run(last,"cat /tmp/shared; echo REOPENED_SAME_GUEST",'shared-contentREOPENED_SAME_GUEST')
+        # Closing primary channel 1 must not make the embedding's disabled
+        # legacy input perpetually readable. Sample real host CPU, as the app
+        # status bar does, with all remaining shells blocked on input.
+        time.sleep(.2)
+        idle_cpu=[]
+        for _ in range(2):
+            wall=time.monotonic();cpu=time.process_time()
+            time.sleep(1)
+            idle_cpu.append(100*(time.process_time()-cpu)/(time.monotonic()-wall))
+        assert max(idle_cpu)<25,('closed primary terminal spins the host',idle_cpu)
+        run(last,'echo INPUT_AFTER_IDLE','INPUT_AFTER_IDLE')
+        print('IDLE_CPU_AFTER_PRIMARY_CLOSE:'+json.dumps(idle_cpu),flush=True)
         assert api.trames_session_terminal_resize(handle,last,0,80)==-1
         assert api.trames_session_terminal_resize(handle,99999,24,80)==-1
         assert api.trames_session_terminal_close(handle,99999)==-1

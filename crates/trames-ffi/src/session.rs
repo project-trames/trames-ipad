@@ -1862,12 +1862,21 @@ impl GuestOutput for Adapter {
                     Ok(count)
                 },
                 move |stream, events| {
+                    // Multi-terminal input belongs to each live PTY master.
+                    // Closing channel 1 must not turn this disabled transport
+                    // into permanent HUP readiness while reads return EAGAIN.
+                    if stream == trames_vfs::ConsoleStream::Input && poll.multiple_terminals {
+                        return (0, [0; 2]);
+                    }
                     let buffers = poll.buffers.lock().unwrap();
                     let Some(buffer) = buffers.terminals.get(&1) else {
-                        return (16, [0; 2]);
+                        // Writes to a removed primary channel are discarded,
+                        // so they remain writable rather than reporting HUP.
+                        let ready = if stream == trames_vfs::ConsoleStream::Input { 16 } else { events & 4 };
+                        return (ready, [0; 2]);
                     };
                     let ready = if stream == trames_vfs::ConsoleStream::Input {
-                        if !poll.multiple_terminals && !buffer.input.is_empty() {
+                        if !buffer.input.is_empty() {
                             1
                         } else {
                             0
@@ -2181,6 +2190,22 @@ mod memory_tests {
             adapter.poll_host(&vfs).unwrap(),
             trames_linux::HostState::Cancelled
         );
+    }
+    #[test]
+    fn closed_primary_channel_does_not_wake_the_independent_terminal_transport() {
+        use trames_vfs::ConsoleStream;
+        let mut adapter = test_adapter(None);
+        Arc::get_mut(&mut adapter.session).unwrap().multiple_terminals = true;
+        adapter.session.buffers.lock().unwrap().terminals.remove(&1);
+        let console = adapter.source_console();
+        for _ in 0..4 {
+            // Multi-terminal input is delivered by the actual PTY master, not
+            // this legacy primary channel. WouldBlock cannot advertise HUP.
+            assert_eq!(console.poll(ConsoleStream::Input, 1).0, 0);
+            assert_eq!(console.read(1), Err(trames_vfs::Errno(11)));
+            assert_eq!(console.poll(ConsoleStream::Output, 4).0, 4);
+            assert_eq!(console.write(ConsoleStream::Output, b"closed channel"), Ok(14));
+        }
     }
     #[test]
     fn multiple_terminals_are_initialized_before_live_polling() {

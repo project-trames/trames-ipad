@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
+import Darwin
 import UIKit
 import SwiftUI
 import Combine
@@ -105,6 +106,26 @@ final class WorkspaceInteractionTests: XCTestCase {
         reopened.send(Data("stty -echo; printf '\\nREOPENED:'; cat /tmp/multi-shared; printf '\\n'\n".utf8))
         try await wait {output[reopened.id,default:""].contains("\r\nREOPENED:shared\r\n")}
         XCTAssertTrue(reopened.local === native)
+        // Match the status bar's whole-app CPU accounting after primary PTY 1
+        // has closed. Waiting shells and an invisible owner must be able to idle.
+        try await Task.sleep(for:.milliseconds(250))
+        var idleCPU:[Double]=[]
+        for _ in 0..<2 {
+            var before=rusage(),after=rusage()
+            XCTAssertEqual(getrusage(RUSAGE_SELF,&before),0)
+            let wall=ProcessInfo.processInfo.systemUptime
+            try await Task.sleep(for:.seconds(1))
+            XCTAssertEqual(getrusage(RUSAGE_SELF,&after),0)
+            let cpu=Double(after.ru_utime.tv_sec+after.ru_stime.tv_sec-before.ru_utime.tv_sec-before.ru_stime.tv_sec)
+                + Double(after.ru_utime.tv_usec+after.ru_stime.tv_usec-before.ru_utime.tv_usec-before.ru_stime.tv_usec)/1_000_000
+            idleCPU.append(100*cpu/(ProcessInfo.processInfo.systemUptime-wall))
+        }
+        print("MULTI_IDLE_CPU_AFTER_PRIMARY_CLOSE: \(idleCPU)")
+        XCTAssertLessThan(idleCPU.max() ?? 100,35,"Closed first terminal kept the host busy: \(idleCPU)")
+        stage="input after idle"
+        // Start a fresh command line after synthetic viewport cursor replies.
+        reopened.send(Data("\nprintf '\\nINPUT_AFTER_IDLE\\n'\n".utf8))
+        try await wait {output[reopened.id,default:""].contains("\r\nINPUT_AFTER_IDLE\r\n")}
         print("MULTI: Bridge, pause/resume and reopen after closing all views passed")
     }
     func testSystemAppWindowResizeUpdatesTerminalAndGuestPTY() async throws {

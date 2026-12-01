@@ -1,0 +1,22 @@
+{
+  "runtime": "8f773d25de071211d736033e10e57dbf2641918c",
+  "files": [
+    {
+      "name": "engineering-6c-apple-memory-clippy.log.gz",
+      "sha256": "a7d0d170df5f3a5287b718e4a361e1699b6d5ce2c4d4316f4aed98c162c6a9fa"
+    },
+    {
+      "name": "engineering-6c-apple-memory-tests.log.gz",
+      "sha256": "43560cece944c4019ffb5a37477eb5b2adc1d95e46e4683e80f0c75bf1788556"
+    },
+    {
+      "name": "engineering-6c-linux-moved-tests-clippy.log.gz",
+      "sha256": "cc0a5407d10eddcc811cf632fee0e382c64a76f892c29640a331dfaf00cc630a"
+    },
+    {
+      "name": "engineering-6c-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

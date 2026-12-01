@@ -1,18 +1,23 @@
-# 下一轮六条性能主线：交付与遗留 — 更新至 2026-12-01
+# 下一轮六条性能主线：本轮收口与遗留
 
 本轮输入为所有者的 `next-round-acceleration-plan.md`，按 VFS、内存、JIT、解释器、
 Thunk/Vulkan、工程收口依次推进。每个子阶段独立验证、提交与配对 pin。
 功能错误必须修复；性能未达标调查后记录并继续，保留优化开启。
 Track 6 直接移除旧细粒度性能变量，不保留兼容别名。
 
-| 主线 | 当前交付 | 尚未交付 |
+| 主线 | 当前交付 | 仍开放 |
 | --- | --- | --- |
-| VFS | Phase 0–4 已交付，Runtime `f0785010`；保留性能未达标 | 本主线资料已收口；后续性能缺口见回执 |
-| 内存 | 2A 稳定直读源码已完成双宿主初始回归，尚未交付 | 2A 测量/配对；2B-1 分片锁；2B-2 合格共享 raw |
-| JIT | 本轮尚无新交付 | span 快检、扫描窗口、局部寄存器提升、共享 CFG |
-| 解释器 | 本轮尚无新交付 | 热 handler 去泛型、checked 分派、合格共享数据借用 |
-| Thunk/Vulkan | 本轮尚无新交付 | 录制、页级观察、专用 native terminal/continuation |
-| 工程收口 | 本轮尚无新交付 | 算术审计与独立 A/B、粗配置替换、触及模块拆分 |
+| VFS | Phase0–4，逻辑WAL/延迟持久化、hostfs、小读、模块拆分 | Apple hostfs与小I/O未全面达到目标；显式sync仍有成本 |
+| 内存 | 2A稳定直读、2B-1按需stripe、2B-2 canonical行/短回调 | 完整共享零RMW；原始未准入B4与部分B3目标 |
+| JIT | 3.5A/B/C/D均交付 | 最近完整微基准10/12；应用gzip1.70×目标未达到 |
+| 解释器 | 4.5A/B；4.5C完成可行性审计 | 无租约SharedDataTlb未实现；checked回退/gzip目标；最终.text通过64KiB但略高于50KiB |
+| Thunk/Vulkan | 5.5A延迟录制、5B相等staging跳merge、5C前缀终端与RET缓存 | O(1)页token、no-exit continuation未实现；录制/submit仍有未达标 |
+| 工程收口 | 6A审计记录、6B删除17细变量、6C纯结构及最终.text刷新 | 全局overflow仍true，false-profile A/B未执行；生产大文件仍可继续拆分 |
+
+完整的**全部子阶段、负回退、未实现、成本和回退边界**见
+[本轮最终矩阵](../../runtime/docs/validation/next-round-outcome-20261130.md)。
+本轮phase工作已跑完；没有把部分实现或未达标改写为通过。下文保留各阶段当时的进度，
+以最终矩阵和本页顶部为当前状态。配置以[迁移表](../../runtime/docs/architecture/acceleration-configuration.md)为准，旧细变量无效。
 
 完整规则和输入指纹在 [Runtime 台账](../../runtime/docs/roadmap/next-round-acceleration-20261130.md)。
 上一轮的数值、失败和回退证据保留在[全部迭代审计](acceleration-round-summary-20261130.md)，
@@ -349,3 +354,29 @@ GuardedB2 .9381x and empty-record regressions retained, causes unproved. Both-ho
 on/off units, driver26/12+off coherent1/1, native157/differential159, interpreter84,
 four products+iOS pass. Strict memory lint retains only old items-after-test
 exception until6C. [Migration/receipts/costs](../../runtime/docs/validation/engineering-6b-20261130.md). Continue6C/final index.
+
+
+## Engineering6C delivered / final engineering closure
+
+Five touched files' inline test bodies externalized with exact SHA/reconstruction
+proof, unchanged571 conformance tests and explicit original child paths. Both-host
+moved tests/compilation pass, Linux17 nativeJIT tests pass. All-target memory lint
+now strict without old exceptions. Production bodies unchanged;6B product/iOS/
+throughput checks reused. Final normalized text refresh Apple+51744B/Linux+51280B,
+strict64KiB passes, desired50KiB stillmisses544/80B. Process6250/Direct3266/nativeJIT
+4014 lines remain; progressive split only. [Proof, receipts and costs](../../runtime/docs/validation/engineering-6c-20261130.md).
+All six tracks have been implemented/assessed for this round; performance misses
+and incomplete protocols remain explicitly open, not silently passed.
+
+
+## Engineering6C delivered / final engineering closure
+
+Five touched files' inline test bodies externalized with exact SHA/reconstruction
+proof, unchanged571 conformance tests and explicit original child paths. Both-host
+moved tests/compilation pass, Linux17 nativeJIT tests pass. All-target memory lint
+now strict without old exceptions. Production bodies unchanged;6B product/iOS/
+throughput checks reused. Final normalized text refresh Apple+51744B/Linux+51280B,
+strict64KiB passes, desired50KiB stillmisses544/80B. Process6250/Direct3266/nativeJIT
+4014 lines remain; progressive split only. [Proof, receipts and costs](../../runtime/docs/validation/engineering-6c-20261130.md).
+All six tracks have been implemented/assessed for this round; performance misses
+and incomplete protocols remain explicitly open, not silently passed.

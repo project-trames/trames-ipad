@@ -31,7 +31,9 @@ int32_t trames_environment_install(const uint8_t *json, uint32_t length);
  * continue. Do not unwind/reenter installation from the callback. */
 typedef int32_t (*TramesInstallProgressCallback)(const uint8_t *json, uint32_t length, void *context);
 int32_t trames_environment_install_progress(const uint8_t *json, uint32_t length, TramesInstallProgressCallback callback, void *context);
+#ifdef TRAMES_ENABLE_ANDROID
 int32_t trames_android_package_plan(const uint8_t *path, uint32_t length, uint8_t *output, uint32_t capacity);
+#endif
 /* Destructive native-only store reset, {"store":"/authorized/private/store"}.
  * Serialize against new opens; returns 1 while a worker owns the lock, 0 after
  * deletion, -1 on error. Call on a background queue after closing sessions. */
@@ -49,11 +51,13 @@ int32_t trames_process_memory(uint8_t *json, uint32_t capacity);
 int32_t trames_session_resize(uint64_t handle, uint16_t rows, uint16_t columns);
 int32_t trames_session_gpu_suspended(uint64_t handle, uint32_t suspended);
 int32_t trames_session_pause(uint64_t handle, uint32_t paused);
+#ifdef TRAMES_ENABLE_ANDROID
 /* Explicit Android-only diagnostic: original property/input/display queries
  * and one-shot warning/crash logcat (no interpolated command or guest input),
  * saved to /data/local/tmp/trames-logcat.txt. Blocks up to 45 seconds; call on
  * a background queue. One capture/session; no persistent process or polling. */
 int32_t trames_session_android_logcat(uint64_t handle);
+#endif
 /* Opt-in {"multiple_terminals":true}: one Linux/init/VFS/network, independent
  * guest PTYs/shells. Legacy input/output/resize address terminal 1. Closing a
  * terminal sends its PTY hangup, never cancels the environment. At most 32 live

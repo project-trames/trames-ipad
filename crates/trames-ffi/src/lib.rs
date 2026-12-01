@@ -3,7 +3,9 @@
 //! All runtime/VFS objects stay on their owning worker. Only bounded byte copies
 //! require unsafe code; callers own and keep their C buffers valid for each call.
 #![recursion_limit = "512"]
+#[cfg(feature = "android")]
 mod android_boot;
+#[cfg(feature = "android")]
 mod android_logcat;
 mod clipboard;
 mod guest_proxy;
@@ -31,6 +33,7 @@ fn error(message: impl ToString) -> i32 {
 fn boundary(f: impl FnOnce() -> i32) -> i32 {
     catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| error("embedding ABI panicked"))
 }
+#[cfg(feature = "android")]
 /// Explicit Android diagnostics. Blocks only the calling background queue;
 /// logcat executes as an ordinary guest process on existing execution workers.
 #[no_mangle]
@@ -402,6 +405,7 @@ pub unsafe extern "C" fn trames_environment_install_progress(
         result.map(|_| 0).unwrap_or_else(error)
     })
 }
+#[cfg(feature = "android")]
 /// # Safety
 /// Input is a UTF-8 archive path (`bytes`); output follows `copy`. Returns zero
 /// for a legacy rootfs, or JSON describing pinned upstream downloads. No I/O

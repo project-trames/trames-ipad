@@ -197,7 +197,11 @@ struct EnvironmentDetailView:View {
         Form {
             Section(L10n.text("环境信息")) {
                 LabeledContent(L10n.text("名称"),value:profile.name)
+                #if TRAMES_ENABLE_ANDROID
                 LabeledContent(L10n.text("系统"),value:profile.bootTarget=="android" ? "Android":"Linux")
+                #else
+                LabeledContent(L10n.text("系统"),value:"Linux")
+                #endif
                 LabeledContent(L10n.text("发行版"),value:profile.distro.capitalized)
                 LabeledContent("UUID") {Text(document.string("environment.uuid")).font(.caption.monospaced()).textSelection(.enabled)}
                 LabeledContent(L10n.text("状态"),value:L10n.text(workspace.selectedEnvironmentID==profile.id && workspace.local != nil ? "当前环境":"未打开"))
@@ -238,71 +242,12 @@ struct EnvironmentDetailView:View {
                 Text(L10n.text("内存按需分配，不会预先占满。iPadOS 上会自动保留安全余量以防止超限闪退。")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L10n.text("启动与会话")) {
+                #if TRAMES_ENABLE_ANDROID
                 if profile.bootTarget=="android" {LabeledContent(L10n.text("启动方式"),value:"Android init")}
-                else {
-                    Picker(L10n.text("启动方式"),selection:editor.string("boot.mode")) {Text("Shell").tag("shell");if profile.distro != "alpine" {Text("systemd").tag("systemd")}}
-                    if profile.distro=="debian" {Text(L10n.text("选择 systemd 后，下次启动会自动准备所需的软件包。")).font(.caption).foregroundStyle(.secondary)}
-                    HStack {
-                        Text(L10n.text("登录用户"))
-                        TextField("root",text:editor.string("session.user"))
-                            .multilineTextAlignment(.trailing)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .accessibilityIdentifier("environment-user")
-                    }
-                    HStack {
-                        Text(L10n.text("工作目录"))
-                        TextField(L10n.text("自动（用户主目录）"),text:editor.string("session.cwd"))
-                            .multilineTextAlignment(.trailing)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .accessibilityIdentifier("environment-cwd")
-                        if !document.string("session.cwd").isEmpty {
-                            Button {
-                                editor.document?.set("session.cwd",.string(""))
-                            } label: {
-                                Image(systemName:"xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(L10n.text("恢复为用户主目录"))
-                        }
-                    }
-                    let args=document.strings("session.shell")
-                    if args.isEmpty {
-                        LabeledContent(L10n.text("启动 Shell"), value: L10n.text("跟随登录用户（/etc/passwd）"))
-                        Button(L10n.text("自定义启动命令"),systemImage:"plus") {
-                            editor.document?.set("session.shell",.array([.string("/bin/sh"), .string("-l")]))
-                        }
-                    } else {
-                        ForEach(Array(args.enumerated()),id:\.offset) {index,_ in
-                            HStack {
-                                TextField(L10n.text(index==0 ? "Shell 路径":"参数"),text:Binding(get:{editor.document?.strings("session.shell").indices.contains(index)==true ? editor.document!.strings("session.shell")[index]:""},set:{var args=editor.document?.strings("session.shell") ?? [];if args.indices.contains(index) {args[index]=$0;editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))}})).textInputAutocapitalization(.never).autocorrectionDisabled()
-                                Button(role:.destructive) {
-                                    var args=editor.document?.strings("session.shell") ?? []
-                                    if args.indices.contains(index) {
-                                        if index == 0 {
-                                            args.removeAll()
-                                        } else {
-                                            args.remove(at:index)
-                                        }
-                                        editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))
-                                    }
-                                } label:{Image(systemName:"minus.circle")}.accessibilityLabel(L10n.text("删除参数"))
-                            }
-                        }
-                        HStack {
-                            Button(L10n.text("添加参数"),systemImage:"plus") {var args=editor.document?.strings("session.shell") ?? [];args.append("");editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))}
-                            Spacer()
-                            Button(L10n.text("跟随登录用户")) {
-                                editor.document?.set("session.shell",.array([]))
-                                editor.document?.set("session.cwd",.string(""))
-                            }
-                            .foregroundStyle(.secondary)
-                        }
-                    }
-                    Text(L10n.text("留空时自动读取 /etc/passwd 中该用户的登录 Shell 与主目录（例如 Debian 默认 bash，chsh 修改后新终端即生效）。")).font(.caption).foregroundStyle(.secondary)
-                }
+                else { linuxBootControls(document) }
+                #else
+                linuxBootControls(document)
+                #endif
             }
             Section(L10n.text("原生组件")) {
                 Toggle(L10n.text("应用窗口"),isOn:editor.bool("display.windows"))
@@ -322,6 +267,71 @@ struct EnvironmentDetailView:View {
             }
             Section {Button(L10n.text("编辑 TOML")) {showTOML()}}
         }
+    }
+    @ViewBuilder
+    private func linuxBootControls(_ document:EnvironmentConfiguration)->some View {
+        Picker(L10n.text("启动方式"),selection:editor.string("boot.mode")) {Text("Shell").tag("shell");if profile.distro != "alpine" {Text("systemd").tag("systemd")}}
+        if profile.distro=="debian" {Text(L10n.text("选择 systemd 后，下次启动会自动准备所需的软件包。")).font(.caption).foregroundStyle(.secondary)}
+        HStack {
+            Text(L10n.text("登录用户"))
+            TextField("root",text:editor.string("session.user"))
+                .multilineTextAlignment(.trailing)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .accessibilityIdentifier("environment-user")
+        }
+        HStack {
+            Text(L10n.text("工作目录"))
+            TextField(L10n.text("自动（用户主目录）"),text:editor.string("session.cwd"))
+                .multilineTextAlignment(.trailing)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .accessibilityIdentifier("environment-cwd")
+            if !document.string("session.cwd").isEmpty {
+                Button {
+                    editor.document?.set("session.cwd",.string(""))
+                } label: {
+                    Image(systemName:"xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.text("恢复为用户主目录"))
+            }
+        }
+        let args=document.strings("session.shell")
+        if args.isEmpty {
+            LabeledContent(L10n.text("启动 Shell"), value: L10n.text("跟随登录用户（/etc/passwd）"))
+            Button(L10n.text("自定义启动命令"),systemImage:"plus") {
+                editor.document?.set("session.shell",.array([.string("/bin/sh"), .string("-l")]))
+            }
+        } else {
+            ForEach(Array(args.enumerated()),id:\.offset) {index,_ in
+                HStack {
+                    TextField(L10n.text(index==0 ? "Shell 路径":"参数"),text:Binding(get:{editor.document?.strings("session.shell").indices.contains(index)==true ? editor.document!.strings("session.shell")[index]:""},set:{var args=editor.document?.strings("session.shell") ?? [];if args.indices.contains(index) {args[index]=$0;editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))}})).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button(role:.destructive) {
+                        var args=editor.document?.strings("session.shell") ?? []
+                        if args.indices.contains(index) {
+                            if index == 0 {
+                                args.removeAll()
+                            } else {
+                                args.remove(at:index)
+                            }
+                            editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))
+                        }
+                    } label:{Image(systemName:"minus.circle")}.accessibilityLabel(L10n.text("删除参数"))
+                }
+            }
+            HStack {
+                Button(L10n.text("添加参数"),systemImage:"plus") {var args=editor.document?.strings("session.shell") ?? [];args.append("");editor.document?.set("session.shell",.array(args.map(BridgeValue.string)))}
+                Spacer()
+                Button(L10n.text("跟随登录用户")) {
+                    editor.document?.set("session.shell",.array([]))
+                    editor.document?.set("session.cwd",.string(""))
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
+        Text(L10n.text("留空时自动读取 /etc/passwd 中该用户的登录 Shell 与主目录（例如 Debian 默认 bash，chsh 修改后新终端即生效）。")).font(.caption).foregroundStyle(.secondary)
     }
     private func component(_ title:String,_ path:String)->some View {
         Picker(L10n.text(title),selection:editor.component(path)) {Text(L10n.text("自动")).tag("auto");Text(L10n.text("启用")).tag("true");Text(L10n.text("禁用")).tag("false")}

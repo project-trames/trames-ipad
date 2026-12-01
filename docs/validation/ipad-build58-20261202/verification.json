@@ -1,0 +1,65 @@
+{
+  "bundles": [
+    {
+      "bundle": "org.trames.Trames.FileProvider",
+      "version": "1.6.1",
+      "build": "58"
+    },
+    {
+      "bundle": "org.trames.Trames.ShareExtension",
+      "version": "1.6.1",
+      "build": "58"
+    },
+    {
+      "bundle": "org.trames.Trames",
+      "version": "1.6.1",
+      "build": "58"
+    }
+  ],
+  "executable_sha256": "8b240d81588efc917537593dfe2f40564600b8a52d8d6effca0d6e70cd74b667",
+  "rust_library_sha256": "a02bed96288ab9e16adb80320239485dd4e93c044d0e18f21014e69d4072e59d",
+  "app_group": "group.org.trames.Trames",
+  "strict_codesign": "passed",
+  "release_debug_fixtures_removed": true,
+  "previous_installed_build": "57",
+  "installed_build": "58",
+  "installed": true,
+  "launched": true,
+  "running_process_verified": true,
+  "in_place_update": true,
+  "runtime": "33a14c6f04f85d74bfa072e6381a41022709db4f",
+  "base_root_commit": "ff6a248b8c124fd07beaf50fbc06654f0691d5ff",
+  "source_sha256": {
+    "apps/ios/Trames/AndroidDiagnostics.swift": "693932949ef9233b9fb4b14d6c26260843b6359febd358f3694065579f1137b7",
+    "apps/ios/Trames/EnvironmentEditorView.swift": "608d31ce2a56c7e16165e51af08cc0027a35a1ddff6dd67c456610fe7091b3e4",
+    "apps/ios/Trames/EnvironmentManagerView.swift": "e17b428f3b08b16ad04b50740f63c14d9c5e21385d9a9339fc85ab168b9f474f",
+    "apps/ios/Trames/EnvironmentStore.swift": "847591cb92b881d43e8bb21418d26ca14041958eff6a208ca8d316d05f52216c",
+    "apps/ios/TramesFileSystem/en.lproj/Localizable.strings": "45c471ec2cc3ddde9fdad8bcbcee93eed29fbe411700fcf232413a2412fca055",
+    "apps/ios/TramesFileSystem/zh-Hans.lproj/Localizable.strings": "230686de8831b0dee5b50a81fa6a38cd0de99f699146728f5c3550a7893bfbf5",
+    "apps/ios/TramesKit/Sources/TramesKit/LocalSession.swift": "0828b37b4e623095e1d34c26fa19dea16dbc49a7dd2bbf6c8803a475e761c2c9",
+    "apps/ios/project.yml": "7ccb6cf9e86bd04368b6bb8b3af9cfd36c09f3101b8c9fbc2745d4673579c02d",
+    "crates/trames-ffi/Cargo.toml": "205188076016dbe934c05d49078ace340a4ab2ede602ce16998d43627e1ea20a",
+    "crates/trames-ffi/include/trames.h": "fc6997c2089e399ddff07529c8ffa78da6c36062901ed1302c3a3c95fc09e880",
+    "crates/trames-ffi/src/lib.rs": "b3490ca94d0a909aca437a7f363ff76eb549a32a78ee156b8552dd7533f1eecc",
+    "crates/trames-ffi/src/session.rs": "3e8afaa3315d7887371a4089002ae0b1ea384cb6310f8de7660d2c5bde25b7f7"
+  },
+  "verified_at": "2026-12-02T02:14:23.683237+08:00",
+  "validation": {
+    "environment_tests": {
+      "passed": 5,
+      "failed": 0
+    },
+    "linux_ffi_default": {
+      "passed": 32,
+      "failed": 0
+    },
+    "apple_ffi_default_reused": {
+      "passed": 32,
+      "failed": 0
+    },
+    "apple_ffi_android_enabled_reused": {
+      "passed": 36,
+      "failed": 0
+    }
+  }
+}

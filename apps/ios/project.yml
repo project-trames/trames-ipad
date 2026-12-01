@@ -15,7 +15,7 @@ settings:
     'TRAMES_RUST_TARGET[sdk=iphoneos*]': aarch64-apple-ios
     'TRAMES_RUST_TARGET[sdk=iphonesimulator*]': aarch64-apple-ios-sim
     MARKETING_VERSION: '1.6.1'
-    CURRENT_PROJECT_VERSION: '56'
+    CURRENT_PROJECT_VERSION: '58'
     TRAMES_APP_GROUP: group.org.trames.Trames
     INFOPLIST_KEY_CFBundleShortVersionString: '$(MARKETING_VERSION)'
     INFOPLIST_KEY_CFBundleVersion: '$(CURRENT_PROJECT_VERSION)'
@@ -43,9 +43,17 @@ targets:
           python3 scripts/prepare-third-party-notices.py --check
           python3 scripts/check-ios-guest.py --video-dir apps/ios/Trames/GuestVideo --glibc-dir apps/ios/Trames/GuestGlibc --rust-dir "${TRAMES_RUST_LIB_DIR:-$PWD/target/ios-link/$TRAMES_RUST_TARGET}"
         basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Strip debug acceptance fixtures from Release app
+        script: |
+          if [ "$CONFIGURATION" = "Release" ]; then
+            rm -rf "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GuestVulkan/acceptance"
+            rm -rf "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GuestVulkan/wayland-acceptance"
+          fi
+        basedOnDependencyAnalysis: false
     sources:
       - path: Trames
-        excludes: [GuestMusl, GuestVulkan, GuestVideo, GuestAudio, GuestBionic, GuestGlibc, WindowPictureInPicture.swift]
+        excludes: [GuestMusl, GuestVulkan, GuestVideo, GuestAudio, GuestBionic, GuestGlibc, WindowPictureInPicture.swift, AndroidDiagnostics.swift]
       - path: TramesFileSystem
       - path: Trames/GuestMusl
         type: folder

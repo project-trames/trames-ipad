@@ -133,9 +133,6 @@
 "系统" = "系统";
 "新建环境" = "新建环境";
 "环境" = "环境";
-"导入 Trames Android ARM64 适配包，首次安装会下载官方 Waydroid 镜像。Android 桌面仍为实验性；iPad 真机兼容性待验证。" = "导入 Trames Android ARM64 适配包，首次安装会下载官方 Waydroid 镜像。Android 桌面仍为实验性；iPad 真机兼容性待验证。";
-
-"Android 镜像大小或 SHA-256 校验失败" = "Android 镜像大小或 SHA-256 校验失败";
 
 // Cold environment preparation progress and diagnostics.
 "无法保存准备日志：%@" = "无法保存准备日志：%@";
@@ -162,8 +159,6 @@
 "共享环境准备日志" = "共享环境准备日志";
 "安装环境软件" = "安装环境软件";
 "启动环境" = "启动环境";
-"采集 Android 诊断日志" = "采集 Android 诊断日志";
-"共享 Android 诊断日志" = "共享 Android 诊断日志";
 "概览" = "概览";
 "配置" = "配置";
 "文件与共享" = "文件与共享";

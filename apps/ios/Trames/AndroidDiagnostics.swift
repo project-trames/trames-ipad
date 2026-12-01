@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#if TRAMES_ENABLE_ANDROID
 import Foundation
 
 /// Read the same atomic namespace and inode objects as Files. This never opens
@@ -53,3 +54,4 @@ enum AndroidDiagnostics {
         return output
     }
 }
+#endif

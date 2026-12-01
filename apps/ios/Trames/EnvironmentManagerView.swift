@@ -44,11 +44,19 @@ struct EnvironmentManagerView: View {
                     ForEach(visibleProfiles) { profile in
                         NavigationLink(value: ManagerDestination.environment(profile.id)) {
                             HStack(spacing: 12) {
+                                #if TRAMES_ENABLE_ANDROID
                                 Image(systemName: profile.bootTarget == "android" ? "apps.iphone" : "terminal").font(.title3).foregroundStyle(.tint).frame(width: 26)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(profile.name).font(.headline).lineLimit(1)
                                     Text("\(profile.distro.capitalized) · \(profile.bootTarget == "android" ? "Android" : profile.boot)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
+                                #else
+                                Image(systemName: "terminal").font(.title3).foregroundStyle(.tint).frame(width: 26)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(profile.name).font(.headline).lineLimit(1)
+                                    Text("\(profile.distro.capitalized) · \(profile.boot)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                                #endif
                                 Spacer(minLength: 0)
                                 if workspace.selectedEnvironmentID == profile.id, workspace.local?.local != nil {
                                     Circle().fill(.green).frame(width: 7, height: 7).accessibilityLabel(L10n.text("当前环境"))
@@ -213,9 +221,11 @@ private struct AppSettingsContent: View {
     @ObservedObject var workspace: WorkspaceModel
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = "system"
     @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
+    #if TRAMES_ENABLE_ANDROID
     @State private var collectingAndroidDiagnostics = false
     @State private var androidDiagnosticsURL: URL?
     @State private var diagnosticsError: String?
+    #endif
 
     var body: some View {
         Form {
@@ -244,6 +254,7 @@ private struct AppSettingsContent: View {
                     ShareLink(item: PreparationDiagnostics.logURL) {
                         Label(L10n.text("共享环境准备日志"), systemImage: "square.and.arrow.up")
                     }
+                    #if TRAMES_ENABLE_ANDROID
                     if workspace.selectedEnvironment.bootTarget == "android", let root = RootfsLocations.sharedRoot {
                         Button(L10n.text("采集 Android 诊断日志")) {
                             let profile = workspace.selectedEnvironment
@@ -269,6 +280,7 @@ private struct AppSettingsContent: View {
                         }
                         if let diagnosticsError { Text(diagnosticsError).foregroundStyle(.red) }
                     }
+                    #endif
                 }
             }
         }
@@ -314,18 +326,32 @@ private struct CreateEnvironmentView: View {
                         Picker(L10n.text("预装软件"), selection: $packages) { Text(L10n.text("日常工具")).tag("standard"); Text(L10n.text("开发工具")).tag("development"); Text(L10n.text("基础环境")).tag("minimal") }
                         Text(L10n.text("默认包含 Git、SSH 客户端、编辑器、下载和网络工具。选择 systemd 后，会自动安装 systemd 和 D-Bus。")).font(.caption).foregroundStyle(.secondary)
                     }
+                    #if TRAMES_ENABLE_ANDROID
                     if ["custom", "android"].contains(distribution) {
                         Button(archive?.lastPathComponent ?? L10n.text("从 Files 选择 rootfs")) { choosing = true }
                         TextField(L10n.text("SHA-256（可选）"), text: $sha256).textInputAutocapitalization(.never).autocorrectionDisabled()
                         Text(distribution == "android" ? L10n.text("导入 Trames Android ARM64 适配包，首次安装会下载官方 Waydroid 镜像。Android 桌面仍为实验性；iPad 真机兼容性待验证。") : L10n.text("支持 ARM64 Linux 的 tar / tar.gz，需包含 /bin/sh、setsid 及其运行库。systemd 模式还需预装 systemd 和 D-Bus。导入使用独立副本。")).font(.caption).foregroundStyle(.secondary)
                     }
+                    #else
+                    if distribution == "custom" {
+                        Button(archive?.lastPathComponent ?? L10n.text("从 Files 选择 rootfs")) { choosing = true }
+                        TextField(L10n.text("SHA-256（可选）"), text: $sha256).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Text(L10n.text("支持 ARM64 Linux 的 tar / tar.gz，需包含 /bin/sh、setsid 及其运行库。systemd 模式还需预装 systemd 和 D-Bus。导入使用独立副本。")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    #endif
                 }
                 if let failure { Section { Text(failure).foregroundStyle(.red) } }
             }.safeAreaInset(edge: .bottom) {
                 Button(busy ? L10n.text("正在导入…") : L10n.text("创建环境")) {
                     busy = true
                     Task { do { let profile = try await workspace.createEnvironment(name: name, distribution: distribution, initMode: boot, packages: packages, archive: archive, sha256: sha256, configuration: imported); dismiss(); created(profile) } catch { failure = error.localizedDescription; busy = false } }
-                }.disabled(busy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || ["custom", "android"].contains(distribution) && archive == nil).accessibilityIdentifier("confirm-create-environment")
+                }.disabled(busy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || {
+                    #if TRAMES_ENABLE_ANDROID
+                    ["custom", "android"].contains(distribution) && archive == nil
+                    #else
+                    distribution == "custom" && archive == nil
+                    #endif
+                }()).accessibilityIdentifier("confirm-create-environment")
                     .buttonStyle(.borderedProminent).frame(maxWidth: .infinity).padding().background(.bar)
             }.disabled(busy).navigationTitle(L10n.text("新建环境")).toolbar { Button(L10n.text("取消")) { dismiss() }.disabled(busy) }
                 .fileImporter(isPresented: $choosingTOML, allowedContentTypes: [.plainText, .data]) { result in

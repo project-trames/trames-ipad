@@ -29,12 +29,14 @@ public struct LocalTerminalStatus: Decodable, Sendable {
     public let error: String?
     public let exit_code: UInt8?
 }
+#if TRAMES_ENABLE_ANDROID
 public struct AndroidImageDownload: Decodable, Sendable {
     public let filename: String
     public let url: URL
     public let size: UInt64
     public let sha256: String
 }
+#endif
 public struct LocalListeningPort: Decodable, Sendable, Hashable, Identifiable {
     public let port: UInt16
     public let address: String
@@ -69,13 +71,17 @@ public final class LocalSession: @unchecked Sendable {
         if let command { options["command"] = command }
         if let debianPackages { options["debian_setup"] = ["packages":debianPackages,"systemd":prepareSystemd] }
         if let muslLibc { options["musl_libc"] = muslLibc.path }
+        #if TRAMES_ENABLE_ANDROID
         if let bionicBundle { options["bionic_bundle"] = bionicBundle.path }
+        #endif
         if let glibcBundle {options["glibc_bundle"] = glibcBundle.path}
         options["memory_budget_bytes"] = UInt64(memoryBudgetMiB) << 20
         options["process_memory_budget_bytes"] = UInt64(processMemoryBudgetMiB) << 20
         options["pure_accelerator"] = pureAccelerator
         options["wayland"] = true
+        #if TRAMES_ENABLE_ANDROID
         if target == "android" {options["vulkan_accelerator"] = true}
+        #endif
         if let launcher = Bundle.main.url(forResource: "trames-xwayland", withExtension: nil, subdirectory: "GuestVulkan") {
             options["xwayland_launcher"] = launcher.path
         }
@@ -124,6 +130,7 @@ public final class LocalSession: @unchecked Sendable {
             try await Task.sleep(for:.milliseconds(20))
         }
     }
+    #if TRAMES_ENABLE_ANDROID
     public static func androidImages(rootfs: URL) throws -> [AndroidImageDownload] {
         let path=Data(rootfs.path.utf8)
         var output=[UInt8](repeating:0,count:65536)
@@ -135,13 +142,18 @@ public final class LocalSession: @unchecked Sendable {
         struct Plan:Decodable {let images:[AndroidImageDownload]}
         return try JSONDecoder().decode(Plan.self,from:Data(output.prefix(Int(count)))).images
     }
+    #endif
     public static func install(store: URL, rootfs: URL, total: UInt64, available: UInt64, muslLibc: URL? = nil, storeOwnerLock: URL? = nil, distribution: String = "alpine", sha256: String? = nil, androidImages: URL? = nil, progress:(@Sendable(InstallationProgress)->Void)? = nil) throws {
         var options: [String:Any] = ["store":store.path, "rootfs":rootfs.path, "volume_total":total, "volume_available":available]
         if let muslLibc { options["musl_libc"] = muslLibc.path }
         options["distro"] = distribution
+        #if TRAMES_ENABLE_ANDROID
         options["target"] = distribution == "android" ? "android" : "linux"
-        if let sha256 { options["rootfs_sha256"] = sha256 }
         if let androidImages {options["android_images"] = androidImages.path}
+        #else
+        options["target"] = "linux"
+        #endif
+        if let sha256 { options["rootfs_sha256"] = sha256 }
         if let storeOwnerLock { options["store_owner_lock"] = storeOwnerLock.path }
         let data = try JSONSerialization.data(withJSONObject: options)
         let observer=progress.map(InstallationCallback.init)
@@ -167,9 +179,11 @@ public final class LocalSession: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         guard handle != 0 else { throw TramesError.message("Local session closed") }; return handle
     }
+    #if TRAMES_ENABLE_ANDROID
     public func captureAndroidLogcat() throws {
         guard trames_session_android_logcat(try currentHandle()) == 0 else {throw Self.lastError()}
     }
+    #endif
     public func webProxyPort() throws -> UInt16 {
         let port = trames_session_web_proxy_port(try currentHandle())
         guard port > 0 && port <= Int32(UInt16.max) else { throw Self.lastError() }

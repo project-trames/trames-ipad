@@ -133,9 +133,6 @@
 "系统" = "System";
 "新建环境" = "New Environment";
 "环境" = "Environments";
-"导入 Trames Android ARM64 适配包，首次安装会下载官方 Waydroid 镜像。Android 桌面仍为实验性；iPad 真机兼容性待验证。" = "Import a Trames Android ARM64 adapter package. Initial installation downloads official Waydroid images. Android desktop support is experimental; physical iPad compatibility has not been verified.";
-
-"Android 镜像大小或 SHA-256 校验失败" = "Android image size or SHA-256 verification failed";
 
 // Cold environment preparation progress and diagnostics.
 "无法保存准备日志：%@" = "Could not save preparation log: %@";
@@ -162,8 +159,6 @@
 "共享环境准备日志" = "Share environment preparation log";
 "安装环境软件" = "Installing environment packages";
 "启动环境" = "Starting environment";
-"采集 Android 诊断日志" = "Collect Android diagnostic logs";
-"共享 Android 诊断日志" = "Share Android diagnostic logs";
 "概览" = "Overview";
 "配置" = "Configuration";
 "文件与共享" = "Files and Sharing";

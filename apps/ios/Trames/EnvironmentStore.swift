@@ -9,10 +9,12 @@ actor EnvironmentStore {
         guard let url = Bundle.main.url(forResource:"libc",withExtension:"so",subdirectory:"GuestMusl") else {throw TramesError.message("Missing bundled Linux library")}
         return url
     }
+    #if TRAMES_ENABLE_ANDROID
     static func bionicBundle() throws -> URL {
         guard let manifest = Bundle.main.url(forResource:"manifest",withExtension:"json",subdirectory:"GuestBionic") else {throw TramesError.message("Missing bundled Android library adapter")}
         return manifest.deletingLastPathComponent()
     }
+    #endif
     nonisolated let root: URL
     nonisolated let authorizationRoot: URL
     nonisolated let mountStore: MountStore
@@ -60,6 +62,7 @@ actor EnvironmentStore {
         authorizationRoot.appendingPathComponent(profile.id=="alpine" ? "environment-owner.lock" : "environment-\(profile.id)-owner.lock")
     }
     private func source(_ profile:RootfsEnvironment) -> URL {authorizationRoot.appendingPathComponent("rootfs-\(profile.id).archive")}
+    #if TRAMES_ENABLE_ANDROID
     private func androidImages(archive:URL,diagnostics:PreparationDiagnostics) async throws -> URL? {
         let images=try await Task.detached(priority:.userInitiated) {try LocalSession.androidImages(rootfs:archive)}.value
         guard !images.isEmpty else {return nil}
@@ -102,6 +105,7 @@ actor EnvironmentStore {
         }
         return try await withTaskCancellationHandler(operation:{try await task.value},onCancel:{task.cancel()})
     }
+    #endif
     func create(name:String,distribution:String,initMode:String,packages:String,archive:URL?,sha256:String?,configuration:EnvironmentConfiguration? = nil) async throws -> RootfsEnvironment {
         guard !resetting else {throw TramesError.message(L10n.text("环境仍在准备，请稍后再试"))}
         let name=name.trimmingCharacters(in:.whitespacesAndNewlines)
@@ -111,13 +115,22 @@ actor EnvironmentStore {
         let allowedDistributions = ["alpine", "debian", "custom"]
         #endif
         guard !name.isEmpty,name.utf8.count<=255,!name.contains("/"),!name.utf8.contains(0),allowedDistributions.contains(distribution),["shell","systemd"].contains(initMode),["minimal","standard","development"].contains(packages),distribution != "alpine" || initMode=="shell" else {throw TramesError.message(L10n.text("环境配置无效"))}
+        #if TRAMES_ENABLE_ANDROID
         if distribution == "android", initMode != "shell" {throw TramesError.message("Android uses its own init")}
+        #endif
         let digest=sha256?.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()
         if let digest,!digest.isEmpty, digest.count != 64 || !digest.allSatisfy({$0.isHexDigit && $0.isASCII}) {throw TramesError.message(L10n.text("SHA-256 应为 64 位十六进制字符"))}
         let id=UUID().uuidString.lowercased()
-        let profile=RootfsEnvironment(id:id,name:name,store:"environments/\(id)",distribution:distribution,initMode:initMode,packages:packages,needsSetup:distribution=="debian" && (packages != "minimal" || initMode=="systemd"),sourceSHA256:digest?.isEmpty == false ? digest : nil,target:distribution == "android" ? "android" : "linux")
+        #if TRAMES_ENABLE_ANDROID
+        let targetName = distribution == "android" ? "android" : "linux"
+        let usesCustomArchive = ["custom","android"].contains(distribution)
+        #else
+        let targetName = "linux"
+        let usesCustomArchive = distribution == "custom"
+        #endif
+        let profile=RootfsEnvironment(id:id,name:name,store:"environments/\(id)",distribution:distribution,initMode:initMode,packages:packages,needsSetup:distribution=="debian" && (packages != "minimal" || initMode=="systemd"),sourceSHA256:digest?.isEmpty == false ? digest : nil,target:targetName)
         _=try profile.storeURL(in:root)
-        if ["custom","android"].contains(distribution) {
+        if usesCustomArchive {
             guard let archive else {throw TramesError.message(L10n.text("请选择 ARM64 Linux rootfs 压缩包"))}
             try await ScopedFiles.stage(selected:archive,destination:source(profile))
         }
@@ -127,7 +140,12 @@ actor EnvironmentStore {
             guard previous.count<64 else {throw TramesError.message(L10n.text("环境数量已达上限"))}
             if var configuration {
                 guard configuration.string("environment.type")==profile.bootTarget else {throw TramesError.message(L10n.text("导入配置的系统类型与此环境不一致"))}
-                configuration.set("environment.uuid",.string(id));configuration.set("environment.name",.string(name));configuration.set("image.distribution",.string(distribution));configuration.set("image.sha256",.string(digest ?? ""));configuration.set("boot.mode",.string(distribution=="android" ? "android":initMode))
+                #if TRAMES_ENABLE_ANDROID
+                let bootModeValue = distribution=="android" ? "android":initMode
+                #else
+                let bootModeValue = initMode
+                #endif
+                configuration.set("environment.uuid",.string(id));configuration.set("environment.name",.string(name));configuration.set("image.distribution",.string(distribution));configuration.set("image.sha256",.string(digest ?? ""));configuration.set("boot.mode",.string(bootModeValue))
                 let path=self.configuration(profile);try FileManager.default.createDirectory(at:path.deletingLastPathComponent(),withIntermediateDirectories:true)
                 try configuration.toml().write(to:path,options:.atomic)
             } else {try writeConfiguration(profile)}
@@ -194,7 +212,11 @@ actor EnvironmentStore {
         let diagnostics=PreparationDiagnostics(environment:profile.name,output:output)
         do {
             let musl=profile.distro=="alpine" ? try Self.muslLibrary() : nil
+            #if TRAMES_ENABLE_ANDROID
             let bionic=profile.bootTarget=="android" ? try Self.bionicBundle() : nil
+            #else
+            let bionic:URL?=nil
+            #endif
             let glibc=profile.bootTarget=="linux" && profile.distro != "alpine" ? try Self.glibcBundle() : nil
             let active=try profile.storeURL(in:root)
             let lock=ownerLock(profile)
@@ -204,7 +226,12 @@ actor EnvironmentStore {
                 let staging=root.appendingPathComponent("install-\(UUID().uuidString)",isDirectory:true)
                 do {
                     let archive:URL
-                    if ["custom","android"].contains(profile.distro) {archive=source(profile)}
+                    #if TRAMES_ENABLE_ANDROID
+                    let isImportedArchive=["custom","android"].contains(profile.distro)
+                    #else
+                    let isImportedArchive=profile.distro=="custom"
+                    #endif
+                    if isImportedArchive {archive=source(profile)}
                     else {
                         output(Data(L10n.text("正在下载 %@…\r\n", String(describing: profile.name)).utf8))
                         let name=profile.name
@@ -214,14 +241,22 @@ actor EnvironmentStore {
                         guard (response as? HTTPURLResponse)?.statusCode==200,(try download.resourceValues(forKeys:[.fileSizeKey])).fileSize ?? Int.max <= 64*1024*1024 else {try? FileManager.default.removeItem(at:download);throw TramesError.message(L10n.text("rootfs 下载无效"))}
                         archive=download
                     }
-                    defer {if !["custom","android"].contains(profile.distro) {try? FileManager.default.removeItem(at:archive)}}
+                    defer {if !isImportedArchive {try? FileManager.default.removeItem(at:archive)}}
                     try Task.checkCancellation();guard generation==began,!resetting else {throw CancellationError()}
                     let distribution=profile.distro,sha=profile.sourceSHA256
+                    #if TRAMES_ENABLE_ANDROID
                     let images=distribution=="android" ? try await androidImages(archive:archive,diagnostics:diagnostics) : nil
+                    #else
+                    let images:URL?=nil
+                    #endif
                     try Task.checkCancellation();guard generation==began,!resetting else {throw CancellationError()}
                     diagnostics.report(InstallationProgress(stage:"queued",item:profile.name))
                     let task=Task.detached(priority:.userInitiated) {
+                        #if TRAMES_ENABLE_ANDROID
                         try LocalSession.install(store:staging,rootfs:archive,total:UInt64(total),available:UInt64(available),muslLibc:musl,storeOwnerLock:lock,distribution:distribution,sha256:sha,androidImages:images,progress:{diagnostics.report($0)})
+                        #else
+                        try LocalSession.install(store:staging,rootfs:archive,total:UInt64(total),available:UInt64(available),muslLibc:musl,storeOwnerLock:lock,distribution:distribution,sha256:sha,progress:{diagnostics.report($0)})
+                        #endif
                     }
                     try await withTaskCancellationHandler(operation:{try await task.value},onCancel:{task.cancel()})
                     try Task.checkCancellation();guard generation==began,!resetting else {throw CancellationError()}
@@ -258,16 +293,24 @@ actor EnvironmentStore {
             if vulkan,icd==nil {throw TramesError.message("Missing bundled Vulkan compute driver")}
             let retryUntil=Date().addingTimeInterval(10)
             diagnostics.report(InstallationProgress(stage:"boot",item:profile.bootTarget))
+            #if TRAMES_ENABLE_ANDROID
             // TOML's Android boot target owns /init. The embedding's separate Linux
             // init selector remains "shell"; forwarding "android" rejects startup.
             let linuxInit=profile.bootTarget == "android" ? "shell" : profile.boot
+            #else
+            let linuxInit=profile.boot
+            #endif
             SharedInboxBridge.drainSharedInbox()
             let sharedDir = try? SharedInboxBridge.sharedDirectory()
             while true {
                 try Task.checkCancellation()
                 let resolvedMounts = await mountStore.resolveForSession(environmentID: profile.id, sharedDirectory: sharedDir)
                 failedMountIDsByEnvironment[profile.id] = Set(resolvedMounts.failedMountIDs)
+                #if TRAMES_ENABLE_ANDROID
                 let local=try LocalSession(store:active,rootfs:nil,total:UInt64(total),available:UInt64(available),network:"host",useVolumeBudget:useVolumeBudget,muslLibc:musl,bionicBundle:bionic,glibcBundle:glibc,pureAccelerator:true,vulkanICD:icd,memoryBudgetMiB:memoryBudgetMiB,processMemoryBudgetMiB:processMemoryBudgetMiB,multipleTerminals:profile.bootTarget == "linux",initiallyPaused:true,storeOwnerLock:lock,distribution:profile.distro,initMode:maintenance ? "shell" : linuxInit,target:profile.bootTarget,environmentConfig: !maintenance && FileManager.default.fileExists(atPath:configuration(profile).path) ? configuration(profile):nil,environmentGrants: !maintenance && FileManager.default.fileExists(atPath:grants(profile).path) ? grants(profile):nil,hostMounts:resolvedMounts.mounts,mountLease:resolvedMounts.lease)
+                #else
+                let local=try LocalSession(store:active,rootfs:nil,total:UInt64(total),available:UInt64(available),network:"host",useVolumeBudget:useVolumeBudget,muslLibc:musl,glibcBundle:glibc,pureAccelerator:true,vulkanICD:icd,memoryBudgetMiB:memoryBudgetMiB,processMemoryBudgetMiB:processMemoryBudgetMiB,multipleTerminals:true,initiallyPaused:true,storeOwnerLock:lock,distribution:profile.distro,initMode:maintenance ? "shell" : linuxInit,target:"linux",environmentConfig: !maintenance && FileManager.default.fileExists(atPath:configuration(profile).path) ? configuration(profile):nil,environmentGrants: !maintenance && FileManager.default.fileExists(atPath:grants(profile).path) ? grants(profile):nil,hostMounts:resolvedMounts.mounts,mountLease:resolvedMounts.lease)
+                #endif
                 do {
                     var status=try local.status()
                     while status.phase=="starting" {try await Task.sleep(for:.milliseconds(20));status=try local.status()}
@@ -284,7 +327,12 @@ actor EnvironmentStore {
         guard !resetting else {throw TramesError.message(L10n.text("Linux 环境正在重置"))}
         let availableProfiles=try profiles(),requested=profile?.id ?? availableProfiles.first?.id
         guard let profile=availableProfiles.first(where:{$0.id==requested}) else {throw RootfsCatalogError.noSuchItem}
-        guard !["custom","android"].contains(profile.distro) || FileManager.default.fileExists(atPath:source(profile).path) else {throw TramesError.message(L10n.text("请重新导入此自定义 rootfs"))}
+        #if TRAMES_ENABLE_ANDROID
+        let requiresSourceArchive=["custom","android"].contains(profile.distro)
+        #else
+        let requiresSourceArchive=profile.distro=="custom"
+        #endif
+        guard !requiresSourceArchive || FileManager.default.fileExists(atPath:source(profile).path) else {throw TramesError.message(L10n.text("请重新导入此自定义 rootfs"))}
         resetting=true;generation &+= 1;defer {resetting=false}
         try await LocalSession.reset(store:profile.storeURL(in:root),storeOwnerLock:ownerLock(profile))
         if profile.distro=="debian" {var next=profile;next.needsSetup=true;try replace(next)}

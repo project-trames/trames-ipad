@@ -40,12 +40,14 @@ pub struct Options {
     #[serde(default)]
     pub target: trames_distro::boot::Target,
     pub rootfs_sha256: Option<String>,
+    #[cfg(feature = "android")]
     pub android_images: Option<PathBuf>,
     #[serde(default = "default_init")]
     pub init: String,
     pub command: Option<Vec<String>>,
     pub debian_setup: Option<DebianSetup>,
     pub musl_libc: Option<PathBuf>,
+    #[cfg(feature = "android")]
     pub bionic_bundle: Option<PathBuf>,
     pub glibc_bundle: Option<PathBuf>,
     pub volume_total: u64,
@@ -204,6 +206,7 @@ enum Command {
     Timezone(HostTimezone, mpsc::SyncSender<Result<(), String>>),
     MountHost(HostMount, mpsc::SyncSender<Result<(), String>>),
     UnmountHost(String, mpsc::SyncSender<Result<(), String>>),
+    #[cfg(feature = "android")]
     AndroidLogcat(mpsc::SyncSender<Result<Arc<trames_linux::HostProcess>, String>>),
 }
 pub fn install(options: Options) -> Result<(), String> {
@@ -266,6 +269,7 @@ fn install_image_with_progress(
         "debian" => {
             trames_distro::install_debian(&mut reader, vfs).map_err(|e| e.to_string())?;
         }
+        #[cfg(feature = "android")]
         "android"
             if trames_distro::android_package::plan(archive)
                 .map_err(|e| e.to_string())?
@@ -284,7 +288,13 @@ fn install_image_with_progress(
             )
             .map_err(|e| e.to_string())?;
         }
+        #[cfg(feature = "android")]
         "custom" | "android" => {
+            trames_distro::rootfs::install(archive, vfs, options.rootfs_sha256.as_deref())
+                .map_err(|e| e.to_string())?;
+        }
+        #[cfg(not(feature = "android"))]
+        "custom" => {
             trames_distro::rootfs::install(archive, vfs, options.rootfs_sha256.as_deref())
                 .map_err(|e| e.to_string())?;
         }
@@ -293,9 +303,19 @@ fn install_image_with_progress(
     progress
         .event("validate", &options.distro, 0, 0, 0)
         .map_err(|e| e.to_string())?;
+    #[cfg(feature = "android")]
     if options.target == trames_distro::boot::Target::Android {
         trames_distro::android::validate_image(vfs).map_err(|e| e.to_string())?;
     } else {
+        trames_distro::rootfs::validate_command(vfs, &["/bin/sh".into()])
+            .map_err(|e| e.to_string())?;
+        trames_distro::systemd::renew_identity(vfs).map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(feature = "android"))]
+    {
+        if options.target != trames_distro::boot::Target::Linux {
+            return Err("unsupported environment target".into());
+        }
         trames_distro::rootfs::validate_command(vfs, &["/bin/sh".into()])
             .map_err(|e| e.to_string())?;
         trames_distro::systemd::renew_identity(vfs).map_err(|e| e.to_string())?;
@@ -400,7 +420,9 @@ pub struct Session {
     commands: mpsc::SyncSender<Command>,
     transfers: Mutex<BTreeMap<u64, TransferTicket>>,
     next_transfer: AtomicU64,
+    #[cfg(feature = "android")]
     diagnostic_busy: AtomicBool,
+    #[cfg(feature = "android")]
     diagnostic_launch: Mutex<crate::android_logcat::LaunchQueue>,
     root_network: Mutex<Option<trames_net::Network>>,
     web_proxy: Mutex<Option<crate::guest_proxy::GuestProxy>>,
@@ -556,7 +578,9 @@ impl Session {
             commands,
             transfers: Mutex::new(BTreeMap::new()),
             next_transfer: AtomicU64::new(1),
+            #[cfg(feature = "android")]
             diagnostic_busy: AtomicBool::new(false),
+            #[cfg(feature = "android")]
             diagnostic_launch: Mutex::new(Default::default()),
             root_network: Mutex::new(None),
             web_proxy: Mutex::new(None),
@@ -598,6 +622,7 @@ impl Session {
             .map_err(|e| e.to_string())?;
         Ok(session)
     }
+    #[cfg(feature = "android")]
     pub fn capture_android_logcat(&self) -> Result<(), String> {
         if self.target != trames_distro::boot::Target::Android {
             return Err("Android diagnostics require an Android environment".into());
@@ -936,7 +961,16 @@ fn run(
     session: Arc<Session>,
     commands: mpsc::Receiver<Command>,
 ) -> Result<u8, String> {
+    #[cfg(feature = "android")]
     let android = options.target == trames_distro::boot::Target::Android;
+    #[cfg(not(feature = "android"))]
+    let android = {
+        if options.target != trames_distro::boot::Target::Linux {
+            return Err("unsupported environment target".into());
+        }
+        false
+    };
+    #[cfg(feature = "android")]
     if android
         && (options.init != "shell"
             || options.command.is_some()
@@ -1084,6 +1118,7 @@ fn run(
     if session.cancelled.load(Ordering::Acquire) {
         return Err("session cancelled".into());
     }
+    #[cfg(feature = "android")]
     if android {
         if let Some(bundle) = &options.bionic_bundle {
             trames_distro::bionic::install(bundle, &mut vfs, options.pure_accelerator)
@@ -1255,9 +1290,23 @@ fn run(
         *guard = Some(vfs.root_network());
     }
     let resolved_login = (!android).then(|| model::resolve_login(&mut vfs, &session_cfg));
+    #[cfg(feature = "android")]
     let mut environment: Vec<String> = if android {
         trames_distro::android::environment()
     } else {
+        let info = resolved_login.as_ref().unwrap();
+        vec![
+            format!("HOME={}", info.home),
+            format!("USER={}", info.user),
+            format!("LOGNAME={}", info.user),
+            format!("SHELL={}", info.shell),
+            "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin".into(),
+            "TERM=xterm-256color".into(),
+            "LANG=C.UTF-8".into(),
+        ]
+    };
+    #[cfg(not(feature = "android"))]
+    let mut environment: Vec<String> = {
         let info = resolved_login.as_ref().unwrap();
         vec![
             format!("HOME={}", info.home),
@@ -1313,6 +1362,7 @@ fn run(
         let server = vfs
             .enable_wayland(directory.as_bytes())
             .map_err(|e| e.to_string())?;
+        #[cfg(feature = "android")]
         if android {
             trames_distro::android::display(&mut vfs, directory.as_bytes())
                 .map_err(|e| e.to_string())?;
@@ -1335,8 +1385,12 @@ fn run(
             "XMODIFIERS=@im=trames".into(),
         ]);
     }
-    let argv = if android {
-        trames_distro::android::command()
+    #[cfg(feature = "android")]
+    let android_argv = android.then(trames_distro::android::command);
+    #[cfg(not(feature = "android"))]
+    let android_argv: Option<Vec<String>> = None;
+    let argv = if let Some(cmd) = android_argv {
+        cmd
     } else if init_monitor.is_some() {
         environment.extend([
             "container=trames".into(),
@@ -1412,6 +1466,7 @@ fn run(
     if let Some(cpus) = cpu_count {
         runtime.cpu_count = cpus;
     }
+    #[cfg(feature = "android")]
     if android {
         runtime.linux.task_limit = trames_distro::android::TASK_LIMIT;
     }
@@ -1570,6 +1625,7 @@ impl Adapter {
                 let result = remove_host_mount(vfs, &target);
                 let _ = response.send(result);
             }
+            #[cfg(feature = "android")]
             Command::AndroidLogcat(response) => {
                 let result = crate::android_logcat::prepare(vfs).and_then(|launch| {
                     let process = launch.process.clone();
@@ -1680,6 +1736,7 @@ fn fail_command(command: Command, error: String) {
         Command::Timezone(_, reply) | Command::MountHost(_, reply) | Command::UnmountHost(_, reply) => {
             let _ = reply.send(Err(error));
         }
+        #[cfg(feature = "android")]
         Command::AndroidLogcat(reply) => {
             let _ = reply.send(Err(error));
         }
@@ -1778,7 +1835,14 @@ impl GuestOutput for Adapter {
         crate::host_memory::source()
     }
     fn host_spawn(&mut self) -> Option<trames_linux::HostSpawn> {
-        self.session.diagnostic_launch.lock().ok()?.take()
+        #[cfg(feature = "android")]
+        {
+            self.session.diagnostic_launch.lock().ok()?.take()
+        }
+        #[cfg(not(feature = "android"))]
+        {
+            None
+        }
     }
     fn bind_host_files(
         &mut self,
@@ -1791,6 +1855,7 @@ impl GuestOutput for Adapter {
         self.session.paused.load(Ordering::Acquire)
     }
     fn finish_host(&mut self) {
+        #[cfg(feature = "android")]
         if let Ok(mut launches) = self.session.diagnostic_launch.lock() {
             launches.close();
         }
@@ -2092,7 +2157,9 @@ mod memory_tests {
             commands,
             transfers: Mutex::new(BTreeMap::new()),
             next_transfer: AtomicU64::new(1),
+            #[cfg(feature = "android")]
             diagnostic_busy: AtomicBool::new(false),
+            #[cfg(feature = "android")]
             diagnostic_launch: Mutex::new(Default::default()),
             root_network: Mutex::new(None),
             web_proxy: Mutex::new(None),

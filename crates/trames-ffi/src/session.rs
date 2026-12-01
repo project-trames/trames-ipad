@@ -80,6 +80,8 @@ pub struct Options {
     pub timezone: Option<HostTimezone>,
     #[serde(default)]
     pub initially_paused: bool,
+    #[serde(default)]
+    pub trace_syscalls: bool,
     pub store_owner_lock: Option<PathBuf>,
     #[serde(default)]
     pub host_mounts: Vec<HostMount>,
@@ -1470,6 +1472,7 @@ fn run(
     if android {
         runtime.linux.task_limit = trames_distro::android::TASK_LIMIT;
     }
+    runtime.linux.trace = options.trace_syscalls;
     let mut terminal = Terminal::default();
     runtime.vulkan_display = session.display.clone();
     terminal.resize(options.rows, options.columns);

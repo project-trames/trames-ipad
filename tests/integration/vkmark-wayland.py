@@ -72,6 +72,9 @@ try:
         assert time.monotonic()-began<240,text[-12000:]
         time.sleep(.003)
     assert frames>0 and 'vkmark Score' in text and 'Failed with exception' not in text and 'ErrorFeatureNotPresent' not in text,text[-12000:]
+    deadline=time.monotonic()+5
+    while status()['windows'] and time.monotonic()<deadline:time.sleep(.01)
+    assert not status()['windows'], 'vkmark returned to the shell but left a compositor window'
     print(text,flush=True);print('Original vkmark passed',len(scenes),'scene variants; native frame acquisitions:',frames,flush=True)
 finally:
     api.trames_session_close(session)

@@ -1,0 +1,10 @@
+{
+  "runtime": "20979ee286aa3e135ce35ec56b76d8fc4efa9157",
+  "files": [
+    {
+      "name": "engineering-6a-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

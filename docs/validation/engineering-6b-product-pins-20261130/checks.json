@@ -1,0 +1,66 @@
+{
+  "runtime": "964f80780b41c5ae99acc0f2eb569e9247adda52",
+  "files": [
+    {
+      "name": "engineering-6b-android-product.log.gz",
+      "sha256": "92c0e747f2b2d05aae1368a58356970c613ba0a1c18bbe7301a15b9bce58ba88"
+    },
+    {
+      "name": "engineering-6b-apple-memory-clippy.log.gz",
+      "sha256": "cb3718530cafacf865a669af88c3956357503d44c2bd86d34a52a92c7263c73a"
+    },
+    {
+      "name": "engineering-6b-apple-memory-clippy2.log.gz",
+      "sha256": "a8f1b77ee2481a16d4036889f822349a56849ea804c74adbb284c8a0df346042"
+    },
+    {
+      "name": "engineering-6b-apple-memory-tests.log.gz",
+      "sha256": "24881ab2c5971dba4d06295cf576f4ff99a8de30cec9a0dbd7060b03fb72b805"
+    },
+    {
+      "name": "engineering-6b-apple-vulkan-clippy.log.gz",
+      "sha256": "7c0c796aa79b7fe3e484bc37d8a1428f4b03e43825b06336524a7d611595e71e"
+    },
+    {
+      "name": "engineering-6b-apple-vulkan-tests.log.gz",
+      "sha256": "54b38c54a3de4b180f28fd2ff5d967a19346e11f4e2c9937055744e83069ef03"
+    },
+    {
+      "name": "engineering-6b-ios-status.log.gz",
+      "sha256": "9b698a72d6568ea92bbb50141d0fa1879e4b03fd6daca4a502c890071976c4b6"
+    },
+    {
+      "name": "engineering-6b-ios.log.gz",
+      "sha256": "66158227d6f7b09334954e7c1caff9b2e438ff6812c65bb6af7dbb0aebb712c1"
+    },
+    {
+      "name": "engineering-6b-ipad-ffi.log.gz",
+      "sha256": "f9609cf037f61af6f7ef52a5078bb1f4f5bd5f0d52c90f2705924fc9dda76ad1"
+    },
+    {
+      "name": "engineering-6b-linux-clippy-native-bench.log.gz",
+      "sha256": "fcc4cbba83eb90b4e1d234fe9fc511c0ee85760519cd7b4ba89b59872d122fae"
+    },
+    {
+      "name": "engineering-6b-linux-default-differential.log.gz",
+      "sha256": "f9ed88c026f4ee1199580a7fee27d91fec6229e025756d1afb32605b283c0e57"
+    },
+    {
+      "name": "engineering-6b-linux-product.log.gz",
+      "sha256": "461e5edd97b5f90909a94c66037d26a57b29e913a1d6402785146caffe148e40"
+    },
+    {
+      "name": "engineering-6b-linux-tests.log.gz",
+      "sha256": "e52e9277f7bce5c5611c499825efdef9b9bc222803daa7f477dc2c84410be2f7"
+    },
+    {
+      "name": "engineering-6b-mac-product.log.gz",
+      "sha256": "578534cbafbff9409e65e4844762e663452647868f516fd7f4400605a8caecbc"
+    },
+    {
+      "name": "engineering-6b-product-pins.log.gz",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    }
+  ],
+  "scope": "Actual checks, exclusions, reuse and device limitations stated in Runtime phase receipt."
+}

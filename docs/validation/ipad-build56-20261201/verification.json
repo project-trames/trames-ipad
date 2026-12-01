@@ -1,0 +1,48 @@
+{
+  "runtime": "670cee373689f048be30a085fc764d383588c320",
+  "paired_root": "ab4c7d3b3d0aeb0c156c9bb423983ed10f87c5ef",
+  "scope": "Signed device release built from current source; hardware installation not completed, wireless connection unavailable. No application regression or device performance acceptance.",
+  "release_overflow_checks": false,
+  "versions": {
+    "org.trames.Trames": {
+      "version": "1.6.1",
+      "build": "56",
+      "executable_sha256": "1e4a4662260e70f043b3ac52e6aa25a7e17669a9011ade7a33b7935f68934abf"
+    },
+    "org.trames.Trames.FileProvider": {
+      "version": "1.6.1",
+      "build": "56",
+      "executable_sha256": "3f290c6c2bb8df280a7dc56b6eb12f4eeab7699db4aad1c3d84c31dfe3592523"
+    },
+    "org.trames.Trames.ShareExtension": {
+      "version": "1.6.1",
+      "build": "56",
+      "executable_sha256": "77d2115e8790ce5b382e16686cbdea0f9321dba04198a17ccc7a356dc128751e"
+    }
+  },
+  "strict_codesign": "passed before installation",
+  "rust_static_library_sha256": "e5be80da649379b14b10206d96bd70b4dbdbb727ae7c58efb3de90bc8a6f4326",
+  "source_checked_native_manifest_sha256": "b386029eb4acf0e6d18945cbd57dbbbdb9f2a6228e8f5711392e6eed3432f494",
+  "ipa": {
+    "path": "target/ipad-preview-build56/Trames-1.6.1-56.ipa",
+    "sha256": "0cf0d9043e9ed62dbd9351a0b0dcb50a86cc1a04b8be2a0aee7149c8dd547be9",
+    "bytes": 152406455,
+    "entries_byte_verified": true
+  },
+  "install_attempts": [
+    {
+      "result": "failed",
+      "domain": "Network.NWError",
+      "code": 60,
+      "reason": "Operation timed out"
+    },
+    {
+      "result": "failed",
+      "domain": "com.apple.dt.CoreDeviceError",
+      "code": 4000,
+      "reason": "Device disconnected immediately after connecting"
+    }
+  ],
+  "installed": false,
+  "launched": false
+}

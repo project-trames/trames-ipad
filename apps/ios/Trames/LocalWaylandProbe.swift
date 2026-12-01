@@ -117,9 +117,10 @@ enum LocalWaylandProbe {
         }
         print("Wayland acceptance: original apk setup passed at \(Date().timeIntervalSince(began))s")
         var cubeResized=false, textConfirmed=false, resumedPresentation=false, hidpi=false
-        for (stage,program) in [("info","wayland-info"),("windows","/tmp/wayland-client 1 hold-hidpi"),("shm","weston-simple-shm"),("editor","weston-editor"),("cube","vkcube --wsi wayland --c 30"),("vkmark","vkmark --winsys wayland --size 320x240 -b clear:duration=0.1 -b texture:anisotropy=16:duration=0.1 -b shading:shading=phong:duration=0.1")] {
+        for (stage,program) in [("info","wayland-info"),("windows","/tmp/wayland-client 1 hold-hidpi"),("shm","weston-simple-shm"),("editor","weston-editor"),("cube","vkcube --wsi wayland --c 30"),("vkmark","vkmark --winsys wayland --size 320x240 -b clear:duration=2 -b texture:anisotropy=16:duration=1 -b shading:shading=phong:duration=1")] {
             print("Wayland acceptance: starting \(stage) at \(Date().timeIntervalSince(began))s")
             let start=Date(), baseline=canvas.rendered, presentationBaseline=canvas.frameProgress, completionBaseline=canvas.completed, shownBaseline=canvas.presented
+            var progressSamples=0, sampledProgress=presentationBaseline, sampledAt=start
             var focused=false, resized=false, closed=false
             var currentID:UInt64?
             var editorStep=0
@@ -137,6 +138,9 @@ enum LocalWaylandProbe {
                         try await Task.sleep(for:.milliseconds(10))
                     }
                     throw TramesError.message("Wayland \(stage) failed: \(text.suffix(16384))")
+                }
+                if stage=="vkmark", canvas.frameProgress>sampledProgress, Date().timeIntervalSince(sampledAt)>=0.25 {
+                    progressSamples += 1; sampledProgress=canvas.frameProgress; sampledAt=Date()
                 }
                 let status=try session.waylandStatus()
                 if let first=status.windows.first {
@@ -196,11 +200,11 @@ enum LocalWaylandProbe {
                 if Date().timeIntervalSince(start)>180 { throw TramesError.message("Wayland \(stage) timed out (window=\(String(describing:currentID)), frames=\(canvas.rendered-baseline)): \(text.suffix(4096))") }
                 try await Task.sleep(for:.milliseconds(10))
             }
-            if stage == "vkmark" && (!text.contains("vkmark Score") || text.contains("Failed with exception") || canvas.frameProgress == presentationBaseline) {
-                throw TramesError.message("Original vkmark scene failed: \(text.suffix(16384))")
+            if stage == "vkmark" && (!text.contains("vkmark Score") || text.contains("Failed with exception") || canvas.frameProgress-presentationBaseline<12 || progressSamples<6) {
+                throw TramesError.message("Original vkmark scene failed (frames=\(canvas.frameProgress-presentationBaseline), progressSamples=\(progressSamples)): \(text.suffix(16384))")
             }
             let feedback=canvas.presentationFeedbackAvailable ? "device-presented" : "simulator-completed"
-            let metrics="submitted=\(canvas.rendered-baseline):completed=\(canvas.completed-completionBaseline):presented=\(canvas.presented-shownBaseline):feedback=\(feedback)"
+            let metrics="submitted=\(canvas.rendered-baseline):completed=\(canvas.completed-completionBaseline):presented=\(canvas.presented-shownBaseline):feedback=\(feedback):progressSamples=\(progressSamples)"
             print("Wayland acceptance: \(stage) passed; \(metrics), IME=\(textConfirmed)")
             text += "\r\nWAYLAND_PRESENTATION:\(stage):\(metrics)\r\n"
             while !(try session.waylandStatus()).windows.isEmpty {

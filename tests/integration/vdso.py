@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--inputs', type=Path, default=ROOT / 'target/glibc-hybrid')
     parser.add_argument('--backend', choices=('interpreter', 'software-jit', 'kvm'), default='interpreter')
+    parser.add_argument('--expect-fast', action='store_true', help='require KVM clock/random fast paths and count their syscall fallbacks')
     parser.add_argument('--cpus', type=int, nargs='+', default=[1, 4])
     parser.add_argument('--transport', choices=('smccc', 'mmio'), nargs='+', default=['smccc', 'mmio'])
     parser.add_argument('--stages', choices=('abi', 'signals', 'fork-signals', 'libc-random'), nargs='+', default=['abi', 'signals', 'fork-signals', 'libc-random'])
@@ -64,7 +65,7 @@ def main():
                     command += ['--guest', lib + '/ld-linux-aarch64.so.1', '/vdso-probe', '--trames' if stage == 'abi' else '--' + stage]
                 else:
                     env['TRAMES_KVM_TRANSPORT'] = transport
-                    command = [str(runner), 'run', '--rootfs', str(rootfs), '--store', str(folder / 'store'),
+                    command = [str(runner), 'run', *(['--trace-syscalls'] if args.expect_fast and stage in ('abi', 'libc-random') else []), '--rootfs', str(rootfs), '--store', str(folder / 'store'),
                                '--cpus', str(cpus), '--timeout-ms', '30000', '--',
                                lib + '/ld-linux-aarch64.so.1', '--library-path', lib, '/vdso-probe', '--trames' if stage == 'abi' else '--' + stage]
                 began = time.monotonic()
@@ -85,7 +86,7 @@ def main():
                         row['passed'] &= 'PASS vDSO child resumed inside random after signal fork' in output
                 if stage == 'libc-random':
                     row['passed'] &= 'PASS glibc getrandom public API, per-thread states and fork' in output
-                if software and stage in ('abi', 'libc-random') and row['passed']:
+                if (software or args.expect_fast) and stage in ('abi', 'libc-random') and row['passed']:
                     # Over 100 direct requests, or 300+ through glibc with
                     # per-thread allocation, must actually use the new cache.
                     random = len(re.findall(r'syscall 278\(.* = (?!suspended)[^\n]+', error))

@@ -157,9 +157,7 @@ fn remove_host_mount(vfs: &mut Vfs, target: &str) -> Result<(), String> {
                 }
                 Ok(())
             }
-            Err(trames_vfs::Errno(16)) => {
-                Err(format!("mount point {normalized} is busy (EBUSY)"))
-            }
+            Err(trames_vfs::Errno(16)) => Err(format!("mount point {normalized} is busy (EBUSY)")),
             Err(e) => Err(format!("unmount {normalized}: {e:?}")),
         }
     }
@@ -180,7 +178,9 @@ fn normalize_host_mount_target(target: &str) -> Result<String, String> {
             continue;
         }
         if segment == "." || segment == ".." {
-            return Err(format!("host mount target cannot traverse segments: {target}"));
+            return Err(format!(
+                "host mount target cannot traverse segments: {target}"
+            ));
         }
         parts.push(segment);
     }
@@ -902,12 +902,9 @@ mod control_policy_tests {
         .unwrap();
         assert_eq!(auto_capped.total, 1536usize << 20);
         assert_eq!(auto_capped.per_process, 1536usize << 20);
-        let manual_capped = configured_memory_limits_with_cap(
-            &options,
-            Some(&config),
-            Some(512usize << 20),
-        )
-        .unwrap();
+        let manual_capped =
+            configured_memory_limits_with_cap(&options, Some(&config), Some(512usize << 20))
+                .unwrap();
         assert_eq!(manual_capped.total, 512usize << 20);
         assert_eq!(manual_capped.per_process, 512usize << 20);
     }
@@ -1459,11 +1456,21 @@ fn run(
     )
     .map_err(|e| e.to_string())?;
     if let Some(config) = &manifest {
-        runtime.cpu.set_interpreter_data_tlb(config.flags.interpreter_data_tlb);
-        runtime.cpu.set_interpreter_cooperative(config.flags.interpreter_cooperative);
-        runtime.cpu.set_interpreter_cached_extensions(config.flags.interpreter_cached_extensions);
-        runtime.cpu.set_interpreter_fusion(config.flags.interpreter_fusion);
-        runtime.cpu.set_native_stub_fusion(config.flags.native_stub_fusion);
+        runtime
+            .cpu
+            .set_interpreter_data_tlb(config.flags.interpreter_data_tlb);
+        runtime
+            .cpu
+            .set_interpreter_cooperative(config.flags.interpreter_cooperative);
+        runtime
+            .cpu
+            .set_interpreter_cached_extensions(config.flags.interpreter_cached_extensions);
+        runtime
+            .cpu
+            .set_interpreter_fusion(config.flags.interpreter_fusion);
+        runtime
+            .cpu
+            .set_native_stub_fusion(config.flags.native_stub_fusion);
     }
     if let Some(cpus) = cpu_count {
         runtime.cpu_count = cpus;
@@ -1736,7 +1743,9 @@ fn fail_command(command: Command, error: String) {
         Command::Transfer(t) => {
             let _ = t.result.send(Err(error));
         }
-        Command::Timezone(_, reply) | Command::MountHost(_, reply) | Command::UnmountHost(_, reply) => {
+        Command::Timezone(_, reply)
+        | Command::MountHost(_, reply)
+        | Command::UnmountHost(_, reply) => {
             let _ = reply.send(Err(error));
         }
         #[cfg(feature = "android")]
@@ -1940,7 +1949,11 @@ impl GuestOutput for Adapter {
                     let Some(buffer) = buffers.terminals.get(&1) else {
                         // Writes to a removed primary channel are discarded,
                         // so they remain writable rather than reporting HUP.
-                        let ready = if stream == trames_vfs::ConsoleStream::Input { 16 } else { events & 4 };
+                        let ready = if stream == trames_vfs::ConsoleStream::Input {
+                            16
+                        } else {
+                            events & 4
+                        };
                         return (ready, [0; 2]);
                     };
                     let ready = if stream == trames_vfs::ConsoleStream::Input {
@@ -2265,7 +2278,9 @@ mod memory_tests {
     fn closed_primary_channel_does_not_wake_the_independent_terminal_transport() {
         use trames_vfs::ConsoleStream;
         let mut adapter = test_adapter(None);
-        Arc::get_mut(&mut adapter.session).unwrap().multiple_terminals = true;
+        Arc::get_mut(&mut adapter.session)
+            .unwrap()
+            .multiple_terminals = true;
         adapter.session.buffers.lock().unwrap().terminals.remove(&1);
         let console = adapter.source_console();
         for _ in 0..4 {
@@ -2274,7 +2289,10 @@ mod memory_tests {
             assert_eq!(console.poll(ConsoleStream::Input, 1).0, 0);
             assert_eq!(console.read(1), Err(trames_vfs::Errno(11)));
             assert_eq!(console.poll(ConsoleStream::Output, 4).0, 4);
-            assert_eq!(console.write(ConsoleStream::Output, b"closed channel"), Ok(14));
+            assert_eq!(
+                console.write(ConsoleStream::Output, b"closed channel"),
+                Ok(14)
+            );
         }
     }
     #[test]
@@ -2750,7 +2768,10 @@ mod memory_tests {
             .unwrap();
         vfs.write(wfd, b"guest-data").unwrap();
         vfs.close(wfd).unwrap();
-        assert_eq!(fs::read(rw_dir.join("from-guest.txt")).unwrap(), b"guest-data");
+        assert_eq!(
+            fs::read(rw_dir.join("from-guest.txt")).unwrap(),
+            b"guest-data"
+        );
 
         // Read-only mount rejects writes (EROFS = 30).
         let ro_write = vfs.open_at(

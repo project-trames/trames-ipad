@@ -287,7 +287,10 @@ mod tests {
         assert_eq!(super::safe_guest_limit_for_available(96 * MIB), None);
 
         // 4 GiB available -> keeps 1 GiB (25%) headroom, 3 GiB for guest.
-        assert_eq!(super::safe_guest_limit_for_available(4 * GIB), Some(3 * GIB));
+        assert_eq!(
+            super::safe_guest_limit_for_available(4 * GIB),
+            Some(3 * GIB)
+        );
 
         // 768 MiB available -> keeps at least 256 MiB headroom, 512 MiB for guest.
         assert_eq!(
@@ -301,10 +304,8 @@ mod tests {
         assert_eq!(tight, 172 * MIB);
 
         // Clamping caps both host_managed() and oversized manual budgets.
-        let host_managed = super::clamp_guest_limits(
-            trames_core::MemoryLimits::host_managed(),
-            Some(2 * GIB),
-        );
+        let host_managed =
+            super::clamp_guest_limits(trames_core::MemoryLimits::host_managed(), Some(2 * GIB));
         assert_eq!(host_managed.total, 2 * GIB);
         assert_eq!(host_managed.per_process, 2 * GIB);
 

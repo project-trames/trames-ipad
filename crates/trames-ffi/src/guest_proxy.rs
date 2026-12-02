@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Loopback-only SOCKS5 proxy dialing through a running guest's root network
 //! namespace (including virtual Docker bridge subnets without port mapping).
+use serde::Serialize;
 use std::{
     collections::BTreeSet,
     io::{self, Read, Write},
-    net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs},
+    net::{
+        IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs,
+    },
     os::fd::OwnedFd,
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -13,7 +16,6 @@ use std::{
     thread::{self, JoinHandle},
     time::{Duration, Instant},
 };
-use serde::Serialize;
 use trames_net::{NetError, Network, Socket, MSG_DONTWAIT};
 use trames_shared::{HostWait, Readiness};
 
@@ -39,14 +41,12 @@ pub fn listening_tcp_endpoints(network: &Network) -> Vec<ListeningEndpoint> {
             continue;
         }
         let (address, url) = match local.ip() {
-            IpAddr::V4(ip) if ip.is_unspecified() => (
-                "127.0.0.1".to_string(),
-                format!("http://127.0.0.1:{port}"),
-            ),
-            IpAddr::V6(ip) if ip.is_unspecified() => (
-                "127.0.0.1".to_string(),
-                format!("http://127.0.0.1:{port}"),
-            ),
+            IpAddr::V4(ip) if ip.is_unspecified() => {
+                ("127.0.0.1".to_string(), format!("http://127.0.0.1:{port}"))
+            }
+            IpAddr::V6(ip) if ip.is_unspecified() => {
+                ("127.0.0.1".to_string(), format!("http://127.0.0.1:{port}"))
+            }
             IpAddr::V4(ip) => (ip.to_string(), format!("http://{ip}:{port}")),
             IpAddr::V6(ip) => (format!("[{ip}]"), format!("http://[{ip}]:{port}")),
         };
@@ -497,7 +497,9 @@ mod tests {
 
         let endpoints = listening_tcp_endpoints(&guest_net);
         assert!(
-            endpoints.iter().any(|e| e.port == 18080 && e.url == "http://127.0.0.1:18080"),
+            endpoints
+                .iter()
+                .any(|e| e.port == 18080 && e.url == "http://127.0.0.1:18080"),
             "expected listening endpoint 18080, got {endpoints:?}"
         );
 
@@ -563,7 +565,9 @@ mod tests {
         });
 
         let mut client = TcpStream::connect((Ipv4Addr::LOCALHOST, proxy_port)).unwrap();
-        client.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        client
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
         // SOCKS5 greeting
         client.write_all(&[5, 1, 0]).unwrap();
         let mut greeting = [0u8; 2];
@@ -571,13 +575,26 @@ mod tests {
         assert_eq!(greeting, [5, 0]);
         // SOCKS5 CONNECT 127.0.0.1:18080
         client
-            .write_all(&[5, 1, 0, 1, 127, 0, 0, 1, (18080 >> 8) as u8, (18080 & 0xff) as u8])
+            .write_all(&[
+                5,
+                1,
+                0,
+                1,
+                127,
+                0,
+                0,
+                1,
+                (18080 >> 8) as u8,
+                (18080 & 0xff) as u8,
+            ])
             .unwrap();
         let mut reply = [0u8; 10];
         client.read_exact(&mut reply).unwrap();
         assert_eq!(reply[1], 0);
         // Send HTTP request through the SOCKS5 tunnel
-        client.write_all(b"GET / HTTP/1.1\r\nHost: local\r\n\r\n").unwrap();
+        client
+            .write_all(b"GET / HTTP/1.1\r\nHost: local\r\n\r\n")
+            .unwrap();
         let mut body = String::new();
         client.read_to_string(&mut body).unwrap();
         assert!(body.ends_with("hello"), "unexpected response: {body:?}");

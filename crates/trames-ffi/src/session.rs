@@ -415,7 +415,7 @@ pub struct Session {
     pub console_readiness: Arc<trames_vfs::Readiness>,
     host_wake: std::sync::OnceLock<Arc<trames_linux::HostWake>>,
     pub cancelled: AtomicBool,
-    pub paused: AtomicBool,
+    pub monotonic: trames_shared::monotonic::Monotonic,
     pub multiple_terminals: bool,
     target: trames_distro::boot::Target,
     pub next_terminal: AtomicU64,
@@ -573,7 +573,7 @@ impl Session {
                 },
             }),
             cancelled: AtomicBool::new(false),
-            paused: AtomicBool::new(options.initially_paused),
+            monotonic: trames_shared::monotonic::Monotonic::session(true, options.initially_paused),
             multiple_terminals: options.multiple_terminals,
             target: options.target,
             next_terminal: AtomicU64::new(2),
@@ -1864,7 +1864,7 @@ impl GuestOutput for Adapter {
         self.host_files = Some(layouts);
     }
     fn paused(&self) -> bool {
-        self.session.paused.load(Ordering::Acquire)
+        self.session.monotonic.paused()
     }
     fn finish_host(&mut self) {
         #[cfg(feature = "android")]
@@ -1983,6 +1983,7 @@ impl GuestOutput for Adapter {
         self.session.cancelled.load(Ordering::Acquire)
     }
     fn initialize(&mut self, vfs: &mut Vfs) -> io::Result<()> {
+        vfs.monotonic = self.session.monotonic.clone();
         if self.session.multiple_terminals && self.terminals.is_none() {
             self.terminals =
                 Some(crate::terminals::NativeTerminals::new(vfs).map_err(io::Error::other)?);
@@ -2166,7 +2167,7 @@ mod memory_tests {
             console_readiness: Arc::default(),
             host_wake: Default::default(),
             cancelled: AtomicBool::new(false),
-            paused: AtomicBool::new(false),
+            monotonic: trames_shared::monotonic::Monotonic::session(true, false),
             multiple_terminals: false,
             target: trames_distro::boot::Target::Linux,
             next_terminal: AtomicU64::new(2),
@@ -2258,7 +2259,7 @@ mod memory_tests {
     fn paused_live_control_keeps_cancellation_distinct() {
         let vfs = Vfs::default();
         let mut adapter = test_adapter(None);
-        adapter.session.paused.store(true, Ordering::Relaxed);
+        adapter.session.monotonic.set_paused(true);
         assert!(adapter.paused());
         assert_eq!(
             adapter.poll_host(&vfs).unwrap(),
@@ -2367,7 +2368,7 @@ mod memory_tests {
                 cancelled: Arc::new(AtomicBool::new(false)),
             }))
             .unwrap();
-        adapter.session.paused.store(true, Ordering::Relaxed);
+        adapter.session.monotonic.set_paused(true);
         assert_eq!(
             adapter.poll_host(&vfs).unwrap(),
             trames_linux::HostState::Running
@@ -2378,7 +2379,7 @@ mod memory_tests {
         let mut bytes = Vec::new();
         vfs.export_writer(b"/file", &mut bytes).unwrap();
         assert_eq!(bytes, b"edited");
-        adapter.session.paused.store(false, Ordering::Relaxed);
+        adapter.session.monotonic.set_paused(false);
         let (reply, result) = mpsc::sync_channel(1);
         adapter
             .session
@@ -2475,7 +2476,7 @@ mod memory_tests {
                 if round == 0 { Some(37) } else { None }
             );
         }
-        session.paused.store(true, Ordering::Relaxed);
+        session.monotonic.set_paused(true);
         assert_eq!(
             adapter.poll_host(&vfs).unwrap(),
             trames_linux::HostState::Running

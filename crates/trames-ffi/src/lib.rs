@@ -601,7 +601,7 @@ pub extern "C" fn trames_session_gpu_suspended(handle: u64, suspended: u32) -> i
 pub extern "C" fn trames_session_pause(handle: u64, paused: u32) -> i32 {
     boundary(|| match session(handle) {
         Ok(s) => {
-            s.paused.store(paused != 0, Ordering::Release);
+            s.monotonic.set_paused(paused != 0);
             s.notify_host();
             0
         }

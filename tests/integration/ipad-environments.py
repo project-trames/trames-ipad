@@ -24,6 +24,7 @@ api=C.CDLL(str(a.ffi.resolve()))
 api.trames_environment_install.argtypes=[C.c_char_p,C.c_uint32]
 api.trames_session_open.argtypes=[C.c_char_p,C.c_uint32];api.trames_session_open.restype=C.c_uint64
 api.trames_session_close.argtypes=[C.c_uint64]
+api.trames_session_pause.argtypes=[C.c_uint64,C.c_uint32]
 api.trames_session_terminal_open.argtypes=[C.c_uint64];api.trames_session_terminal_open.restype=C.c_uint64
 api.trames_session_terminal_input.argtypes=[C.c_uint64,C.c_uint64,C.c_char_p,C.c_uint32]
 api.trames_session_terminal_output.argtypes=[C.c_uint64,C.c_uint64,C.c_void_p,C.c_uint32]
@@ -68,6 +69,44 @@ def start(case,options):
 def close():
  global h
  if h:api.trames_session_close(h);h=0;time.sleep(.15)
+def journald_suspend():
+    # The caller runs this only in the disposable systemd store copy.
+    def shell(command):
+        offset = len(transcripts[1])
+        send(1, command + "; printf '\\nWATCHDOG_DONE_%d\\n' $?\r")
+        until(1, b'\r\nWATCHDOG_DONE_0\r\n', offset, timeout=20)
+        return transcripts[1][offset:]
+
+    def state():
+        output = shell("systemctl --no-pager show systemd-journald -p MainPID -p NRestarts -p WatchdogTimestampMonotonic")
+        fields = dict(re.findall(rb'(MainPID|NRestarts|WatchdogTimestampMonotonic)=(\d+)', output))
+        return tuple(int(fields[key]) for key in (b'MainPID', b'NRestarts', b'WatchdogTimestampMonotonic'))
+
+    def await_state(predicate):
+        end = time.monotonic() + 15
+        while True:
+            current = state()
+            if predicate(*current):
+                return current
+            assert time.monotonic() < end, current
+            time.sleep(.2)
+
+    shell("d=/run/systemd/system/systemd-journald.service.d; mkdir -p $d && "
+          "printf '[Service]\\nWatchdogSec=4s\\n' > $d/suspend-test.conf && "
+          "systemctl daemon-reload && systemctl restart systemd-journald")
+    pid, restarts, heartbeat = await_state(lambda pid, _, heartbeat: pid > 0 and heartbeat > 0)
+    assert api.trames_session_pause(h, 1) == 0, last_error()
+    try:
+        time.sleep(7)
+    finally:
+        assert api.trames_session_pause(h, 0) == 0, last_error()
+    new_pid, new_restarts, _ = await_state(lambda p, r, stamp: (p, r) != (pid, restarts) or stamp > heartbeat)
+    assert (new_pid, new_restarts) == (pid, restarts)
+    shell(f"kill -STOP {pid}")
+    await_state(lambda p, r, _: p > 0 and p != pid and r > restarts)
+    shell("unlink $d/suspend-test.conf && systemctl daemon-reload && systemctl restart systemd-journald")
+    checks.append(dict(case="journald-session-suspend", passed=True))
+
 def shell_checks(case,options,systemd=False):
  start(case,options)
  try:
@@ -80,6 +119,7 @@ def shell_checks(case,options,systemd=False):
    send(terminal,f"{assertion}printf '\\n{marker}\\n'\r")
    until(terminal,('\r\n'+marker+'\r\n').encode(),offset)
    checks.append(dict(case=case,terminal=terminal,passed=True));print('PASS',case,'terminal',terminal,flush=True)
+  if systemd: journald_suspend()
  finally:close()
 try:
  alpine=install('alpine','alpine',a.alpine,musl_libc=str(a.musl.resolve()))
@@ -110,4 +150,4 @@ try:
   options=config(destination,'debian');options['init']='systemd'
   shell_checks('systemd',options,True)
 finally:
- close();(a.output/'results.json').write_text(json.dumps(dict(passed=len(checks)==(13 if a.systemd_store else 11),checks=checks),indent=2)+'\n')
+ close();(a.output/'results.json').write_text(json.dumps(dict(passed=len(checks)==(14 if a.systemd_store else 11),checks=checks),indent=2)+'\n')

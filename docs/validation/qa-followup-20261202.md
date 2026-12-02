@@ -34,4 +34,4 @@
 
 早期Linux解释器复测被另一个测试控制器恢复共享快照的旧文件干扰；其失败不计为最终结果，源码哈希受控的串行回归另行保留。参数错误、SDK选择错误、零用例filter和原断言失败均保留，不作为通过证据。
 
-本批没有解决或复测全部遗留：Linux code-server的JIT握手保持此前停靠，KVM终端问题仍在；KVM gVisor的4个超时/完成顺序断言、glibc benchmark120秒超时、性能阈值告警及共享盘build性能资格仍保留。Android和真机完整矩阵未执行。
+本批没有解决或复测全部遗留：Linux code-server的JIT握手保持此前停靠，KVM终端问题仍在；KVM gVisor的4个超时/完成顺序断言、性能阈值告警及共享盘build性能资格仍保留。glibc导出超时已由[后续修复](cli-export-followup-20261202.md)解决。Android和真机完整矩阵未执行。

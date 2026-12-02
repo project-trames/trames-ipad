@@ -646,17 +646,18 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     }
     let exit = result?;
     synced?;
+    // Guest execution is finished. Drop its mapped backing publications before
+    // synchronous exports request exclusive admission to those same files.
+    let vfs = runtime.linux.vfs.host_control_view();
+    drop(runtime);
     for (guest, host) in exports {
-        let stat = runtime.linux.vfs.stat_at(-100, guest.as_bytes())?;
+        let stat = vfs.stat_at(-100, guest.as_bytes())?;
         let mode = u32::from_le_bytes(stat[16..20].try_into().expect("stat mode"));
         if mode & 0o170000 != 0o100000 || mode & 0o400 == 0 {
             return Err("export requires a readable regular guest file".into());
         }
         let mut file = File::options().write(true).create_new(true).open(host)?;
-        runtime
-            .linux
-            .vfs
-            .export_writer(guest.as_bytes(), &mut file)?;
+        vfs.export_writer(guest.as_bytes(), &mut file)?;
         file.sync_all()?;
     }
     io::stdout().flush()?;

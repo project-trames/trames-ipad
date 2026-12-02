@@ -12,12 +12,13 @@ struct EnvironmentManagerView: View {
     @ObservedObject var workspace: WorkspaceModel
     let initialDestination: ManagerDestination?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = "system"
     @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     @StateObject private var editor = EnvironmentEditor()
     @State private var selected: ManagerDestination?
     @State private var creating = false
-    @State private var pending: Route?
     @State private var deleting: RootfsEnvironment?
     @State private var resettingTarget: RootfsEnvironment?
     @State private var deletingNow = false
@@ -25,7 +26,7 @@ struct EnvironmentManagerView: View {
         self.workspace = workspace
         self.initialDestination = initialDestination
     }
-    private enum Route { case close, select(ManagerDestination), create, open(RootfsEnvironment, Bool), restart(RootfsEnvironment), reset(RootfsEnvironment), delete(RootfsEnvironment) }
+    private enum Route { case close, back, select(ManagerDestination), create, open(RootfsEnvironment, Bool), restart(RootfsEnvironment), reset(RootfsEnvironment), delete(RootfsEnvironment) }
     private var selectedEnvironmentID: String? {
         if case .environment(let id) = selected { return id }
         return nil
@@ -39,7 +40,13 @@ struct EnvironmentManagerView: View {
     }
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { selected }, set: { if let target = $0, target != selected { request(.select(target)) } })) {
+            List(selection: Binding(get: { selected }, set: { target in
+                if let target {
+                    if target != selected { request(.select(target)) }
+                } else if horizontalSizeClass == .compact, selected != nil {
+                    request(.back)
+                }
+            })) {
                 Section(L10n.text("环境")) {
                     ForEach(visibleProfiles) { profile in
                         NavigationLink(value: ManagerDestination.environment(profile.id)) {
@@ -119,6 +126,8 @@ struct EnvironmentManagerView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onDisappear {Task {_=await editor.flush()}}
+        .onChange(of:scenePhase) {_,phase in if phase != .active {Task {_=await editor.flush()}}}
         // This cover is presented by the nested UIKit hosting controller.
         // Update its color scheme live when Interface Style changes.
         .preferredColorScheme((InterfaceStyle(rawValue: interfaceStyle) ?? .system).colorScheme)
@@ -128,12 +137,14 @@ struct EnvironmentManagerView: View {
                 if selected == nil {
                     if let initialDestination {
                         selected = initialDestination
-                    } else if !workspace.selectedEnvironmentID.isEmpty {
-                        selected = .environment(workspace.selectedEnvironmentID)
-                    } else if let first = workspace.profiles.first {
-                        selected = .environment(first.id)
-                    } else {
-                        selected = .settings
+                    } else if horizontalSizeClass != .compact {
+                        if !workspace.selectedEnvironmentID.isEmpty {
+                            selected = .environment(workspace.selectedEnvironmentID)
+                        } else if let first = workspace.profiles.first {
+                            selected = .environment(first.id)
+                        } else {
+                            selected = .settings
+                        }
                     }
                 }
             } catch {
@@ -145,19 +156,6 @@ struct EnvironmentManagerView: View {
                 selected = .environment(profile.id)
                 creating = false
             }
-        }
-        .alert(L10n.text("有未保存的更改"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
-            Button(L10n.text("保存并继续")) {
-                guard let route = pending,
-                      let id = selectedEnvironmentID,
-                      let profile = workspace.profiles.first(where: { $0.id == id }) else { return }
-                pending = nil
-                Task { if await editor.save(profile, workspace: workspace) { perform(route) } }
-            }
-            Button(L10n.text("放弃更改"), role: .destructive) {
-                if let route = pending { pending = nil; editor.revert(); perform(route) }
-            }
-            Button(L10n.text("取消"), role: .cancel) { pending = nil }
         }
         .presentationDetents([.large])
         .alert(L10n.text("重置 Linux 环境？"), isPresented: Binding(get: { resettingTarget != nil }, set: { if !$0 { resettingTarget = nil } }), presenting: resettingTarget) { profile in
@@ -188,7 +186,7 @@ struct EnvironmentManagerView: View {
             Text(L10n.text("将永久删除「%@」的软件、文件和配置，且无法恢复。正在运行的会话将先关闭；其他环境不受影响。", profile.name))
         }
         .disabled(deletingNow || workspace.resetting)
-        .interactiveDismissDisabled(deletingNow || workspace.resetting)
+        .interactiveDismissDisabled(editor.dirty || editor.saving || deletingNow || workspace.resetting)
         .overlay {
             if deletingNow {
                 ProgressView(L10n.text("正在删除环境…")).padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -197,13 +195,15 @@ struct EnvironmentManagerView: View {
     }
 
     private func request(_ route: Route) {
-        if selectedEnvironmentID != nil && editor.dirty { pending = route }
-        else { perform(route) }
+        Task {
+            if await editor.flush() { perform(route) }
+        }
     }
 
     private func perform(_ route: Route) {
         switch route {
         case .close: dismiss()
+        case .back: selected = nil
         case .select(let target): selected = target
         case .create: creating = true
         case .reset(let profile): resettingTarget = profile
@@ -372,6 +372,6 @@ private struct CreateEnvironmentView: View {
                 .fileImporter(isPresented: $choosing, allowedContentTypes: [.data, .archive, .item]) { result in
                     do { archive = try result.get() } catch { failure = error.localizedDescription }
                 }
-        }.interactiveDismissDisabled(busy).presentationDetents([.large])
+        }.modifier(SettingsKeyboardDismissal()).interactiveDismissDisabled(busy).presentationDetents([.large])
     }
 }

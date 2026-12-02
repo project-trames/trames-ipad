@@ -48,12 +48,16 @@ final class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalV
     private var timezoneObserver: NSObjectProtocol?
     private var clipboardObserver: NSObjectProtocol?
     private var terminalSize:(columns:Int,rows:Int)?
+    private var outputScale: Int?
     init(title: String, isLocal: Bool = false) {
         self.fallbackTitle = title.isEmpty ? L10n.text("终端") : title
         self.isLocal = isLocal
         self.title = self.fallbackTitle; super.init()
         terminal.terminalDelegate = self
-        terminal.onGridLayout = { [weak self] columns,rows in self?.synchronizeTerminalSize(columns:columns,rows:rows) }
+        terminal.onGridLayout = { [weak self] columns,rows in
+            self?.synchronizeOutputScale()
+            self?.synchronizeTerminalSize(columns:columns,rows:rows)
+        }
         terminal.accessibilityIdentifier = "terminal-viewport"
         timezoneObserver = NotificationCenter.default.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.synchronizeTimezone() }
@@ -82,7 +86,8 @@ final class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalV
                 self.local = local
                 onLocalReady?()
                 try local.suspendGPU(UIApplication.shared.applicationState != .active)
-                waylandCommand(["op":"output_scale","window":0,"scale":Int(UIScreen.main.scale.rounded(.up))])
+                outputScale = nil
+                synchronizeOutputScale()
                 bridge.attach(local)
                 if UIApplication.shared.applicationState != .active {self.paused=true}
                 if !self.paused {await applyFileProviderEdits(local)}
@@ -191,6 +196,16 @@ final class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalV
         // snapshot (e.g. minimize/restore between polls). Reconcile them without
         // publishing pixel-only revisions to the view tree.
         onWaylandChanged?(status.windows)
+    }
+    private func synchronizeOutputScale() {
+        // A folding iPhone can move the same session between displays. Read
+        // the terminal's current scene on every layout, never the main screen.
+        guard environmentOwner == nil, local != nil,
+              let screen = terminal.window?.windowScene?.screen else { return }
+        let scale = max(1, min(4, Int(screen.scale.rounded(.up))))
+        guard outputScale != scale else { return }
+        outputScale = scale
+        waylandCommand(["op":"output_scale","window":0,"scale":scale])
     }
     func waylandCommand(_ command: [String:Any]) {
         #if DEBUG
@@ -317,7 +332,7 @@ struct TerminalPane: UIViewRepresentable {
         let id=WorkspaceItemID.terminal(session.id)
         // SwiftUI may deliver a snapshot queued before minimization. Read the
         // live model rather than focus/visibility captured in that snapshot.
-        view.setKeyboardFocus(workspace.layout.focused == id,visible:workspace.isVisible(id),deferred:true)
+        view.setKeyboardFocus(!workspace.keyboardInputSuspended && workspace.layout.focused == id,visible:workspace.isVisible(id) && !workspace.keyboardInputSuspended,deferred:true)
     }
 }
 /// A plain UIKit viewport tracks system-window geometry even when SwiftUI does

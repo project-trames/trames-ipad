@@ -16,7 +16,7 @@ final class EnvironmentManagerTests:XCTestCase {
         let link=app.descendants(matching:.any)["environment-row-"+distro].firstMatch
         if row.exists {row.tap()}else{XCTAssertTrue(link.waitForExistence(timeout:5),app.debugDescription);link.tap()}
     }
-    func testResourcePermissionAndDraftPersistenceAcrossEnvironmentsAndLaunch() {
+    func testResourcePermissionAndAutosaveAcrossEnvironmentsAndLaunch() {
         var app=launch();manager(app);choose(app,"debian")
         app.buttons["environment-tab-configuration"].tap()
         let cpu=app.buttons["environment-cpus"];XCTAssertTrue(cpu.waitForExistence(timeout:10),app.debugDescription);cpu.tap();app.buttons["1"].firstMatch.tap()
@@ -26,17 +26,19 @@ final class EnvironmentManagerTests:XCTestCase {
         XCTAssertEqual(clipboard.value as? String,"1")
         clipboard.coordinate(withNormalizedOffset:CGVector(dx:0.95,dy:0.5)).tap()
         XCTAssertEqual(clipboard.value as? String,"0")
-        app.buttons["save-environment-config"].tap()
-        XCTAssertTrue(app.staticTexts["配置已保存，下次启动生效"].waitForExistence(timeout:8),app.debugDescription)
+        XCTAssertFalse(app.buttons["save-environment-config"].exists)
+        XCTAssertFalse(app.staticTexts["environment-save-status"].exists)
         choose(app,"alpine");app.buttons["environment-tab-configuration"].tap()
         XCTAssertTrue(app.buttons["environment-memory"].label.contains("自动"),app.debugDescription)
         choose(app,"debian");app.buttons["environment-tab-configuration"].tap()
         XCTAssertTrue(app.buttons["environment-memory"].label.contains("4GiB"),app.debugDescription)
         let cwd=app.textFields["environment-cwd"];cwd.tap();cwd.typeText("/tmp/draft")
+        let hide=app.buttons["dismiss-settings-keyboard"]
+        XCTAssertTrue(hide.waitForExistence(timeout:5),app.debugDescription);hide.tap()
         choose(app,"alpine")
-        XCTAssertTrue(app.buttons["放弃更改"].waitForExistence(timeout:5));app.buttons["取消"].tap()
-        XCTAssertEqual(app.staticTexts["environment-detail-name"].label,"Debian")
-        app.buttons["还原草稿"].tap()
+        XCTAssertFalse(app.buttons["放弃更改"].exists)
+        choose(app,"debian");app.buttons["environment-tab-configuration"].tap()
+        XCTAssertEqual(app.textFields["environment-cwd"].value as? String,"/tmp/draft")
         app.terminate();app=launch(reset:false);manager(app);choose(app,"debian");app.buttons["environment-tab-configuration"].tap()
         XCTAssertTrue(app.buttons["environment-memory"].label.contains("4GiB"),app.debugDescription)
         app.buttons["environment-tab-permissions"].tap();XCTAssertEqual(app.switches["environment-permission-clipboard"].value as? String,"0")

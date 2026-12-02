@@ -2,13 +2,25 @@
 import UIKit
 import SwiftTerm
 
+private final class TerminalKeyScrollView: UIScrollView {
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        // A swipe may start on a key. Cancelling sends touchCancel to stop
+        // upstream arrow-key autorepeat as soon as the row starts scrolling.
+        view is UIButton || super.touchesShouldCancel(in: view)
+    }
+}
+
 /// Vend one accessory view to UIKit. The original upstream row owns its key
 /// layout/actions; the surrounding view reserves the system resize corner and
 /// replaces unclear upstream controls with explicit terminal controls.
 final class TerminalKeyboardAccessory: UIInputView {
     let accessory: TerminalAccessory
+    private let keyScrollView = TerminalKeyScrollView()
+    private let dismissKeyboardButton = UIButton(type:.system)
+    static let keyboardDismissWidth:CGFloat = 44
     private weak var terminal: TerminalView?
     private let rowHeight: CGFloat
+    private var bottomClearance:CGFloat = 0
     private var notificationObservers: [NSObjectProtocol] = []
     private var boundsObserver: NSKeyValueObservation?
     private var layerBoundsObserver: NSKeyValueObservation?
@@ -17,17 +29,31 @@ final class TerminalKeyboardAccessory: UIInputView {
     private weak var mouseButton: UIButton?
     private weak var keyboardButton: UIButton?
     var onMouseReportingChanged: ((Bool) -> Void)?
-    static let trailingClearance: CGFloat = 48
+    static var trailingClearance: CGFloat {
+        UIDevice.current.userInterfaceIdiom == .pad ? 48 : 0
+    }
 
     init(accessory: TerminalAccessory, terminal: TerminalView) {
         self.accessory = accessory
         self.terminal = terminal
-        rowHeight = max(36, accessory.bounds.height)
+        rowHeight = max(44, accessory.bounds.height)
         super.init(frame: CGRect(x: 0, y: 0, width: accessory.bounds.width, height: rowHeight), inputViewStyle: .keyboard)
         allowsSelfSizing = true
         accessory.allowsSelfSizing = false
         accessibilityIdentifier = "terminal-accessory"
-        addSubview(accessory)
+        keyScrollView.accessibilityIdentifier = "terminal-accessory-scroll"
+        keyScrollView.contentInsetAdjustmentBehavior = .never
+        keyScrollView.isDirectionalLockEnabled = true
+        keyScrollView.showsVerticalScrollIndicator = false
+        keyScrollView.delaysContentTouches = true
+        keyScrollView.canCancelContentTouches = true
+        addSubview(keyScrollView)
+        keyScrollView.addSubview(accessory)
+        dismissKeyboardButton.setImage(UIImage(systemName:"keyboard.chevron.compact.down"),for:.normal)
+        dismissKeyboardButton.accessibilityIdentifier="toggle-system-keyboard"
+        dismissKeyboardButton.accessibilityLabel=L10n.text("系统软键盘")
+        dismissKeyboardButton.addTarget(self,action:#selector(dismissKeyboard),for:.touchUpInside)
+        addSubview(dismissKeyboardButton)
 
         // SwiftTerm rebuilds its buttons in every bounds setter (`setupUI()`),
         // removing old buttons and adding fresh ones. Observe UIView.bounds,
@@ -81,7 +107,7 @@ final class TerminalKeyboardAccessory: UIInputView {
             NotificationCenter.default.removeObserver(observer)
         }
     }
-    override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: rowHeight) }
+    override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: rowHeight + bottomClearance) }
 
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
@@ -91,15 +117,53 @@ final class TerminalKeyboardAccessory: UIInputView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let rect = CGRect(x: safeAreaInsets.left, y: 0, width: max(0, bounds.width - safeAreaInsets.left - safeAreaInsets.right - Self.trailingClearance), height: rowHeight)
-        if accessory.frame != rect || !accessory.subviews.contains(where: { $0 is UIButton }) {
-            let control = accessory.controlModifier
-            accessory.frame = rect
-            accessory.setupUI()
-            accessory.controlModifier = control
+        var insets=safeAreaInsets
+        if let window=terminal?.window ?? window {
+            let frame=convert(bounds,to:window)
+            var rootInsets=window.safeAreaInsets
+            if #available(iOS 26.0, *) {
+                rootInsets=window.edgeInsets(for:.safeArea(cornerAdaptation:.vertical))
+            }
+            let safe=window.bounds.inset(by:rootInsets)
+            insets.left=max(insets.left,safe.minX-frame.minX)
+            insets.right=max(insets.right,frame.maxX-safe.maxX)
+            // The accessory lives in a separate keyboard window whose safe
+            // area can be zero. Use the terminal's app window for Home/corner
+            // clearance, and add it only when the row reaches that edge.
+            insets.bottom=max(0,min(rootInsets.bottom,frame.maxY-safe.maxY))
         }
+        if #available(iOS 26.0, *) {
+            let margins=edgeInsets(for:.margins(cornerAdaptation:.horizontal))
+            insets.left=max(insets.left,margins.left)
+            insets.right=max(insets.right,margins.right)
+        }
+        if bottomClearance != insets.bottom {
+            bottomClearance=insets.bottom
+            invalidateIntrinsicContentSize()
+        }
+        let right=bounds.width-insets.right-Self.trailingClearance
+        dismissKeyboardButton.frame=CGRect(x:max(insets.left,right-Self.keyboardDismissWidth),y:0,width:Self.keyboardDismissWidth,height:rowHeight)
+        keyScrollView.frame = CGRect(x: insets.left, y: 0, width: max(0, right - insets.left - Self.keyboardDismissWidth), height: rowHeight)
+        // SwiftTerm adds optional function keys when its row grows. Give those
+        // keys room too, rather than squeezing the whole strip into a phone.
+        var width = max(keyScrollView.bounds.width, 13 * 48 + 4)
+        let control = accessory.controlModifier
+        for _ in 0..<3 {
+            let rect = CGRect(x: 0, y: 0, width: width, height: rowHeight)
+            if accessory.frame != rect || !accessory.subviews.contains(where: { $0 is UIButton }) {
+                accessory.frame = rect
+                accessory.setupUI()
+            }
+            let required = CGFloat(accessory.subviews.filter { $0 is UIButton }.count) * 48 + 4
+            if required <= width { break }
+            width = required
+        }
+        accessory.controlModifier = control
         accessory.layoutIfNeeded()
         bindKeys()
+        keyScrollView.contentSize = accessory.bounds.size
+        let maximumOffset = max(0, keyScrollView.contentSize.width - keyScrollView.bounds.width)
+        keyScrollView.contentOffset = CGPoint(x: min(max(0, keyScrollView.contentOffset.x), maximumOffset), y: 0)
         // UIKit can assign the nested input view's bounds after this parent's
         // layout. SwiftTerm recreates every key in that setter, so rebind the
         // final buttons once the native layout pass has completed.
@@ -117,9 +181,16 @@ final class TerminalKeyboardAccessory: UIInputView {
     }
 
     private func bindKeys() {
-        for case let button as UIButton in accessory.subviews {
+        let buttons = accessory.subviews.compactMap { $0 as? UIButton }
+        let count = CGFloat(buttons.count)
+        let width = max(44, (accessory.bounds.width - 4 - max(0, count - 1) * 4) / max(1, count))
+        for (index, button) in buttons.enumerated() {
+            button.frame = CGRect(x: 2 + CGFloat(index) * (width + 4), y: 4, width: width, height: rowHeight - 8)
             let actions = button.actions(forTarget: accessory, forControlEvent: .touchDown) ?? []
             if actions.contains("toggleInputKeyboard:") || button.accessibilityIdentifier == "terminal-extended-keyboard-toggle" {
+                button.removeTarget(accessory,action:NSSelectorFromString("toggleInputKeyboard:"),for:.touchDown)
+                button.removeTarget(self,action:#selector(toggleExtendedKeyboard(_:)),for:.touchDown)
+                button.addTarget(self,action:#selector(toggleExtendedKeyboard(_:)),for:.touchDown)
                 button.accessibilityIdentifier = "terminal-extended-keyboard-toggle"
                 button.accessibilityLabel = L10n.text("扩展键盘")
                 button.toolTip = L10n.text("切换扩展功能键面板")
@@ -153,6 +224,9 @@ final class TerminalKeyboardAccessory: UIInputView {
     func refreshKeyboardState() {
         bindKeys()
         if let keyboardButton { refreshKeyboardButton(keyboardButton) }
+        let hidden=(terminal as? TerminalViewport)?.systemKeyboardHidden ?? false
+        dismissKeyboardButton.accessibilityValue=L10n.text(hidden ? "已收起":"已展开")
+        dismissKeyboardButton.setImage(UIImage(systemName:hidden ? "keyboard":"keyboard.chevron.compact.down"),for:.normal)
     }
 
     private func resolvedNormalTint(for button: UIButton) -> UIColor {
@@ -160,7 +234,7 @@ final class TerminalKeyboardAccessory: UIInputView {
     }
 
     private func refreshKeyboardButton(_ button: UIButton) {
-        let expanded = terminal?.inputView != nil
+        let expanded = terminal?.inputView != nil && !((terminal as? TerminalViewport)?.systemKeyboardHidden ?? false)
         button.isSelected = false
         button.accessibilityValue = L10n.text(expanded ? "已展开" : "已收起")
         let tint = resolvedNormalTint(for: button)
@@ -216,6 +290,16 @@ final class TerminalKeyboardAccessory: UIInputView {
     @objc private func toggleControl() {
         accessory.controlModifier.toggle()
         terminal?.controlModifier = accessory.controlModifier
+    }
+
+    @objc private func dismissKeyboard() {
+        (terminal as? TerminalViewport)?.toggleSystemKeyboard()
+        refreshKeyboardState()
+    }
+
+    @objc private func toggleExtendedKeyboard(_ sender:UIButton) {
+        if let terminal=terminal as? TerminalViewport,terminal.systemKeyboardHidden {terminal.inputView=nil}
+        accessory.perform(NSSelectorFromString("toggleInputKeyboard:"),with:sender)
     }
 
     override func didMoveToWindow() {

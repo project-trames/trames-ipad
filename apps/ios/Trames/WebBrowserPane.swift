@@ -2,6 +2,7 @@
 import Network
 import SwiftUI
 import TramesKit
+import UIKit
 import WebKit
 
 struct WebBookmark: Codable, Identifiable, Equatable {
@@ -96,7 +97,7 @@ final class WebTabSession: NSObject, ObservableObject, Identifiable, WKNavigatio
     @Published var estimatedProgress: Double = 0
     @Published var canGoBack = false
     @Published var canGoForward = false
-    @Published var desktopMode = true
+    @Published var desktopMode = UIDevice.current.userInterfaceIdiom == .pad
     @Published var errorMessage: String?
     @Published var listeningPorts: [LocalListeningPort] = []
     @Published private(set) var proxyPort: UInt16?
@@ -352,6 +353,7 @@ private struct WebViewHost: UIViewRepresentable {
 struct WebBrowserPane: View {
     @ObservedObject var tab: WebTabSession
     @ObservedObject private var bookmarkStore = WebBookmarkStore.shared
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @FocusState private var addressFocused: Bool
     @State private var editingBookmarks = false
     @State private var showingBookmarkEditor = false
@@ -359,6 +361,11 @@ struct WebBrowserPane: View {
     @State private var draftTitle = ""
     @State private var draftURL = ""
     @State private var draftError: String?
+
+    private var isCompact: Bool { horizontalSizeClass == .compact }
+    private var mobileModeIcon: String {
+        UIDevice.current.userInterfaceIdiom == .phone ? "iphone" : "ipad"
+    }
 
     private var currentIsBookmarked: Bool {
         guard let url = tab.currentURL?.absoluteString else { return false }
@@ -381,80 +388,11 @@ struct WebBrowserPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Button { tab.goBack() } label: {
-                    Image(systemName: "chevron.left").frame(width: 34, height: 34)
-                }
-                .disabled(!tab.canGoBack)
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text("后退"))
-
-                Button { tab.goForward() } label: {
-                    Image(systemName: "chevron.right").frame(width: 34, height: 34)
-                }
-                .disabled(!tab.canGoForward)
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text("前进"))
-
-                Button { tab.reloadOrStop() } label: {
-                    Image(systemName: tab.isLoading ? "xmark" : "arrow.clockwise").frame(width: 34, height: 34)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab.isLoading ? L10n.text("停止") : L10n.text("刷新"))
-
-                Button { tab.showStartPage() } label: {
-                    Image(systemName: "house").frame(width: 34, height: 34)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text("起始页"))
-
-                HStack(spacing: 6) {
-                    Image(systemName: tab.proxyPort != nil ? "network" : "globe")
-                        .font(.caption)
-                        .foregroundStyle(tab.proxyPort != nil ? .green : .secondary)
-                    TextField(L10n.text("输入网址、端口号或容器 IP（如 3000 或 172.17.0.2:8080）"), text: $tab.addressText)
-                        .textFieldStyle(.plain)
-                        .font(.system(.callout, design: .monospaced))
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.go)
-                        .focused($addressFocused)
-                        .onSubmit { tab.load(address: tab.addressText) }
-                        .accessibilityIdentifier("web-address-field")
-                    if !tab.addressText.isEmpty {
-                        Button { tab.addressText = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8))
-
-                if let currentURL = tab.currentURL?.absoluteString {
-                    Button {
-                        bookmarkStore.toggle(title: tab.title, url: currentURL)
-                    } label: {
-                        Image(systemName: currentIsBookmarked ? "star.fill" : "star")
-                            .foregroundStyle(currentIsBookmarked ? .yellow : .primary)
-                            .frame(width: 34, height: 34)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(currentIsBookmarked ? L10n.text("取消收藏") : L10n.text("收藏当前网页"))
-                }
-
-                Button { tab.toggleDesktopMode() } label: {
-                    Image(systemName: tab.desktopMode ? "desktopcomputer" : "ipad")
-                        .frame(width: 34, height: 34)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab.desktopMode ? L10n.text("桌面版网页") : L10n.text("移动版网页"))
+            if isCompact {
+                compactAddressBar
+            } else {
+                regularToolbar
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color(uiColor: .secondarySystemBackground))
 
             if tab.isLoading && tab.estimatedProgress < 1.0 {
                 ProgressView(value: tab.estimatedProgress)
@@ -670,7 +608,7 @@ struct WebBrowserPane: View {
                         }
                         .frame(maxWidth: 640)
                     }
-                    .padding(32)
+                    .padding(isCompact ? 16 : 32)
                     .frame(maxWidth: .infinity)
                 }
                 .onAppear { tab.refreshListeningPorts() }
@@ -680,6 +618,10 @@ struct WebBrowserPane: View {
                 WebViewHost(webView: tab.webView)
                     .id(tab.webViewGeneration)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+
+            if isCompact && !addressFocused {
+                compactBottomToolbar
             }
         }
         .sheet(isPresented: $showingBookmarkEditor) {
@@ -718,5 +660,191 @@ struct WebBrowserPane: View {
             }
             .presentationDetents([.medium])
         }
+    }
+
+    private var compactAddressBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: tab.proxyPort != nil ? "network" : "globe")
+                    .font(.caption)
+                    .foregroundStyle(tab.proxyPort != nil ? .green : .secondary)
+                TextField(L10n.text("输入网址、端口号或容器 IP"), text: $tab.addressText)
+                    .textFieldStyle(.plain)
+                    .font(.system(.callout, design: .monospaced))
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .focused($addressFocused)
+                    .onSubmit { tab.load(address: tab.addressText) }
+                    .accessibilityIdentifier("web-address-field")
+                if addressFocused && !tab.addressText.isEmpty {
+                    Button { tab.addressText = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                } else if tab.currentURL != nil || tab.isLoading {
+                    Button { tab.reloadOrStop() } label: {
+                        Image(systemName: tab.isLoading ? "xmark" : "arrow.clockwise")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tab.isLoading ? L10n.text("停止") : L10n.text("刷新"))
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+
+            if addressFocused {
+                Button(L10n.text("取消")) {
+                    addressFocused = false
+                    tab.addressText = tab.currentURL?.absoluteString ?? ""
+                }
+                .font(.subheadline)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(uiColor: .secondarySystemBackground))
+    }
+
+    private var compactBottomToolbar: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 0) {
+                Button { tab.goBack() } label: {
+                    Image(systemName: "chevron.left")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!tab.canGoBack)
+                .buttonStyle(.plain)
+                .foregroundStyle(tab.canGoBack ? .primary : .tertiary)
+                .accessibilityLabel(L10n.text("后退"))
+
+                Button { tab.goForward() } label: {
+                    Image(systemName: "chevron.right")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!tab.canGoForward)
+                .buttonStyle(.plain)
+                .foregroundStyle(tab.canGoForward ? .primary : .tertiary)
+                .accessibilityLabel(L10n.text("前进"))
+
+                Button { tab.showStartPage() } label: {
+                    Image(systemName: "house")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.text("起始页"))
+
+                Button {
+                    if let currentURL = tab.currentURL?.absoluteString {
+                        bookmarkStore.toggle(title: tab.title, url: currentURL)
+                    }
+                } label: {
+                    Image(systemName: currentIsBookmarked ? "star.fill" : "star")
+                        .foregroundStyle(tab.currentURL == nil ? AnyShapeStyle(.tertiary) : (currentIsBookmarked ? AnyShapeStyle(.yellow) : AnyShapeStyle(.primary)))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .disabled(tab.currentURL == nil)
+                .buttonStyle(.plain)
+                .accessibilityLabel(currentIsBookmarked ? L10n.text("取消收藏") : L10n.text("收藏当前网页"))
+
+                Button { tab.toggleDesktopMode() } label: {
+                    Image(systemName: tab.desktopMode ? "desktopcomputer" : mobileModeIcon)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.desktopMode ? L10n.text("桌面版网页") : L10n.text("移动版网页"))
+            }
+            .padding(.horizontal, 6)
+            .background(Color(uiColor: .secondarySystemBackground))
+        }
+    }
+
+    private var regularToolbar: some View {
+        HStack(spacing: 6) {
+            Button { tab.goBack() } label: {
+                Image(systemName: "chevron.left").frame(width: 34, height: 34)
+            }
+            .disabled(!tab.canGoBack)
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("后退"))
+
+            Button { tab.goForward() } label: {
+                Image(systemName: "chevron.right").frame(width: 34, height: 34)
+            }
+            .disabled(!tab.canGoForward)
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("前进"))
+
+            Button { tab.reloadOrStop() } label: {
+                Image(systemName: tab.isLoading ? "xmark" : "arrow.clockwise").frame(width: 34, height: 34)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tab.isLoading ? L10n.text("停止") : L10n.text("刷新"))
+
+            Button { tab.showStartPage() } label: {
+                Image(systemName: "house").frame(width: 34, height: 34)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("起始页"))
+
+            HStack(spacing: 6) {
+                Image(systemName: tab.proxyPort != nil ? "network" : "globe")
+                    .font(.caption)
+                    .foregroundStyle(tab.proxyPort != nil ? .green : .secondary)
+                TextField(L10n.text("输入网址、端口号或容器 IP（如 3000 或 172.17.0.2:8080）"), text: $tab.addressText)
+                    .textFieldStyle(.plain)
+                    .font(.system(.callout, design: .monospaced))
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .focused($addressFocused)
+                    .onSubmit { tab.load(address: tab.addressText) }
+                    .accessibilityIdentifier("web-address-field")
+                if !tab.addressText.isEmpty {
+                    Button { tab.addressText = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8))
+
+            if let currentURL = tab.currentURL?.absoluteString {
+                Button {
+                    bookmarkStore.toggle(title: tab.title, url: currentURL)
+                } label: {
+                    Image(systemName: currentIsBookmarked ? "star.fill" : "star")
+                        .foregroundStyle(currentIsBookmarked ? .yellow : .primary)
+                        .frame(width: 34, height: 34)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(currentIsBookmarked ? L10n.text("取消收藏") : L10n.text("收藏当前网页"))
+            }
+
+            Button { tab.toggleDesktopMode() } label: {
+                Image(systemName: tab.desktopMode ? "desktopcomputer" : mobileModeIcon)
+                    .frame(width: 34, height: 34)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tab.desktopMode ? L10n.text("桌面版网页") : L10n.text("移动版网页"))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(uiColor: .secondarySystemBackground))
     }
 }

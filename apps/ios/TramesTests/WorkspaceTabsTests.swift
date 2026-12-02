@@ -98,4 +98,20 @@ final class WorkspaceTabsTests: XCTestCase {
         XCTAssertNotEqual(state.frames[second]?.origin,shown.origin)
         XCTAssertEqual(state.frames[first],saved)
     }
+    func testDockAllFloatingMovesFloatingWindowsToTabsAndKeepsFocus() {
+        let owner=UUID()
+        let terminal=WorkspaceItemID.terminal(owner)
+        let first=WorkspaceItemID.wayland(owner,1)
+        let second=WorkspaceItemID.wayland(owner,2)
+        var state=WorkspaceTabs()
+        state.insert(terminal,as:.tabbed)
+        state.insert(first,as:.floating)
+        state.insert(second,as:.floating)
+        state.focus(first)
+        state.dockAllFloating()
+        XCTAssertTrue(state.floating.isEmpty)
+        XCTAssertEqual(state.tabs,[terminal,second,first])
+        XCTAssertEqual(state.selected,first)
+        XCTAssertEqual(state.focused,first)
+    }
 }

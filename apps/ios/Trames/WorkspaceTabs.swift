@@ -79,6 +79,21 @@ struct WorkspaceTabs: Equatable {
         if let origin { var frame = frames[id] ?? DisplayWindowGeometry(); frame.origin = origin; frames[id] = frame }
         focus(id)
     }
+    mutating func dockAllFloating() {
+        guard !floating.isEmpty else { return }
+        let preferred = focused ?? floating.last ?? selected
+        let toDock = floating
+        floating.removeAll()
+        for id in toDock {
+            minimized.removeAll { $0 == id }
+            if !tabs.contains(id) { tabs.append(id) }
+        }
+        if let preferred, tabs.contains(preferred) {
+            select(preferred)
+        } else if let first = tabs.first(where: { !minimized.contains($0) }) {
+            select(first)
+        }
+    }
     mutating func updateViewport(_ size: CGSize) {
         guard size.width > 0, size.height > 0, size != viewport else { return }
         viewport=size

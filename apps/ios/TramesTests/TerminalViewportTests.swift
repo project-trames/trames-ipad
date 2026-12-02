@@ -38,6 +38,55 @@ final class TerminalViewportTests: XCTestCase {
         return view
     }
 
+    func testSystemKeyboardToggleKeepsAccessoryAndInputFocus() throws {
+        let previous=UIApplication.shared.connectedScenes.compactMap {$0 as? UIWindowScene}.flatMap(\.windows).first {$0.isKeyWindow}
+        let window=UIWindow(windowScene:try XCTUnwrap(previous?.windowScene))
+        let host=UIViewController();window.rootViewController=host
+        let terminal=makeViewport();host.view.addSubview(terminal)
+        window.makeKeyAndVisible()
+        defer {terminal.updateUiClosed();window.isHidden=true;previous?.makeKeyAndVisible()}
+        XCTAssertTrue(terminal.becomeFirstResponder())
+        let accessory=try XCTUnwrap(terminal.inputAccessoryView as? TerminalKeyboardAccessory)
+        let toggle=try XCTUnwrap(accessory.subviews.first {$0.accessibilityIdentifier=="toggle-system-keyboard"} as? UIButton)
+        for _ in 0..<3 {
+            toggle.sendActions(for:.touchUpInside)
+            XCTAssertTrue(terminal.systemKeyboardHidden)
+            XCTAssertTrue(terminal.isFirstResponder)
+            XCTAssertTrue(terminal.inputAccessoryView === accessory)
+            toggle.sendActions(for:.touchUpInside)
+            XCTAssertNil(terminal.inputView)
+            XCTAssertTrue(terminal.isFirstResponder)
+            XCTAssertTrue(terminal.inputAccessoryView === accessory)
+        }
+    }
+
+    func testAccessoryKeysStayAboveTheAppWindowHomeRegion() throws {
+        let previous=UIApplication.shared.connectedScenes.compactMap {$0 as? UIWindowScene}.flatMap(\.windows).first {$0.isKeyWindow}
+        let window=UIWindow(windowScene:try XCTUnwrap(previous?.windowScene))
+        let host=UIViewController();window.rootViewController=host
+        let terminal=makeViewport();host.view.addSubview(terminal)
+        let wrapper=try XCTUnwrap(terminal.inputAccessoryView as? TerminalKeyboardAccessory)
+        host.view.addSubview(wrapper)
+        window.makeKeyAndVisible();window.layoutIfNeeded()
+        defer {terminal.updateUiClosed();window.isHidden=true;previous?.makeKeyAndVisible()}
+        wrapper.frame=CGRect(x:0,y:window.bounds.height-44,width:window.bounds.width,height:44)
+        wrapper.setNeedsLayout();wrapper.layoutIfNeeded()
+        let height=wrapper.intrinsicContentSize.height
+        wrapper.frame=CGRect(x:0,y:window.bounds.height-height,width:window.bounds.width,height:height)
+        wrapper.setNeedsLayout();wrapper.layoutIfNeeded()
+        var insets=window.safeAreaInsets
+        if #available(iOS 26.0, *) {insets=window.edgeInsets(for:.safeArea(cornerAdaptation:.vertical))}
+        let safe=window.bounds.inset(by:insets)
+        let escape=try XCTUnwrap(wrapper.accessory.subviews.first {$0 is UIButton})
+        let toggle=try XCTUnwrap(wrapper.subviews.first {$0.accessibilityIdentifier=="toggle-system-keyboard"})
+        for key in [escape,toggle] {
+            let frame=key.convert(key.bounds,to:window)
+            XCTAssertLessThanOrEqual(frame.maxY,safe.maxY+1)
+            XCTAssertGreaterThanOrEqual(frame.minX,safe.minX)
+            XCTAssertLessThanOrEqual(frame.maxX,safe.maxX)
+        }
+    }
+
     func testAccessoryControllerReservesSystemCornerAndPreservesCtrl() async throws {
         let view=makeViewport();defer {view.updateUiClosed()}
         let wrapper=try XCTUnwrap(view.inputAccessoryView as? TerminalKeyboardAccessory)
@@ -45,6 +94,14 @@ final class TerminalViewportTests: XCTestCase {
         for width:CGFloat in [375,768,1024,768] {
             wrapper.frame=CGRect(x:0,y:0,width:width,height:48)
             wrapper.setNeedsLayout();wrapper.layoutIfNeeded()
+            let scroll=try XCTUnwrap(wrapper.subviews.first {$0.accessibilityIdentifier=="terminal-accessory-scroll"} as? UIScrollView)
+            XCTAssertGreaterThan(scroll.bounds.width,0)
+            XCTAssertGreaterThanOrEqual(scroll.frame.minX,wrapper.safeAreaInsets.left)
+            XCTAssertLessThanOrEqual(scroll.frame.maxX,width-TerminalKeyboardAccessory.trailingClearance-TerminalKeyboardAccessory.keyboardDismissWidth)
+            XCTAssertGreaterThan(scroll.contentSize.width,375)
+            XCTAssertTrue(scroll.touchesShouldCancel(in:try XCTUnwrap(original.subviews.first {$0 is UIButton})))
+            for case let key as UIButton in original.subviews { XCTAssertGreaterThanOrEqual(key.bounds.width,44) }
+            scroll.setContentOffset(CGPoint(x:max(0,scroll.contentSize.width-scroll.bounds.width),y:0),animated:false)
             let toggle=try XCTUnwrap(original.subviews.first {$0.accessibilityIdentifier=="terminal-extended-keyboard-toggle"})
             let frame=toggle.convert(toggle.bounds,to:wrapper)
             XCTAssertLessThanOrEqual(frame.maxX,width-TerminalKeyboardAccessory.trailingClearance)

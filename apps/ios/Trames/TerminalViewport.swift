@@ -2,6 +2,10 @@
 import UIKit
 import SwiftTerm
 
+private final class CollapsedTerminalKeyboard:UIInputView {
+    override var intrinsicContentSize:CGSize {CGSize(width:UIView.noIntrinsicMetric,height:0)}
+}
+
 /// Terminal columns fit the viewport; only scrollback needs a scrolling axis.
 final class TerminalViewport: TerminalView {
     var onFocusRequested: (() -> Void)?
@@ -13,6 +17,17 @@ final class TerminalViewport: TerminalView {
     private var acceptsKeyboardFocus = true
     private var focusRevision: UInt64 = 0
     private var changingFocus = false
+    var systemKeyboardHidden:Bool {inputView is CollapsedTerminalKeyboard}
+    func toggleSystemKeyboard() {
+        if inputView != nil {inputView=nil}
+        else {
+            let collapsed=CollapsedTerminalKeyboard(frame:.zero,inputViewStyle:.keyboard)
+            collapsed.allowsSelfSizing=true
+            inputView=collapsed
+        }
+        reloadInputViews()
+        if !isFirstResponder {_=becomeFirstResponder()}
+    }
     func setKeyboardFocus(_ value: Bool, visible: Bool = true, deferred: Bool = false) {
         // Resigning can synchronously redraw the still-visible old layout.
         // That stale request must not undo the transition already in progress.
@@ -69,7 +84,7 @@ final class TerminalViewport: TerminalView {
     override func reloadInputViews() {
         // SwiftTerm's alternate keyboard starts with UIScreen dimensions. In
         // Stage Manager the keyboard belongs to this app window, not the screen.
-        if let keyboard=inputView,let window {
+        if let keyboard=inputView,!systemKeyboardHidden,let window {
             let size=CGSize(width:window.bounds.width,height:max(140,window.bounds.height/5))
             if keyboard.frame.size != size { keyboard.frame.size=size }
             keyboard.autoresizingMask = .flexibleWidth
@@ -102,7 +117,7 @@ final class TerminalViewport: TerminalView {
             view.applyAppearance()
         }
         applyAppearance()
-        if UIDevice.current.userInterfaceIdiom == .pad,let accessory=inputAccessoryView as? TerminalAccessory {
+        if let accessory=inputAccessoryView as? TerminalAccessory {
             let wrapper=TerminalKeyboardAccessory(accessory:accessory,terminal:self)
             wrapper.onMouseReportingChanged={ [weak self] enabled in self?.showMouseModeToast(enabled:enabled) }
             inputAccessoryView=wrapper

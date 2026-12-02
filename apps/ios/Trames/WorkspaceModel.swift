@@ -17,6 +17,9 @@ final class WorkspaceModel: ObservableObject {
     var selectedEnvironment:RootfsEnvironment {profiles.first(where:{$0.id==selectedEnvironmentID}) ?? profiles.first ?? RootfsCatalog.alpine.environments[0]}
     private var terminalSequence = 0
     @Published private(set) var layout = WorkspaceTabs()
+    @Published private(set) var compactLayout = false
+    @Published var keyboardVisible = false
+    @Published var keyboardInputSuspended = false
     private var observedModes: [WorkspaceItemID:String] = [:]
     private var pendingModes: [WorkspaceItemID:String] = [:]
     private var dialogSizes: [WorkspaceItemID:CGSize] = [:]
@@ -116,7 +119,7 @@ final class WorkspaceModel: ObservableObject {
         if session.isLocal,session.environmentOwner == nil,localOwner == nil {localOwner=session;terminalSequence=max(1,terminalSequence)}
         session.terminal.keyboardVisibility = { [weak self, weak session] in
             guard let self, let session else { return false }
-            return self.isVisible(.terminal(session.id))
+            return !self.keyboardInputSuspended && self.isVisible(.terminal(session.id))
         }
         session.onWaylandChanged = { [weak self, weak session] windows in
             guard let self, let session else { return }; self.synchronize(session, windows:windows)
@@ -159,7 +162,17 @@ final class WorkspaceModel: ObservableObject {
     func dock(_ id: WorkspaceItemID, before target: WorkspaceItemID? = nil) {
         change { $0.dock(id,before:target) }; nativeMode(id,"maximized")
     }
+    func setCompactLayout(_ compact: Bool) {
+        guard compactLayout != compact else { return }
+        compactLayout = compact
+        if compact, !layout.floating.isEmpty {
+            let floatingItems = layout.floating
+            change { $0.dockAllFloating() }
+            for id in floatingItems { nativeMode(id, "maximized") }
+        }
+    }
     func detach(_ id: WorkspaceItemID, at point: CGPoint? = nil) {
+        guard !compactLayout else { dock(id); return }
         change { $0.detach(id,at:point) }; nativeMode(id,"floating")
     }
     func minimize(_ id: WorkspaceItemID) { change { $0.minimize(id) }; nativeMode(id,"minimized") }
@@ -207,6 +220,7 @@ final class WorkspaceModel: ObservableObject {
     }
     private func synchronize(_ session: TerminalSession, windows: [LocalWaylandWindow]) {
         let live=Set(windows.map { WorkspaceItemID.wayland(session.id,$0.id) })
+        var compactMaximized: [WorkspaceItemID] = []
         change { next in
             for id in Array(observedModes.keys) where id.session == session.id && !live.contains(id) {
                 next.close(id); observedModes.removeValue(forKey:id); pendingModes.removeValue(forKey:id)
@@ -221,16 +235,20 @@ final class WorkspaceModel: ObservableObject {
                     if pending == window.mode { pendingModes.removeValue(forKey:id) }
                     continue
                 }
-                let placement:WorkspaceTabs.Placement = window.mode == "maximized" ? .tabbed : window.mode == "minimized" ? .minimized : .floating
+                let rawPlacement:WorkspaceTabs.Placement = window.mode == "maximized" ? .tabbed : window.mode == "minimized" ? .minimized : .floating
+                let placement:WorkspaceTabs.Placement = (compactLayout && rawPlacement == .floating) ? .tabbed : rawPlacement
+                if compactLayout && rawPlacement == .floating {
+                    compactMaximized.append(id)
+                }
                 if next.placement(id) == nil { next.insert(id,as:placement) }
-                else if oldMode != window.mode && next.placement(id) != placement {
+                else if (oldMode != window.mode || compactLayout) && next.placement(id) != placement {
                     switch placement {
                     case .tabbed: next.dock(id)
                     case .floating: next.detach(id)
                     case .minimized: next.minimize(id)
                     }
                 }
-                if window.parent != nil && next.placement(id) == .floating {
+                if !compactLayout && window.parent != nil && next.placement(id) == .floating {
                     let size=CGSize(width:CGFloat(window.width),height:CGFloat(window.height))
                     if dialogSizes[id] != size {
                         let initial=dialogSizes[id] == nil
@@ -249,6 +267,9 @@ final class WorkspaceModel: ObservableObject {
                     }
                 }
             }
+        }
+        for id in compactMaximized {
+            nativeMode(id, "maximized")
         }
     }
     func openLocal() {

@@ -5,35 +5,79 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class EnvironmentEditor: ObservableObject {
-    @Published var document:EnvironmentConfiguration?
-    @Published var permissions:[String:Bool]=[:]
+    @Published var document:EnvironmentConfiguration? { didSet { scheduleAutosave() } }
+    @Published var permissions:[String:Bool]=[:] { didSet { scheduleAutosave() } }
     @Published var snapshot:EnvironmentConfigurationSnapshot?
     @Published var failure:String?
     @Published var loading=false
     @Published var saving=false
-    @Published var message="保存后在下次启动时生效"
+    private var autosaveTask:Task<Void,Never>?
+    private var saveTask:Task<Bool,Never>?
+    private var applyingSnapshot=false
+    private var profile:RootfsEnvironment?
+    private var store:EnvironmentStore?
+    private weak var workspace:WorkspaceModel?
     private var identity:String?
     var dirty:Bool {guard let snapshot else{return false};return document != snapshot.document || permissions != snapshot.permissions}
     func load(_ profile:RootfsEnvironment,workspace:WorkspaceModel) async {
+        self.workspace=workspace
+        guard let store=workspace.environment else {failure=L10n.text("环境存储不可用");return}
+        await load(profile,store:store)
+    }
+    func load(_ profile:RootfsEnvironment,store:EnvironmentStore) async {
+        autosaveTask?.cancel()
+        if let saveTask { _=await saveTask.value }
+        self.profile=profile;self.store=store
         identity=profile.id;loading=true;failure=nil;document=nil;snapshot=nil
         do {
-            guard let store=workspace.environment else {throw TramesError.message(L10n.text("环境存储不可用"))}
             let value=try await store.configurationSnapshot(profile)
             guard !Task.isCancelled,identity==profile.id else{return}
-            snapshot=value;document=value.document;permissions=value.permissions;message="保存后在下次启动时生效"
+            snapshot=value;document=value.document;permissions=value.permissions
         } catch {if !Task.isCancelled {failure=error.localizedDescription}}
         if identity==profile.id {loading=false}
     }
-    func save(_ profile:RootfsEnvironment,workspace:WorkspaceModel) async -> Bool {
-        guard !saving,let store=workspace.environment,let document,let snapshot else{return false}
+    private func scheduleAutosave() {
+        guard !loading,!applyingSnapshot,store != nil,profile != nil else{return}
+        autosaveTask?.cancel()
+        guard dirty else{return}
+        autosaveTask=Task { [weak self] in
+            do {try await Task.sleep(for:.milliseconds(300))} catch {return}
+            guard let self,!Task.isCancelled else{return}
+            _=await self.flush()
+        }
+    }
+    func flush() async -> Bool {
+        autosaveTask?.cancel();autosaveTask=nil
+        if let saveTask {return await saveTask.value}
+        guard dirty else{return true}
+        let task=Task {await self.persistChanges()}
+        saveTask=task
+        let result=await task.value
+        saveTask=nil
+        return result
+    }
+    private func persistChanges() async -> Bool {
+        guard let store,let profile else{return false}
         saving=true;defer {saving=false}
         do {
-            let value=try await store.saveConfiguration(profile,document:document,permissions:permissions,replacing:snapshot)
-            self.snapshot=value;self.document=value.document;self.permissions=value.permissions;failure=nil;message="配置已保存，下次启动生效"
-            try await workspace.refreshEnvironments();return true
+            repeat {
+                while dirty,let document,let snapshot {
+                    let permissions=self.permissions
+                    let value=try await store.saveConfiguration(profile,document:document,permissions:permissions,replacing:snapshot)
+                    applyingSnapshot=true
+                    self.snapshot=value
+                    // Edits made while the store was writing belong to the
+                    // next save; a completion must never overwrite them.
+                    if self.document==document {self.document=value.document}
+                    if self.permissions==permissions {self.permissions=value.permissions}
+                    applyingSnapshot=false
+                }
+                try await workspace?.refreshEnvironments()
+            } while dirty
+            failure=nil;return true
         } catch {failure=error.localizedDescription;return false}
     }
-    func revert() {document=snapshot?.document;permissions=snapshot?.permissions ?? [:];failure=nil;message="保存后在下次启动时生效"}
+    func revert() {autosaveTask?.cancel();applyingSnapshot=true;document=snapshot?.document;permissions=snapshot?.permissions ?? [:];applyingSnapshot=false;failure=nil}
     func string(_ path:String)->Binding<String> {Binding(get:{self.document?.string(path) ?? ""},set:{self.document?.set(path,.string($0))})}
     func bool(_ path:String)->Binding<Bool> {Binding(get:{self.document?.bool(path) ?? false},set:{self.document?.set(path,.bool($0))})}
     func component(_ path:String)->Binding<String> {Binding(get:{
@@ -85,39 +129,44 @@ struct EnvironmentDetailView:View {
     @State private var renamingMount: EnvironmentMount?
     @State private var renameText = ""
     @State private var copiedPath: String?
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    private var isCompact: Bool { horizontalSizeClass == .compact }
     var body:some View {
         VStack(spacing:0) {
-            HStack(alignment:.center, spacing:12) {
-                VStack(alignment:.leading,spacing:5) {
-                    Text(profile.name).font(.title2.bold()).accessibilityIdentifier("environment-detail-name")
-                    Text("\(profile.distro.capitalized) · \(editor.document?.string("boot.mode") ?? profile.boot)").font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer(minLength:12)
-                HStack(alignment:.center, spacing:8) {
+            if isCompact {
+                HStack(alignment: .center, spacing: 10) {
+                    Text("\(profile.distro.capitalized) · \(editor.document?.string("boot.mode") ?? profile.boot)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
                     Button(L10n.text(workspace.selectedEnvironmentID==profile.id && workspace.local != nil ? "打开终端":"打开环境"),systemImage:"terminal") {open(false)}
                         .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
                         .accessibilityIdentifier("open-environment")
-                    Menu {
-                        if workspace.selectedEnvironmentID==profile.id,workspace.local != nil {
-                            Button(L10n.text("重新启动环境"),systemImage:"arrow.clockwise") {restart()}
-                            Button(L10n.text("停止环境"),systemImage:"stop.circle",role:.destructive) {stop()}
-                        }
-                        if profile.bootTarget=="linux" {Button(L10n.text("打开维护终端")) {open(true)}}
-                        Divider()
-                        Button(L10n.text("重置环境…"),systemImage:"arrow.counterclockwise",role:.destructive) {reset()}.accessibilityIdentifier("reset-environment")
-                        Button(L10n.text("删除环境…"),systemImage:"trash",role:.destructive) {delete()}.accessibilityIdentifier("delete-environment")
-                    } label:{
-                        Image(systemName:"ellipsis")
-                            .font(.body.weight(.semibold))
-                            .frame(minWidth:20,minHeight:20)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel(L10n.text("更多"))
                 }
-            }.padding()
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
+            } else {
+                HStack(alignment:.center, spacing:12) {
+                    VStack(alignment:.leading,spacing:5) {
+                        Text(profile.name).font(.title2.bold()).accessibilityIdentifier("environment-detail-name")
+                        Text("\(profile.distro.capitalized) · \(editor.document?.string("boot.mode") ?? profile.boot)").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength:12)
+                    HStack(alignment:.center, spacing:8) {
+                        Button(L10n.text(workspace.selectedEnvironmentID==profile.id && workspace.local != nil ? "打开终端":"打开环境"),systemImage:"terminal") {open(false)}
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("open-environment")
+                        environmentActionsMenu
+                            .buttonStyle(.bordered)
+                    }
+                }.padding()
+            }
             ScrollView(.horizontal) {
                 HStack(spacing:6) {ForEach(EnvironmentPage.allCases) {item in
-                    Button {page=item} label:{Label(L10n.text(item.title),systemImage:item.icon).padding(.horizontal,12).padding(.vertical,8).background(page==item ? Color.accentColor.opacity(0.14):Color.clear,in:RoundedRectangle(cornerRadius:9))}
+                    Button {page=item} label:{Label(L10n.text(item.title),systemImage:item.icon).font(isCompact ? .subheadline : .body).padding(.horizontal,isCompact ? 10 : 12).padding(.vertical,isCompact ? 7 : 8).background(page==item ? Color.accentColor.opacity(0.14):Color.clear,in:RoundedRectangle(cornerRadius:9))}
                         .buttonStyle(.plain).foregroundStyle(page==item ? Color.accentColor:Color.primary).accessibilityIdentifier("environment-tab-"+item.rawValue).accessibilityAddTraits(page==item ? .isSelected:[])
                 }}.padding(.horizontal)
             }.scrollIndicators(.hidden).padding(.bottom,8)
@@ -130,16 +179,24 @@ struct EnvironmentDetailView:View {
                 case .files:files
                 case .permissions:permissions
                 case .activity:activity
-                }}.disabled(editor.saving)
+                }}
             } else {ContentUnavailableView(L10n.text("无法读取配置"),systemImage:"exclamationmark.triangle",description:Text(editor.failure ?? ""))}
             if let failure=editor.failure,editor.document != nil {Text(failure).font(.callout).foregroundStyle(.red).textSelection(.enabled).padding().accessibilityIdentifier("environment-config-error")}
-            HStack {
-                Text(L10n.text(editor.message)).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("environment-save-status")
-                Spacer()
-                Button(L10n.text("还原草稿")) {editor.revert()}.disabled(!editor.dirty || editor.saving)
-                Button(L10n.text("保存配置")) {Task {_=await editor.save(profile,workspace:workspace)}}.buttonStyle(.borderedProminent).disabled(!editor.dirty || editor.saving).accessibilityIdentifier("save-environment-config")
-            }.padding().background(.bar)
-        }.task(id:profile.id) {
+
+        }
+        .navigationTitle(isCompact ? profile.name : "")
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(SettingsKeyboardDismissal())
+        .scrollDismissesKeyboard(.interactively)
+        .onDisappear {Task {_=await editor.flush()}}
+        .toolbar {
+            if isCompact {
+                ToolbarItem(placement: .topBarTrailing) {
+                    environmentActionsMenu
+                }
+            }
+        }
+        .task(id:profile.id) {
             page = .overview; export = nil; mountError = nil; mountNotice = nil
             await editor.load(profile, workspace: workspace)
             await reloadMounts()
@@ -192,6 +249,23 @@ struct EnvironmentDetailView:View {
             } message: {
                 Text(L10n.text("目录将挂载到 /mnt/iPad/<名称>，不能命名为 Shared。"))
             }
+    }
+    private var environmentActionsMenu: some View {
+        Menu {
+            if workspace.selectedEnvironmentID==profile.id,workspace.local != nil {
+                Button(L10n.text("重新启动环境"),systemImage:"arrow.clockwise") {restart()}
+                Button(L10n.text("停止环境"),systemImage:"stop.circle",role:.destructive) {stop()}
+            }
+            if profile.bootTarget=="linux" {Button(L10n.text("打开维护终端")) {open(true)}}
+            Divider()
+            Button(L10n.text("重置环境…"),systemImage:"arrow.counterclockwise",role:.destructive) {reset()}.accessibilityIdentifier("reset-environment")
+            Button(L10n.text("删除环境…"),systemImage:"trash",role:.destructive) {delete()}.accessibilityIdentifier("delete-environment")
+        } label:{
+            Image(systemName: isCompact ? "ellipsis.circle" : "ellipsis")
+                .font(.body.weight(.semibold))
+                .frame(minWidth:20,minHeight:20)
+        }
+        .accessibilityLabel(L10n.text("更多"))
     }
     private func overview(_ document:EnvironmentConfiguration)->some View {
         Form {
@@ -571,11 +645,25 @@ struct EnvironmentDetailView:View {
     }
     private var activity:some View {
         Form {
-            Section(L10n.text("当前状态")) {Text(L10n.text(workspace.selectedEnvironmentID==profile.id && workspace.local != nil ? "此环境当前已打开":"此环境未打开"));Text(L10n.text(editor.message)).foregroundStyle(.secondary)}
+            Section(L10n.text("当前状态")) {Text(L10n.text(workspace.selectedEnvironmentID==profile.id && workspace.local != nil ? "此环境当前已打开":"此环境未打开"))}
             if FileManager.default.fileExists(atPath:PreparationDiagnostics.logURL.path) {Section(L10n.text("诊断")) {ShareLink(item:PreparationDiagnostics.logURL) {Label(L10n.text("共享环境准备日志"),systemImage:"square.and.arrow.up")};Text(L10n.text("日志来自最近一次环境准备操作。")).font(.caption).foregroundStyle(.secondary)}}
         }
     }
     private func showTOML() {do {if let data=try editor.document?.toml() {toml=String(decoding:data,as:UTF8.self);editingTOML=true}}catch{editor.failure=error.localizedDescription}}
+}
+
+struct SettingsKeyboardDismissal:ViewModifier {
+    func body(content:Content)->some View {
+        content.toolbar {
+            ToolbarItemGroup(placement:.keyboard) {
+                Spacer()
+                Button {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),to:nil,from:nil,for:nil)
+                } label:{Label(L10n.text("收起键盘"),systemImage:"keyboard.chevron.compact.down")}
+                .accessibilityIdentifier("dismiss-settings-keyboard")
+            }
+        }
+    }
 }
 
 private struct EnvironmentMemoryPicker:View {
@@ -606,12 +694,13 @@ private struct TOMLEditor:View {
         NavigationStack {
             VStack(spacing:0) {
                 TextEditor(text:$text).font(.system(.callout,design:.monospaced)).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("environment-toml-editor").padding(8)
+                    .onChange(of:text) {_,value in do {try apply(value);failure=nil}catch{failure=error.localizedDescription}}
+                    .scrollDismissesKeyboard(.interactively)
                 if let failure {Text(failure).foregroundStyle(.red).padding().accessibilityIdentifier("environment-toml-error")}
-                Text(L10n.text("应用后仍需保存配置。本机访问权限请在宿主互通中设置。")).font(.caption).foregroundStyle(.secondary).padding()
+
             }.navigationTitle(L10n.text("编辑 TOML")).toolbar {
-                ToolbarItem(placement:.cancellationAction) {Button(L10n.text("取消")) {dismiss()}}
-                ToolbarItem(placement:.confirmationAction) {Button(L10n.text("应用到草稿")) {do {try apply(text);dismiss()}catch{failure=error.localizedDescription}}.accessibilityIdentifier("apply-environment-toml")}
+                ToolbarItem(placement:.confirmationAction) {Button(L10n.text("完成")) {do {try apply(text);dismiss()}catch{failure=error.localizedDescription}}.accessibilityIdentifier("apply-environment-toml")}
             }
-        }.presentationDetents([.large])
+        }.modifier(SettingsKeyboardDismissal()).presentationDetents([.large])
     }
 }

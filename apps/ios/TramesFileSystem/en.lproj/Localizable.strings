@@ -377,3 +377,13 @@
 "编辑" = "Edit";
 "删除" = "Delete";
 "重试" = "Retry";
+"切换标签页" = "Switch Tab";
+"全部标签页" = "All Tabs";
+"标签页" = "Tabs";
+"暂无打开的标签页" = "No Open Tabs";
+"磁盘" = "Disk";
+"输入网址、端口号或容器 IP" = "Enter URL, port, or container IP";
+
+"收起键盘" = "Hide Keyboard";
+
+"系统软键盘" = "System Keyboard";

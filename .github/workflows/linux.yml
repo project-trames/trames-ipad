@@ -1281,7 +1281,11 @@ jobs:
       - name: Check original-source native allocator C with address and undefined behavior sanitizers
         run: bash scripts/check-native-allocator.sh
       - name: Execute ARM64 compute, memory and native worker tests under the independent oracle
+        env:
+          CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
+          AR_aarch64_unknown_linux_musl: aarch64-linux-gnu-ar
         run: |
+          bash scripts/build-busybox.sh --toolchain-only
           cargo test -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel -p trames-vfs -p trames-core --target aarch64-unknown-linux-musl --locked
           cargo build -p trames-cli --target aarch64-unknown-linux-musl --release --locked
       - name: Compare pinned Debian 13 glibc aliases, locales and complete native calls
@@ -1428,6 +1432,7 @@ jobs:
           bash scripts/build-namespace-fixtures.sh
           python3 tests/integration/namespaces.py
           python3 tests/integration/direct-network.py
+          python3 tests/integration/unix-bind-signal.py
           python3 tests/integration/embedding-network.py
         env:
           TRAMES_REQUIRE_ICMP_EGRESS: '1'

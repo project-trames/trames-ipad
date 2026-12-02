@@ -1,5 +1,7 @@
 # 修复后完整复测：iPad 模拟器、Mac、Linux、JIT（2026-12-02）
 
+> 本轮遗留项已有后续修复：Unix bind信号等待、musl链接及若干验收契约。见[局部修复回执](qa-followup-20261202.md)；原轮次结果保留。
+
 > 后续定点修正：Docker 固定测试端口与宿主 Techo 碰撞，现已改为自动分配端口并通过 Mac＋Linux 五配置完整生命周期。Apple 应用有效结果更新为 **24/24**；下文原轮次23/24和失败记录保留。见 [Docker 回执](docker-published-port-20261202.md)。
 
 本轮计划内可执行项目已收齐、完成审计；**结果未全绿，不构成正式发版通过**。iPad 模拟器 105/105 通过，Apple/Linux Runtime、产品单测及原生软件 JIT 正确性套件通过。Linux code-server、KVM 少量边界用例、共享磁盘时钟/编译性能资格、性能阈值及部分 CI 检查仍有未解决项。

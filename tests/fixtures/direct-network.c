@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <time.h>
 #include <unistd.h>
 
 static void wait_read(int fd) { struct pollfd p = {fd, POLLIN, 0}; assert(poll(&p, 1, 5000) == 1 && (p.revents & POLLIN)); }
@@ -69,10 +70,31 @@ static int icmp(int ipv6) {
     unsigned char request[] = {ipv6 ? 128 : 8, 0, 0, 0, 0x12, 0x34, 0, 9, 't', 'r', 'a', 'm', 'e', 's'};
     if (!ipv6) { unsigned sum = checksum(request, sizeof request); request[2] = sum >> 8; request[3] = sum; }
     assert(sendto(fd, request, sizeof request, 0, (void *)&address, size) == sizeof request);
-    wait_read(fd);
-    unsigned char reply[2048]; ssize_t n = recv(fd, reply, sizeof reply, 0); assert(n >= (ssize_t)sizeof request);
-    size_t offset = ipv6 ? 0 : (reply[0] & 15) * 4u;
-    assert((size_t)n == offset + sizeof request && reply[offset] == (ipv6 ? 129 : 0));
+    // A Linux IPv4 raw socket also receives its own loopback echo request.
+    // Keep the original five-second budget while waiting for the actual reply.
+    struct timespec now; assert(clock_gettime(CLOCK_MONOTONIC, &now) == 0);
+    long long deadline = now.tv_sec * 1000LL + now.tv_nsec / 1000000 + 5000;
+    unsigned char reply[2048]; ssize_t n; size_t offset;
+    for (;;) {
+        assert(clock_gettime(CLOCK_MONOTONIC, &now) == 0);
+        long long remaining = deadline - (now.tv_sec * 1000LL + now.tv_nsec / 1000000);
+        assert(remaining > 0);
+        struct pollfd p = {fd, POLLIN, 0};
+        int ready = poll(&p, 1, (int)remaining);
+        if (ready < 0 && errno == EINTR) continue;
+        assert(ready == 1 && (p.revents & POLLIN));
+        n = recv(fd, reply, sizeof reply, 0);
+        if (n < 0 && errno == EINTR) continue;
+        assert(n >= (ssize_t)sizeof request);
+        offset = ipv6 ? 0 : (reply[0] & 15) * 4u;
+        assert((size_t)n == offset + sizeof request);
+        if (!ipv6 && reply[offset] == 8) {
+            assert(!memcmp(reply + offset, request, sizeof request));
+            continue;
+        }
+        assert(reply[offset] == (ipv6 ? 129 : 0) && reply[offset + 1] == 0);
+        break;
+    }
     assert(!memcmp(reply + offset + 4, request + 4, sizeof request - 4));
     if (!ipv6) { assert(offset >= 20 && reply[8] > 0); assert(checksum(reply, offset) == 0 && checksum(reply + offset, n - offset) == 0); }
     else {

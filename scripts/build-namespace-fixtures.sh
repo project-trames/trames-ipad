@@ -7,6 +7,7 @@ mkdir -p tests/fixtures/bin
 "$compiler" -static -O2 -Wall -Wextra -Werror tests/fixtures/namespaces.c -o tests/fixtures/bin/namespaces
 
 "$compiler" -static -O2 -Wall -Wextra -Werror tests/fixtures/direct-network.c -o tests/fixtures/bin/direct-network
+"$compiler" -static -O2 -Wall -Wextra -Werror -pthread tests/fixtures/unix-bind-signal.c -o tests/fixtures/bin/unix-bind-signal
 
 "$compiler" -static -O2 -Wall -Wextra -Werror tests/fixtures/mount-namespaces.c -o tests/fixtures/bin/mount-namespaces
 "$compiler" -static -O2 -Wall -Wextra -Werror tests/fixtures/overlay-lifetime.c -o tests/fixtures/bin/overlay-lifetime

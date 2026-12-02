@@ -1,0 +1,2098 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "scope": "focused-followups",
+  "formal_release_gate_passed": false,
+  "runtime_commit": "3588b119121b00d74c6102dbf64c154fbec04e27",
+  "format_commits": {
+    "runtime": "4335149a0b991a0bfda81e261b6cf2d9a0bd52e7",
+    "ipad": "6b13da1f001fe8b305c9bae57172092252e25009"
+  },
+  "production_fix": "Ordinary Unix LocalBind internal waits must not return caught-signal EINTR; FUSE retains its existing path.",
+  "before": {
+    "native_eintr": 0,
+    "kvm_persistent_eintr": 52,
+    "binds": 400
+  },
+  "kvm_bind": [
+    {
+      "name": "bind-corrected-smccc-1-0",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-1-0",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 1.0213467520079575
+    },
+    {
+      "name": "bind-corrected-smccc-1-1",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-1-1",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 0.9712866229820065
+    },
+    {
+      "name": "bind-corrected-smccc-1-2",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-1-2",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 0.7227566500077955
+    },
+    {
+      "name": "bind-corrected-smccc-4-0",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-4-0",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 0.6686351769603789
+    },
+    {
+      "name": "bind-corrected-smccc-4-1",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-4-1",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 0.6182436719536781
+    },
+    {
+      "name": "bind-corrected-smccc-4-2",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-smccc-4-2",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "smccc",
+      "exit_code": 0,
+      "seconds": 0.5684455850278027
+    },
+    {
+      "name": "bind-corrected-mmio-1-0",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-1-0",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.6691243859822862
+    },
+    {
+      "name": "bind-corrected-mmio-1-1",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-1-1",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.6187258400022984
+    },
+    {
+      "name": "bind-corrected-mmio-1-2",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-1-2",
+        "--cpus",
+        "1",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.6190272980020382
+    },
+    {
+      "name": "bind-corrected-mmio-4-0",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-4-0",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.5683901680167764
+    },
+    {
+      "name": "bind-corrected-mmio-4-1",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-4-1",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.5176823710207827
+    },
+    {
+      "name": "bind-corrected-mmio-4-2",
+      "argv": [
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "run",
+        "--rootfs",
+        "/mnt/trames-output/qa-followup-20261202/bind-root",
+        "--store",
+        "/mnt/trames-output/qa-followup-20261202/kvm/store-corrected-mmio-4-2",
+        "--cpus",
+        "4",
+        "--timeout-ms",
+        "60000",
+        "--",
+        "/bin/unix-bind-signal"
+      ],
+      "transport": "mmio",
+      "exit_code": 0,
+      "seconds": 0.5174590370152146
+    }
+  ],
+  "apple_bind": [
+    {
+      "cpus": 1,
+      "argv": [
+        "/Users/main/dev/trames/target/release/trames-run",
+        "--storage",
+        "/Users/main/dev/trames/target/qa-followup-20261202/apple-bind-store-1",
+        "--cpus",
+        "1",
+        "--max-instructions",
+        "1000000000",
+        "/Users/main/dev/trames/tests/fixtures/bin/unix-bind-signal"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "stdout": "unix-bind-signal binds=400 signals=404 eintr=0\n"
+    },
+    {
+      "cpus": 4,
+      "argv": [
+        "/Users/main/dev/trames/target/release/trames-run",
+        "--storage",
+        "/Users/main/dev/trames/target/qa-followup-20261202/apple-bind-store-4",
+        "--cpus",
+        "4",
+        "--max-instructions",
+        "1000000000",
+        "/Users/main/dev/trames/tests/fixtures/bin/unix-bind-signal"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "stdout": "unix-bind-signal binds=400 signals=271 eintr=0\n"
+    }
+  ],
+  "linux_serial": [
+    {
+      "name": "clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "-p",
+        "trames-vfs",
+        "-p",
+        "trames-vulkan",
+        "-p",
+        "trames-jit",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 51.024023325997405,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    },
+    {
+      "name": "jit-tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "-p",
+        "trames-jit",
+        "--features",
+        "native-aarch64",
+        "--release",
+        "--locked",
+        "--offline",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 15.5482307219645,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    },
+    {
+      "name": "fuse-bind",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "-p",
+        "trames-vfs",
+        "--release",
+        "--locked",
+        "--offline",
+        "--lib",
+        "socket_bind_"
+      ],
+      "exit_code": 0,
+      "seconds": 90.83190505800303,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    },
+    {
+      "name": "interpreter-build",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "trames-cli",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 138.90591306902934,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    },
+    {
+      "name": "bind-build",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/busybox-build/musl/bin/musl-gcc",
+        "-static",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "tests/fixtures/unix-bind-signal.c",
+        "-o",
+        "tests/fixtures/bin/unix-bind-signal"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06726790004177019,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    },
+    {
+      "name": "interpreter-bind",
+      "argv": [
+        "python3",
+        "tests/integration/unix-bind-signal.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11686203896533698,
+      "inputs": {
+        "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+        "runtime/crates/trames-jit/src/pinned_tests.rs": "49ded5801d9c569e17968ddffe49e65585eec5520be799af4acf8dfa2a586133",
+        "runtime/crates/trames-jit/examples/cpu-boundary.rs": "1693d69a7653b019c8a05be37f4c5f0c8542982b58f49d39af5f527235219d4b",
+        "runtime/crates/trames-vulkan/examples/lifecycle.rs": "25bd63dcaaad886cb8b24b7d9a0dd207e8495ae66fa616731bbf5cb6eba75a18",
+        "tests/integration/unix-bind-signal.py": "4a3651da32db6c91771d2f76556241f921c95b313e0d36c4853502970250ecf2",
+        "tests/fixtures/unix-bind-signal.c": "fdc11f8496e74d3d5f756e4989db4296eb9a29dd07ca9b97e9fee53089110603"
+      }
+    }
+  ],
+  "containerd": [
+    {
+      "name": "native",
+      "argv": [
+        "sudo",
+        "-n",
+        "python3",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/run.py",
+        "--backend",
+        "native",
+        "--bundle",
+        "/tmp/trames-qa-20261201/services/trames-services-bundle",
+        "--manifest",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/services.json",
+        "--case",
+        "containerd.shim-startup",
+        "--output",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/native",
+        "--native-container",
+        "/usr/bin/systemd-nspawn"
+      ],
+      "exit_code": 0,
+      "seconds": 1.5222469219588675,
+      "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5"
+    },
+    {
+      "name": "smccc-1",
+      "argv": [
+        "sudo",
+        "-n",
+        "python3",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/run.py",
+        "--backend",
+        "kvm",
+        "--bundle",
+        "/tmp/trames-qa-20261201/services/trames-services-bundle",
+        "--manifest",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/services.json",
+        "--case",
+        "containerd.shim-startup",
+        "--output",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/smccc-1",
+        "--runner",
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "--receipt",
+        "/mnt/trames-output/qa-followup-20261202/kvm/build.json",
+        "--reference",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/native",
+        "--transport",
+        "smccc",
+        "--cpus",
+        "1",
+        "--filesystem",
+        "store",
+        "--network",
+        "outbound"
+      ],
+      "exit_code": 0,
+      "seconds": 19.963788526016288,
+      "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5"
+    },
+    {
+      "name": "smccc-4",
+      "argv": [
+        "sudo",
+        "-n",
+        "python3",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/run.py",
+        "--backend",
+        "kvm",
+        "--bundle",
+        "/tmp/trames-qa-20261201/services/trames-services-bundle",
+        "--manifest",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/services.json",
+        "--case",
+        "containerd.shim-startup",
+        "--output",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/smccc-4",
+        "--runner",
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "--receipt",
+        "/mnt/trames-output/qa-followup-20261202/kvm/build.json",
+        "--reference",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/native",
+        "--transport",
+        "smccc",
+        "--cpus",
+        "4",
+        "--filesystem",
+        "store",
+        "--network",
+        "outbound"
+      ],
+      "exit_code": 0,
+      "seconds": 22.212498578999657,
+      "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5"
+    },
+    {
+      "name": "mmio-1",
+      "argv": [
+        "sudo",
+        "-n",
+        "python3",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/run.py",
+        "--backend",
+        "kvm",
+        "--bundle",
+        "/tmp/trames-qa-20261201/services/trames-services-bundle",
+        "--manifest",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/services.json",
+        "--case",
+        "containerd.shim-startup",
+        "--output",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/mmio-1",
+        "--runner",
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "--receipt",
+        "/mnt/trames-output/qa-followup-20261202/kvm/build.json",
+        "--reference",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/native",
+        "--transport",
+        "mmio",
+        "--cpus",
+        "1",
+        "--filesystem",
+        "store",
+        "--network",
+        "outbound"
+      ],
+      "exit_code": 0,
+      "seconds": 22.82858952099923,
+      "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5"
+    },
+    {
+      "name": "mmio-4",
+      "argv": [
+        "sudo",
+        "-n",
+        "python3",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/run.py",
+        "--backend",
+        "kvm",
+        "--bundle",
+        "/tmp/trames-qa-20261201/services/trames-services-bundle",
+        "--manifest",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/harness/services.json",
+        "--case",
+        "containerd.shim-startup",
+        "--output",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/mmio-4",
+        "--runner",
+        "/mnt/trames-output/qa-followup-20261202/kvm/trames",
+        "--receipt",
+        "/mnt/trames-output/qa-followup-20261202/kvm/build.json",
+        "--reference",
+        "/mnt/trames-output/qa-followup-20261202/containerd-corrected/native",
+        "--transport",
+        "mmio",
+        "--cpus",
+        "4",
+        "--filesystem",
+        "store",
+        "--network",
+        "outbound"
+      ],
+      "exit_code": 0,
+      "seconds": 23.518023255979642,
+      "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5"
+    }
+  ],
+  "linux_other": [
+    {
+      "name": "musl-toolchain",
+      "argv": [
+        "bash",
+        "scripts/build-busybox.sh",
+        "--toolchain-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.008109777991194278
+    },
+    {
+      "name": "musl-cli",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "trames-cli",
+        "--target",
+        "aarch64-unknown-linux-musl",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 213.95380240795203
+    },
+    {
+      "name": "icmp-build",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/busybox-build/musl/bin/musl-gcc",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-static",
+        "tests/fixtures/direct-network.c",
+        "-o",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17042855703039095
+    },
+    {
+      "name": "native-icmp4",
+      "argv": [
+        "sudo",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03304422402288765
+    },
+    {
+      "name": "interpreter-icmp4-1",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/release/trames-run",
+        "--memory",
+        "--cpus",
+        "1",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12018102902220562
+    },
+    {
+      "name": "interpreter-icmp4-4",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/release/trames-run",
+        "--memory",
+        "--cpus",
+        "4",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03335080901160836
+    },
+    {
+      "name": "native-icmp6",
+      "argv": [
+        "sudo",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp6"
+      ],
+      "exit_code": 0,
+      "seconds": 0.023264821036718786
+    },
+    {
+      "name": "interpreter-icmp6-1",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/release/trames-run",
+        "--memory",
+        "--cpus",
+        "1",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp6"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03356068499851972
+    },
+    {
+      "name": "interpreter-icmp6-4",
+      "argv": [
+        "/mnt/trames-output/release-qa-20261201/sources/ipad/target/release/trames-run",
+        "--memory",
+        "--cpus",
+        "4",
+        "/mnt/trames-output/qa-followup-20261202/linux/direct-network",
+        "icmp6"
+      ],
+      "exit_code": 0,
+      "seconds": 0.033768143970519304
+    },
+    {
+      "name": "vulkan-lifecycle",
+      "argv": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "trames-vulkan",
+        "--example",
+        "lifecycle",
+        "--",
+        "tests/fixtures/bin/vulkan-compute.spv",
+        "tests/fixtures/bin/vulkan-render.vert.spv",
+        "tests/fixtures/bin/vulkan-render.frag.spv"
+      ],
+      "exit_code": 0,
+      "seconds": 12.374349325022195
+    },
+    {
+      "name": "jit-cpu-boundary",
+      "argv": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "trames-jit",
+        "--features",
+        "native-aarch64",
+        "--example",
+        "cpu-boundary"
+      ],
+      "exit_code": 0,
+      "seconds": 5.7724600020446815
+    },
+    {
+      "name": "allocator",
+      "argv": [
+        "python3",
+        "tests/integration/allocator.py"
+      ],
+      "exit_code": 0,
+      "seconds": 3.1866074840072542
+    },
+    {
+      "name": "allocator-owned-page",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "trames-accel",
+        "--lib",
+        "allocator::tests::original_enframe_and_atomic_free_share_guest_headers_and_masks"
+      ],
+      "exit_code": 0,
+      "seconds": 12.385848134988919
+    },
+    {
+      "name": "vfs-namespace-ipc",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "runtime/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "trames-vfs",
+        "--lib",
+        "namespace_work::"
+      ],
+      "exit_code": 0,
+      "seconds": 98.72534655203344
+    }
+  ],
+  "native_shutdown_strict_control": {
+    "argv": [
+      "sudo",
+      "-n",
+      "python3",
+      "/mnt/trames-source/runtime/tests/acceptance/run.py",
+      "--backend",
+      "native",
+      "--bundle",
+      "/tmp/trames-qa-20261201/services/trames-services-bundle",
+      "--manifest",
+      "/mnt/trames-output/qa-followup-20261202/native-shutdown/manifest.json",
+      "--native-container",
+      "/usr/bin/systemd-nspawn",
+      "--output",
+      "/mnt/trames-output/qa-followup-20261202/native-shutdown/run"
+    ],
+    "exit_code": 0,
+    "seconds": 35.67103732499527
+  },
+  "binaries": {
+    "kvm": {
+      "binary_sha256": "857ab45c7ce3c8911cad3fe3aee6f496ec12c92a3ee19d66033b29a806b491fc",
+      "command": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked",
+        "--offline"
+      ],
+      "flags": {
+        "CARGO_INCREMENTAL": "0"
+      },
+      "sources": {
+        "product": "0106b150ae58cb6fcd2dec03cb3954e4d13939a8ae9d58269679b7c64f43770f",
+        "runtime": "abda6b6ae11baf4cc254c7ad1470a8d8bebd09a6e53f4caa9e5f31eead9b2e97"
+      },
+      "toolchain": "rustc 1.101.0-nightly (4ebd25825 2026-10-15)\nbinary: rustc\ncommit-hash: 4ebd258257737d5b7635c116fa7d281627a7e937\ncommit-date: 2026-10-15\nhost: aarch64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.4\n"
+    },
+    "apple_interpreter_sha256": "446a0d76c351eea33706e48ad888d1c2c4444abb0ccfe9348d27259059a8f5fa",
+    "fixture_sha256": "e45d3ddb5ccc107177f67335d5507e23d84977272b8849760bd37122783ece93"
+  },
+  "superseded_attempts": [
+    "Linux overlapping snapshot restore: source changed while final controller still used it; excluded, all affected final checks rerun serially with source hashes.",
+    "KVM --transport CLI errors: zero test execution, corrected to TRAMES_KVM_TRANSPORT.",
+    "KVM empty /tmp/rootfs setup errors: corrected minimal static-program rootfs.",
+    "Apple zero-match FUSE filter: excluded, actual socket_bind_ cases rerun.",
+    "iOS missing SDK in default CommandLineTools: corrected DEVELOPER_DIR.",
+    "musl --version is not a supported CLI flag: actual guest execution passed.",
+    "containerd strict Shutdown EOF: retained; fixture corrected to verified upstream ErrClosed contract, with clean original PID exit and protocol negative tests."
+  ],
+  "remaining": [
+    "Linux code-server JIT handshake remains parked; KVM integrated terminal unresolved.",
+    "KVM gVisor four timeout cases and IO completion-order assertion.",
+    "glibc benchmark original 120s timeout.",
+    "Performance threshold warnings and six unqualified build performance comparisons.",
+    "Android and complete physical-device matrix not run."
+  ],
+  "receipts": [
+    {
+      "path": "qa-followup-20261202/apple__bind-kvm-store-before.log.gz",
+      "source": "target/qa-followup-20261202/bind-kvm-store-before.log",
+      "source_sha256": "025e6a160e57258e826f91cc31c48e2e581110391fce4d4f5295e41383a9317e",
+      "sha256": "5f120d2a2a57b3c41c5ba856116b96381df4748b372af599f762e4ac21f47027"
+    },
+    {
+      "path": "qa-followup-20261202/apple__acceptance-harness-final.log.gz",
+      "source": "target/qa-followup-20261202/acceptance-harness-final.log",
+      "source_sha256": "c83151c792c3c85b6aac8dd0d44789c3d30c9b3c9a387dd8fedcb1f12e4cc962",
+      "sha256": "c4746d9a7da5bfd8523c9e2ebd294e6a6157346fa50f7221451a879d68e73130"
+    },
+    {
+      "path": "qa-followup-20261202/apple__kvm-bind-corrected.py.gz",
+      "source": "target/qa-followup-20261202/kvm-bind-corrected.py",
+      "source_sha256": "08bc7938f72e63625ad04171339db92bdf571bf33d6ad2f0e68ce7b934d1d154",
+      "sha256": "2da1fab7fc96e803fc0d2dd552dd8fb140d3bbd16262395721e59d3477a12583"
+    },
+    {
+      "path": "qa-followup-20261202/apple__bind-kvm-before.log.gz",
+      "source": "target/qa-followup-20261202/bind-kvm-before.log",
+      "source_sha256": "87221a6e9419102b73ab537a5f346a0819843a4503ca2da0da39bcf43d5ddff9",
+      "sha256": "ca9a33ec9f3b9f38adfc4aff23d3dd2e20a2352661274bc9a2beeb8fc2189d6d"
+    },
+    {
+      "path": "qa-followup-20261202/apple__native-shutdown-control.py.gz",
+      "source": "target/qa-followup-20261202/native-shutdown-control.py",
+      "source_sha256": "b7c1676b094c8435e67946a75612f9eada3831451b70ad7076cfff5025e81be5",
+      "sha256": "6b92eeeb5c66f54e4b8a2d2a4d50ee7d4666fc204a2dfac711874c4411328735"
+    },
+    {
+      "path": "qa-followup-20261202/apple__kvm-driver.log.gz",
+      "source": "target/qa-followup-20261202/kvm-driver.log",
+      "source_sha256": "0c8b6946218d1bfcc4eeec07f31d4f6c1844af44dbc4a8f080ed3eeb461fa331",
+      "sha256": "bc33959b5bb0544da8a595a8fdd2c09043d534dfae0ab77dfc28520ca421cead"
+    },
+    {
+      "path": "qa-followup-20261202/apple__acceptance-harness.log.gz",
+      "source": "target/qa-followup-20261202/acceptance-harness.log",
+      "source_sha256": "d947934b37a6dd3479be094873dc9f84184f9dfa3c84a7429625e92989921278",
+      "sha256": "5f45e5eef76230d8225b6720fcf0b79eb6203b7d3893e08c08284d82aaa33338"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-clippy.log.gz",
+      "source": "target/qa-followup-20261202/apple-clippy.log",
+      "source_sha256": "6eff05054accfaf6bae321bd68073077ce3d310672e2838c21fd6f96d758725c",
+      "sha256": "08195b44b8300969d7b0f388ae6b0e20a55879f59a02f87a14458f40b6440dcf"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-fuse-bind.log.gz",
+      "source": "target/qa-followup-20261202/apple-fuse-bind.log",
+      "source_sha256": "3fe047a488a0c476e6b643ae77284e6ebb2c7e8af104728154320a6e1c312666",
+      "sha256": "fcf87cb4776b722852c010b51ea00113ed00c3168fc401b4fedd6cbe1b0060ec"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-4.stdout.gz",
+      "source": "target/qa-followup-20261202/apple-bind-4.stdout",
+      "source_sha256": "264f652993034dbf47c9f0618ad75159e5f84b4cbbb8d503c31496f59d5a70b1",
+      "sha256": "53b4f44b7e207423ec371ebb008a78029a8f599ad758c50708135fca40d595a6"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-final-driver.log.gz",
+      "source": "target/qa-followup-20261202/linux-final-driver.log",
+      "source_sha256": "19fa07abc3d62bbee0a6a6968f93130c8e0817b1e44102c6e4eb5f55b291440b",
+      "sha256": "12836536c7c96508414e4894859ccc71346414417ad904912f44df07bea7f6cb"
+    },
+    {
+      "path": "qa-followup-20261202/apple__local-ci-final.log.gz",
+      "source": "target/qa-followup-20261202/local-ci-final.log",
+      "source_sha256": "177ce44551abb403dd88429dec0bed85b576f4d5a7b1a5b2b1a5cdee3212dbff",
+      "sha256": "3e94fbedb4860cb33057f117eb6f57fc60f073ff8248323bd2f8c3a41d117244"
+    },
+    {
+      "path": "qa-followup-20261202/apple__local-ci.log.gz",
+      "source": "target/qa-followup-20261202/local-ci.log",
+      "source_sha256": "e0d5c9bc20d9d191b430045f2b474700d52101dbefebcf694371009f20e5308e",
+      "sha256": "91ec43df00cc4e8464a18e59a49070e6ade42dfddd9e2491b7f48c3c81803487"
+    },
+    {
+      "path": "qa-followup-20261202/apple__format-only-audit.json.gz",
+      "source": "target/qa-followup-20261202/format-only-audit.json",
+      "source_sha256": "7f7c1b5b6c6c1ca8d7c1fbba59aa602b366d2e1e33401cda12d3cbccded51f1b",
+      "sha256": "e9a9fb0326f8306766de5037fd7a1048d9f6853da78f1fc75bb70ce0ca8c493e"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-4.stderr.gz",
+      "source": "target/qa-followup-20261202/apple-bind-4.stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/apple__containerd-corrected-driver.log.gz",
+      "source": "target/qa-followup-20261202/containerd-corrected-driver.log",
+      "source_sha256": "6157c0a6a39d0465edf387ea23b028206d861319eb9e35cee4db01138a86363e",
+      "sha256": "d351a93653edd70c09e1ff94d4b9160658bca9366fca5ca0c2b765d0a160e9de"
+    },
+    {
+      "path": "qa-followup-20261202/apple__bind-store-before-driver.log.gz",
+      "source": "target/qa-followup-20261202/bind-store-before-driver.log",
+      "source_sha256": "c4932a668a84ebbe6fc114b8d9c6f3dbcbb5c927aef275d9aa4c8cc4b680c024",
+      "sha256": "452e77658515890fd5243291747aea5479399be6cf4da64453708045415d6c67"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-after.log.gz",
+      "source": "target/qa-followup-20261202/apple-bind-after.log",
+      "source_sha256": "283a5a89ecde7788d9b94c06d99a7ad796c963c31b19cda794b70c3998e84eae",
+      "sha256": "c4353cbf8147eb7675b46155a259851888cad2104a23927500f8199539118d28"
+    },
+    {
+      "path": "qa-followup-20261202/apple__project-layout.log.gz",
+      "source": "target/qa-followup-20261202/project-layout.log",
+      "source_sha256": "447b0b426fe24b947ee4883adb0ca9e920e8825fa7920a1941bdd48ddfb4b247",
+      "sha256": "57ea02c959225e3c5081b839d000b08ca9b91c6f38d1d58378c434d9255ee2a1"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-serial-driver.log.gz",
+      "source": "target/qa-followup-20261202/linux-serial-driver.log",
+      "source_sha256": "1182bf2c160878982714e53e02516275ca11fc669248249e84d92dd7b78bf508",
+      "sha256": "b15c89aa2eb4d2b0b5c0269ecfa81ad96575a6e445d420e3bc2a63e2f1985512"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-checks.py.gz",
+      "source": "target/qa-followup-20261202/linux-checks.py",
+      "source_sha256": "8390f30efc3718c3dc46cdf3323b6be26571c773012c18b8a7289230227a29c6",
+      "sha256": "834e2adab396d99d81506543350ede45b1c7214c3a0efa9630518023cc7d08cb"
+    },
+    {
+      "path": "qa-followup-20261202/apple__kvm-bind-corrected-driver.log.gz",
+      "source": "target/qa-followup-20261202/kvm-bind-corrected-driver.log",
+      "source_sha256": "23eb94c4d9be7192d316b85b026e0b779fa6bf51f8d9f99de4b227beeb1d5227",
+      "sha256": "7e18ebf4b9b0e1f8a803f236b7c3ed12d9ef5ae84268d2d6f1a6af1062164f37"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-driver.log.gz",
+      "source": "target/qa-followup-20261202/linux-driver.log",
+      "source_sha256": "17e7000cd226c5e62e1a40f8f1b5676553c88cbff1422dbf26694e62017f93d8",
+      "sha256": "ecf7a05b289d45f06b203fdb741a31160dda796d6c3d906b43d9b9987c1a355c"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-interpreter-build.log.gz",
+      "source": "target/qa-followup-20261202/apple-interpreter-build.log",
+      "source_sha256": "348b0581a57af051e59dd850980b00e05b623459fae5cc23952d13aa86e1e05f",
+      "sha256": "a11becf6a393041ce4004191b7e42ad8ace56bde7e1df1971e48347c617bef1c"
+    },
+    {
+      "path": "qa-followup-20261202/apple__musl-cli-execute.log.gz",
+      "source": "target/qa-followup-20261202/musl-cli-execute.log",
+      "source_sha256": "dc41a2260697821af36463bbda7e5b71103b78034a5eef47b25211866bd4b908",
+      "sha256": "a18afb538ce9bcfe2425580598e8c21a759c64f1ebe50d646337262d05c89982"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-before.log.gz",
+      "source": "target/qa-followup-20261202/apple-bind-before.log",
+      "source_sha256": "a2912c54adf694bcdf0867f257246d0d5602f679cdab437896f39a3af7bff1f4",
+      "sha256": "9640d8604d57ae085a1d132c3f76a46c5f64935789858216d6cc9abfacd24b2a"
+    },
+    {
+      "path": "qa-followup-20261202/apple__containerd-corrected.py.gz",
+      "source": "target/qa-followup-20261202/containerd-corrected.py",
+      "source_sha256": "ad6606450935c3994f7bc29fa26aef372e7149a6dbf62871ea2d726a08f3c4fb",
+      "sha256": "d727db3c411ab2a03ccf94035b8d3768c962a7fcd1d517da2abf70baf63e43db"
+    },
+    {
+      "path": "qa-followup-20261202/apple__musl-cli-smoke.log.gz",
+      "source": "target/qa-followup-20261202/musl-cli-smoke.log",
+      "source_sha256": "c81e1995a3d8cde1ef691307195ce43977544e7411fad1a1492409da0af24abd",
+      "sha256": "0d9c943d3322fba215d68c8548b39b2e2ac306c9c3494f9490653fa70360929b"
+    },
+    {
+      "path": "qa-followup-20261202/apple__bind-kvm-store-before-2.log.gz",
+      "source": "target/qa-followup-20261202/bind-kvm-store-before-2.log",
+      "source_sha256": "435d1452cd63f71ff7f138d97177166e56dd52eb71e9348853651327bd784c80",
+      "sha256": "8491402f0d861b701cb06bae66de901cf611c6ed5329a7be18346c422766f9ac"
+    },
+    {
+      "path": "qa-followup-20261202/apple__bind-kvm-before-2.log.gz",
+      "source": "target/qa-followup-20261202/bind-kvm-before-2.log",
+      "source_sha256": "ff2ff0b5616f98fff7ba112fbe7e9196d3bd04bd94059dde774750fe4d433449",
+      "sha256": "14bfc368844c7386023851b718f80082f31113b0776c39e0073823ac1bc3efee"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-1.stderr.gz",
+      "source": "target/qa-followup-20261202/apple-bind-1.stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-results.json.gz",
+      "source": "target/qa-followup-20261202/apple-bind-results.json",
+      "source_sha256": "917b90879b5804df080dac615b9d7d341ecffee1bbfa835ff3ee759aba7935dd",
+      "sha256": "d2669d18c766a529de470d4f2da9ab6463b56253a428412be7b875026892e09e"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-fuse-namespace.log.gz",
+      "source": "target/qa-followup-20261202/apple-fuse-namespace.log",
+      "source_sha256": "07d04ecf8fd82b1b41d469efeb2eeaab36a66e0c9218234b38b23fbb0dcd79ee",
+      "sha256": "6115c29b555dab76b6ee5b319ee6fde333381cd12b79d7aab2fa1cc34bb9b442"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-final-checks.py.gz",
+      "source": "target/qa-followup-20261202/linux-final-checks.py",
+      "source_sha256": "ad5b47249a1d4fe412429ac14576a70857095032f0c2d1b2ccea5bc1f2c56b58",
+      "sha256": "f1f5cc2bfbffc4cb15502557d58093c4bd5861cdc9748edfa98c8a9b4a1b3b0b"
+    },
+    {
+      "path": "qa-followup-20261202/apple__apple-bind-1.stdout.gz",
+      "source": "target/qa-followup-20261202/apple-bind-1.stdout",
+      "source_sha256": "f72a934f3172c5a5c4ece20ff87eaa87a15d8c58176f3b44944e45f724d13eef",
+      "sha256": "ac5de99965bbc5a7536b357269bbf495d670d6bf5e84fe65ac1dd0c1c94932d7"
+    },
+    {
+      "path": "qa-followup-20261202/apple__bind-live-before-driver.log.gz",
+      "source": "target/qa-followup-20261202/bind-live-before-driver.log",
+      "source_sha256": "c4946f5dc8c29fc167f9636cbdb4ac1aaf801e544de5b015945245e70f93eca5",
+      "sha256": "2f0f032847ffbf5a5fa3839e99daa9976660a1c750532ba14ba1a4f54a199509"
+    },
+    {
+      "path": "qa-followup-20261202/apple__runtime-fmt.log.gz",
+      "source": "target/qa-followup-20261202/runtime-fmt.log",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/apple__ios-check-sdk.log.gz",
+      "source": "target/qa-followup-20261202/ios-check-sdk.log",
+      "source_sha256": "b3bb6c79826d2f7ef928adcfd390938903cb89d8dffdbd61c8bbd65cafb66a34",
+      "sha256": "dbc24a605432acdcfee5e48ea9916ad0998d7ff7d2321b18c7a4561097eefb82"
+    },
+    {
+      "path": "qa-followup-20261202/apple__project-layout-final.log.gz",
+      "source": "target/qa-followup-20261202/project-layout-final.log",
+      "source_sha256": "d506fc573dfe474b235f5ffe0f590d90c75b517722124bfd33fbddc6a7ff7903",
+      "sha256": "7338fde134c6ad8b671e51c2c432c51fa7cc3d1ef09c5ecf435778506dd1a3a9"
+    },
+    {
+      "path": "qa-followup-20261202/apple__kvm-checks.py.gz",
+      "source": "target/qa-followup-20261202/kvm-checks.py",
+      "source_sha256": "00d33cb98700486dd156b9bf85bda291ad92645d67bd7768192a34bda2f5d677",
+      "sha256": "4b88dc5364b5154f49d66f4205cfb4c5441d3b930feb4ff0b12896331e0167f4"
+    },
+    {
+      "path": "qa-followup-20261202/apple__ios-check.log.gz",
+      "source": "target/qa-followup-20261202/ios-check.log",
+      "source_sha256": "04b7f39ec995ed6a4857e16adfac70a42b4bcbc5ff0b65bcbf06a63facbb620b",
+      "sha256": "0ed07b4325307a85940f8abb01d5577461b22111729e25a11184e38814bb6070"
+    },
+    {
+      "path": "qa-followup-20261202/apple__native-shutdown-driver.log.gz",
+      "source": "target/qa-followup-20261202/native-shutdown-driver.log",
+      "source_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "sha256": "89ed3b723e0e40d8957a2df55fcb04d57b6d95fa665c5fe67b098df7f29694ae"
+    },
+    {
+      "path": "qa-followup-20261202/apple__product-fmt.log.gz",
+      "source": "target/qa-followup-20261202/product-fmt.log",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/apple__acceptance-harness-fixed.log.gz",
+      "source": "target/qa-followup-20261202/acceptance-harness-fixed.log",
+      "source_sha256": "49e48c873a07d12fbd7adb0649872a2ca8d25f59a5d9376181a5329915eb5481",
+      "sha256": "1fbfbed47ad7a004a1f2e67e026b233e220dadb288825c20db6aa4672d50f43b"
+    },
+    {
+      "path": "qa-followup-20261202/linux__bind-kvm-store-before.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/bind-kvm-store-before.log",
+      "source_sha256": "c6adb9c16e9a2ea1b020f42e848f797e775eba0ccc3e318ff055d2efc500c05b",
+      "sha256": "82e7987aa3975ddf0a986d27e37d4f16b7451fd0ad57ab846a31c1b41e26d851"
+    },
+    {
+      "path": "qa-followup-20261202/linux__native-icmp6.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/native-icmp6.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux__native-icmp4.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/native-icmp4.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux__bind-kvm-before.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/bind-kvm-before.log",
+      "source_sha256": "d3b0f050a04eef9cd16d196066380edaa63d67062443d4d305e27549ba584480",
+      "sha256": "f90be810498f887fdd8f1bf2ddbfe141144cd622b31d13e56dc90056fada020c"
+    },
+    {
+      "path": "qa-followup-20261202/linux__musl-toolchain.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/musl-toolchain.log",
+      "source_sha256": "2c91250b683db11e3cd7e12e156108b53ca120cde62d49e0bedd17d9ba686e8f",
+      "sha256": "0508f0717074eba7e12de62d50c01cc3496856253e576fc8e89c8ef19903358b"
+    },
+    {
+      "path": "qa-followup-20261202/linux__bind-native-before.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/bind-native-before.log",
+      "source_sha256": "3266d7a33bd05acf263ad9654461122c15937c0b0d402b8cc04026d49c4b2baa",
+      "sha256": "52746cbcd6f2899e340a545569d4fd3f8e31753022201db6314af5d09868cb44"
+    },
+    {
+      "path": "qa-followup-20261202/linux__icmp-build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/icmp-build.log",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/linux__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/results.json",
+      "source_sha256": "31046ee47e9479d24dae5cb523954038e344d6b99d2bfa878dc1dddb086c6ff5",
+      "sha256": "b6d272ec7db862c64a00589fcbf0782f4e2b1f7ec3335b15f725e7705bdf2c84"
+    },
+    {
+      "path": "qa-followup-20261202/linux__vulkan-lifecycle.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/vulkan-lifecycle.log",
+      "source_sha256": "0e561731ea41a59fa453bc44e3e537cfda7028074e0f625c0883ca25203828a2",
+      "sha256": "295cfaa1264badc0c88ac55e5574836f27da99841fff3b5b02d8d9d6e3af88de"
+    },
+    {
+      "path": "qa-followup-20261202/linux__allocator.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/allocator.log",
+      "source_sha256": "296e23b85154ffbed3daebe970d761e451088daca57befd4a4586f765a5d9897",
+      "sha256": "1ce8c2ac4444d2b6854f6c863ba12fa1a1f51234bbaf4f990ce15b3169f3ae8a"
+    },
+    {
+      "path": "qa-followup-20261202/linux__jit-cpu-boundary.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/jit-cpu-boundary.log",
+      "source_sha256": "1e42a417340de995bc9949b0676939017578762bedc7ca711fb6c4c5762f457b",
+      "sha256": "0178553f907533b5866eb503b919fd93019105b380b71aa0d3711869dffe7459"
+    },
+    {
+      "path": "qa-followup-20261202/linux__inputs.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/inputs.json",
+      "source_sha256": "9540a3138d25a5f2f1783defe35e6a0f8f84f33c2d649a52938249f9796cf51b",
+      "sha256": "8cee8d862bba51a5b7e0b9fce34b2b24271beacb883cfcf7e81525455bc1e0af"
+    },
+    {
+      "path": "qa-followup-20261202/linux__musl-cli.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/musl-cli.log",
+      "source_sha256": "392fb489dc91ab758dcd810aa686820ea9061aea3ee8b3318debb258413f89ee",
+      "sha256": "648d2b7d6689dafdb16176878943e363fd84c80fdd4f923b41c9a32a64988ba9"
+    },
+    {
+      "path": "qa-followup-20261202/linux__interpreter-icmp6-4.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/interpreter-icmp6-4.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux__interpreter-icmp4-4.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/interpreter-icmp4-4.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux__interpreter-icmp4-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/interpreter-icmp4-1.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux__vfs-namespace-ipc.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/vfs-namespace-ipc.log",
+      "source_sha256": "fc93b58c82d36068a9380b11aca478178c108fc820c07f376152f325e54b4009",
+      "sha256": "9d02e106df67801dce4055819ef7b585a8e77825750517faecd4823ba9364d62"
+    },
+    {
+      "path": "qa-followup-20261202/linux__restored.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/restored.json",
+      "source_sha256": "b1ad8aa4925c8ba95b1c6e4f9f6ad90178de92d5c900f4dcd2397cacde6457f0",
+      "sha256": "2ef8a449b388dee6f115fc0ce5fe1e711474ae884c4dc20cd853b3a7f45672d3"
+    },
+    {
+      "path": "qa-followup-20261202/linux__allocator-owned-page.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/allocator-owned-page.log",
+      "source_sha256": "bd0dcb6482f972d734105614065a06f70bbcf8a80f3ac12b73793cd4bff035f1",
+      "sha256": "71023555f69e8926eb1e9615e08919f8b77edb2445341b5c2a517b8e0d9405e5"
+    },
+    {
+      "path": "qa-followup-20261202/linux__interpreter-icmp6-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux/interpreter-icmp6-1.log",
+      "source_sha256": "b3c3c0840b489002ef8da292c7ed0c20108b3b9b5b319513496efafc693a15f8",
+      "sha256": "7804b44db8f8665df123619e40d76ba1d1763675c1e0b2cf837607b986967ac0"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__jit-tests.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/jit-tests.log",
+      "source_sha256": "d8621b213aa616703d668c989d9f510ae24809bab6083f90eff8db9f4d8e70fb",
+      "sha256": "48dffb822dfe3b7ed5971e1c520cae79958cd9a0316b44051a7973170231a016"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/results.json",
+      "source_sha256": "e34d6456c61bb55ce256afba484120f75c800fe0e1d53b168e2a2b317d334857",
+      "sha256": "a57ac2217ceaa737883d3981baf39de7848bfc585bbb06163b354e44ab5e3a1a"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__interpreter-bind.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/interpreter-bind.log",
+      "source_sha256": "f3167c01d6db2bb6fbcd05a2af72a7450b7d2874edada3810fbd83466e4e60c0",
+      "sha256": "71764ff7d27e0c5411ec7099d8bcedecc5971c207a90f82fc3be6fd55fac5bc6"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__clippy.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/clippy.log",
+      "source_sha256": "92a19de219e0776de012c59cfd503194c5d38ccf9f49afb3b85839d2ecfb665c",
+      "sha256": "c6620be96ef391c134c2bc3d220b37e9f3f8ce10bcfa1c3910b643c213eca12c"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__fuse-bind.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/fuse-bind.log",
+      "source_sha256": "37e13621da9c8a7e3c0fb5728c932079b4f3fc380d81f70c299ccbbad6026391",
+      "sha256": "59999408b8418e5626fe675bb10f59eba2c0441ac845efcf3271160841ca8355"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__interpreter-build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/interpreter-build.log",
+      "source_sha256": "cbf395379fc9a2ace2fb44507f081c8e03d3a4419405943c05f215098999c849",
+      "sha256": "8afa838be5fa57f2d670634377a9630343f8eeead40d140521ad16d915f6ff0b"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__bind-build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/bind-build.log",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/linux-overlap-diagnostic__restored.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-final/restored.json",
+      "source_sha256": "fa5830758855090415851e950b4bda6bc63a8f4b605ca4041a4ba4d9cf6698fd",
+      "sha256": "9c9e53fa20abf6eb8dbbf12b309f273f54f7c1a25d5bea5e82ea0d028a3bc494"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__jit-tests.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/jit-tests.log",
+      "source_sha256": "6a089fdd954a6e828fa2bf523f3ce46c7612bc30f8809197d91b42e4e82d671b",
+      "sha256": "fd0a98ebb9688380ce92dcd38891d81c1a10d087084af1469140b1bcd26d744c"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/results.json",
+      "source_sha256": "4679c80d1602145d09251a2042cd5aba72e3ed8f0e44dbc9d64cc00568bb9f59",
+      "sha256": "883e2e812783e144d70f63e406f35a94e0f15251d0ff9812042c818bf2a49f24"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__interpreter-bind.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/interpreter-bind.log",
+      "source_sha256": "ceb8b55f6413ce1424fb9e0fee7bf84ec4093e5d21ae4ddb3b561a6520b22aee",
+      "sha256": "50894228dfc17ebe0932132c85b51db3f3ec5f75bd5d4238284adb088555c12c"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__clippy.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/clippy.log",
+      "source_sha256": "ac5905fb9f46f71b98755086241d6751202fa8ddc07907ad9d329d48123e87a3",
+      "sha256": "1ce1bd737feb5daf2c51b1cc503e8c2f3caf2cd803af9a7e6f0581c6f211495c"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__fuse-bind.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/fuse-bind.log",
+      "source_sha256": "9d8b1d057e64ac238ea02e33be61722acab6ae4c2693d1756c2896965b8cdc70",
+      "sha256": "60a245ec8c99caa55dcfd69de638edae4427ce9bec2581cd76f015614e60baee"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__interpreter-build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/interpreter-build.log",
+      "source_sha256": "f4a36ba054945084d3c0e77149647b59270ed6b204d63d94b09ac212af8fb835",
+      "sha256": "f974569f70901d3eef4c56bb00f738885ee8c3399c6d84a6d523a130f24e4385"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__bind-build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/bind-build.log",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/linux-serial__restored.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/linux-serial/restored.json",
+      "source_sha256": "fa5830758855090415851e950b4bda6bc63a8f4b605ca4041a4ba4d9cf6698fd",
+      "sha256": "9c9e53fa20abf6eb8dbbf12b309f273f54f7c1a25d5bea5e82ea0d028a3bc494"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-4-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-4-0.log",
+      "source_sha256": "f39c47aadf01f9add54c99247c6f8e3008323829ce294a00fecacda23c8a55da",
+      "sha256": "4b0cada11d93391a6c76558c8a61db09c005526543470a659b38853484ceee8c"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-1-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-1-1.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-4-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-4-1.log",
+      "source_sha256": "96e5e4a853033c19ccb3d76013b893d0a4863941727740c5e64fc3253c02b208",
+      "sha256": "0918aec8d939c628f31f038ce241889b19829b39bcd7f5221315a64fe1a6e071"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-4-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-4-0.log",
+      "source_sha256": "96e5e4a853033c19ccb3d76013b893d0a4863941727740c5e64fc3253c02b208",
+      "sha256": "0918aec8d939c628f31f038ce241889b19829b39bcd7f5221315a64fe1a6e071"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-1-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-1-0.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-4-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-4-1.log",
+      "source_sha256": "2532bf746039ede95f0858c33186a8c9cabe9a5b451f1a04ac40001239213076",
+      "sha256": "5a84f081d0f8b92b083bd400b27614aed389fc140bea27035142079b44f21c0e"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-1-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-1-2.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-4-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-4-2.log",
+      "source_sha256": "16dc239d5b46cd5cd1d3c272afd97a838b787e84549dd755c16681ad8247ee03",
+      "sha256": "4fece3e06509d2f32329264990ea47c9fdfd100644bca538a315417f01a882f5"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-4-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-4-2.log",
+      "source_sha256": "d8da1b936a579d6f350002894dfb6843eb3998aa18f1d054d4c7d6fed12e887f",
+      "sha256": "ff7dc3070022e624d8efa34b5f4715c8723b7aa66a25d7347efd72e4b9a04592"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__containerd.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd.log",
+      "source_sha256": "bfc7503e1f2c0d79c9c661f55399339362132090c58b1b7ce0fff03f50c3d0d3",
+      "sha256": "939253164ec79ed8815be009afe4683d6d865416cd08dca89a388a23392c5ea2"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/results.json",
+      "source_sha256": "1a14afa1c9cd9b1eed8de5eac3a6b3b9af91aad72270a7052fc7a6a8e0a0e489",
+      "sha256": "b23d2364c2fc86b4253fefc24a19954b2cbb7c54c65783e7b64f675a12edb0bc"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-4-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-4-0.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-1-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-1-0.log",
+      "source_sha256": "6d68ad78e9f69bd3ae67454d75c7a08c8b298a338abaf6d2b9343708f6f45b85",
+      "sha256": "0cad7f76850f1ade1b6cf04a5240a7f0681995e8004e49be4e2c86f26043d3aa"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-1-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-1-1.log",
+      "source_sha256": "2532bf746039ede95f0858c33186a8c9cabe9a5b451f1a04ac40001239213076",
+      "sha256": "5a84f081d0f8b92b083bd400b27614aed389fc140bea27035142079b44f21c0e"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-1-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-1-0.log",
+      "source_sha256": "ca866249f98a351a04840636a632cf41a90dbf16e956e8637e3e4df8af77380a",
+      "sha256": "b9dcb0381eab8c687e9eee8b086d2476d3b6154fd87ae745e38d00281d116f36"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-1-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-1-1.log",
+      "source_sha256": "6d68ad78e9f69bd3ae67454d75c7a08c8b298a338abaf6d2b9343708f6f45b85",
+      "sha256": "0cad7f76850f1ade1b6cf04a5240a7f0681995e8004e49be4e2c86f26043d3aa"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-4-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-4-1.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-smccc-1-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-smccc-1-2.log",
+      "source_sha256": "0510243c93b5dd398def94fe0ea09d2836495051393a4a63c88a8c4e156af59a",
+      "sha256": "9402ca27dae161a994bd52efe8f15e5473df70422682c36328e732eb5efeea74"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-mmio-1-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-mmio-1-2.log",
+      "source_sha256": "a81e686dfed71b8da9e01829ed21de973bb6f2077141468a4cc5f4e1f01596d3",
+      "sha256": "ebf94196dd53e41384fb10ca8c0ead891d08f38eec4ae3c95d21aa19ca058a8b"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-mmio-4-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-mmio-4-2.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-corrected-results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-corrected-results.json",
+      "source_sha256": "6c70b8131a7b3608e5d1ffa29f6897c89c3b11638efe4314fec5ef4e7b13f541",
+      "sha256": "9b5a2e89cc520a22f37a0aacc837095893e91048a9df68c3378b0ab49e122de0"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-1-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-1-2.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-1-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-1-1.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-1-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-1-0.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-4-2.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-4-2.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-4-0.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-4-0.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__bind-smccc-4-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/bind-smccc-4-1.log",
+      "source_sha256": "f9fc5df4eb13322ce65c036af4dd6c505d00c81adb56327bf819be69bd1210d8",
+      "sha256": "e62eecb6d743ce85c28db238676840a8d77278fda5a23c3d2ecbe990430aa138"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__restored.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/restored.json",
+      "source_sha256": "4b6ee7a2edc0cf9e8a62646773fc63a36b7b7759cfd213a48efe9bd4851215bc",
+      "sha256": "30b0751db127fb9da6aa96440e028bf842ea8e37eb2f058794f3056c642acc74"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__build.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/build.json",
+      "source_sha256": "6e4b4f31ef72695877ae07524ea68da034cd88e3d2818fa55d71e8becaa91c5a",
+      "sha256": "179ba03b4078a0124ccf30597ca0dd33251039c781a5c69bfb6c548ee6ded1ba"
+    },
+    {
+      "path": "qa-followup-20261202/kvm__build.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/build.log",
+      "source_sha256": "3dea7e46fd49fc3a8212f33719ea03bf7dbd98994f02dd27e90d50fe4f6a710a",
+      "sha256": "52757b06aebeebe36a012e5abc4f556dd689372bf1cd07df47e83a397f822fb9"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__manifest.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/manifest.json",
+      "source_sha256": "9b252eeac51f82b7bed0dfcb39251f68367a8e06544ff1c884a89a993688dc02",
+      "sha256": "7ee9eabbcacc233dc0eb9cc3f133923092776897d7153e74bd587bd68fc32ab2"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__build.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/build.json",
+      "source_sha256": "6e4b4f31ef72695877ae07524ea68da034cd88e3d2818fa55d71e8becaa91c5a",
+      "sha256": "179ba03b4078a0124ccf30597ca0dd33251039c781a5c69bfb6c548ee6ded1ba"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/plan.json",
+      "source_sha256": "c1d10ed0de0bf68c5be0d265e83cf8956ec5c6cd798881c194c075748e1e3b15",
+      "sha256": "361375c447747d2db75f38d460bac640101b4b2fb8b0f3d99e739e7da337d4c9"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/results.json",
+      "source_sha256": "188bba2f13f4a38fdbe8e081d7e2b38d3331d75a3bef3adc316fe026b2121d88",
+      "sha256": "a0859e4028fb42e72aff957b4111738bc98cd5f6f5c17d6f2c621585fca9a4d2"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/cases/containerd.shim-startup/result.json",
+      "source_sha256": "e3241edd5f7ab4991d3e2e6e875a9795748f31882801c65a8e67fbf20c7a2368",
+      "sha256": "1bcd7ec69127dce8bf156f805a90b0f824bb98a72072d8f76e6c4d0f08f84cb0"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/cases/containerd.shim-startup/stderr",
+      "source_sha256": "11867a74ec28a5925102117b5ec83b27a4426eaf16ebaed5efafdfc06d995ff2",
+      "sha256": "4e669806928b9980c8de23f4d5b1e95461684fddb16683f8abad8be5bd9e5a62"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-4__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-4/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "39c2949b7f515064f946e6505779b7643fd7def159efa8226f9ddcd66ff60850",
+      "sha256": "f8e29bc4035cef2c391296bc1d5cfe6f9bc5d18809ecf5f8703d3dcdf8f04671"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/plan.json",
+      "source_sha256": "a9e6a11d178544d156ff950bc5408cbaa48c94f1b3a73dfd4621d5884ec7cdf2",
+      "sha256": "2b3c4d3b1bd331fbe8394afe79aa8322b9df8ab1830857e053bace066814fad8"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/results.json",
+      "source_sha256": "7d3df3e9d6914c25727697ba2df7edf08e02c3783d6bc4d999590586d9902005",
+      "sha256": "f91cc2915b9e937e4500da63c80d2f846ce376b140f215da75d9fecca47dd9b3"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/cases/containerd.shim-startup/result.json",
+      "source_sha256": "8abfdae90e8fc1fe7bfeafa9297fd8fd0abf79b005d54a2d1478be73fa5172c9",
+      "sha256": "89f2246dbe31a22aad3fec5885af8bd142aa5039a70e4a53a528f278a3ef6bb9"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-1__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-1/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "5c0695357e6deb298d77931b8e7e6e29f25d1873733d22dd6be3b5caf92cd74d",
+      "sha256": "f50f1aeebdcd9e42aefacdc31df6767971ee2fcc4f28194082633eeb176a7feb"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/plan.json",
+      "source_sha256": "e765634a79c90fe12e70f1a4decb596ac45b37bdca922f99bad1feec534a9cb9",
+      "sha256": "38bfa42836daf8e816111c0894fe9b828e841802b5c1cebc6bf5eb76070b4fd7"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/results.json",
+      "source_sha256": "e595db1632a3da38ccf2a07d0a6f5f5eefb80484e6d2fc52da79246238542c33",
+      "sha256": "16b99109138f81922e470b7e7fb5a20d7df742ea7de31b8f344b0bc76b65088c"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/cases/containerd.shim-startup/result.json",
+      "source_sha256": "528edc9b6374b6208d518d899715032edf7d91cefbf92a9733318de7c924c976",
+      "sha256": "1daa703f1c420b69522c9a0a910ead2832d14b15f8c0fa7b84d0d3f2be7a04a4"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__native__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/native/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "a736918ff408bd970cb8ead82c4ffd384a7e7f2e17348078e97d04d225c2d628",
+      "sha256": "743ee82723ed3509d06bd26b59c2f7a3a33de18f5d505ce992ae52bf0dba5d4c"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/plan.json",
+      "source_sha256": "f240cf72d71866e79b084102d0255b71ed379e4abbbf2f7bdebe5d5c866df50f",
+      "sha256": "1db9d415c661be04139c5516cf9b5f2cf41d0d83c8f7a5be669fd1eb75b27b56"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/results.json",
+      "source_sha256": "f7e585dd4116f5132dcf4e6e947fad8f4202b8940b95f8928e431c997bbb4e7f",
+      "sha256": "a0404ccd7899cbbe7f10495721575e9b0789fb5260009c8943dc282ff21a0822"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/cases/containerd.shim-startup/result.json",
+      "source_sha256": "f3b5829bd1e2126ec05080c223848dbeb0a16558db5e43b1d3a9b88905892148",
+      "sha256": "86b1601a8b5d59d4c1a249319d54e902c8397d7564efaa3c4df36b02e523b074"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-mmio-1__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-mmio-1/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "cf7eaa953cd3a209f17ab19b21eb497a1bd8046755fc44bfa95b03cb3427308f",
+      "sha256": "c8a575a82e2466bea57ae739ca33ebadd9631d2377dc41d60c2c259a2d854470"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__harness__services.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/harness/services.json",
+      "source_sha256": "9b252eeac51f82b7bed0dfcb39251f68367a8e06544ff1c884a89a993688dc02",
+      "sha256": "7ee9eabbcacc233dc0eb9cc3f133923092776897d7153e74bd587bd68fc32ab2"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__harness__cli.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/harness/cli.json",
+      "source_sha256": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+      "sha256": "c0a099c5096038210f3223970210d0d2f8f822cc0c13938ce0f82457e46cffb5"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__harness__network.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/harness/network.json",
+      "source_sha256": "e226cd45d1ccadb811e2dade48c096a7bcd97e78ff217bb83496c0d169b0c5f2",
+      "sha256": "8923806f6750a1c8be31373cb46ec6da0446026aa49b1b406342a784e0926e8f"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/plan.json",
+      "source_sha256": "9a4452d77160427ecc3fc256d9c54496dad209d08046085d9783f2ba839b057a",
+      "sha256": "5d29311419f4db0d25cf6842ac2489427e7ffbf5c92c91ca2d7c2ad05831050d"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/results.json",
+      "source_sha256": "3eaf6011de3ca050cc8500eda03d74dc4f609f22beb21a8f24835e5986796198",
+      "sha256": "b5913e4241b16819405d97fd1de3d00fc6e99f73c56be92335f2bcc49b8a8079"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/cases/containerd.shim-startup/result.json",
+      "source_sha256": "6ffc4d40e2aa378f1ef9f94ec37902c2c2d5fd90c8008dbf9cb8a3756a63e51f",
+      "sha256": "8c21ce80e8c33166b5ab6a13233b5918bf441a92aa38b9ca08830a842596022c"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__kvm-smccc-4__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/kvm-smccc-4/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "23f526fa27597a6f8f1a87c788b43b59388f85fd63e20b7654993475811e7d5c",
+      "sha256": "54aa95b85a0ff7c485b82857c4a2859c6241e8a0da88b81765720d06c479c73b"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-original__report__summary.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/kvm/containerd/report/summary.json",
+      "source_sha256": "3c0f09e5be113eb31a236995af604b6e97c46687da6ac471b27bfd8161f7c2da",
+      "sha256": "cb5acf1b0f6287995b0ab0769311a21a9c61a67620ce3ef2de5504d9335333bb"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__harness-tests.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/harness-tests.log",
+      "source_sha256": "008e4fbf09e4e565f0c72886a7580d6576f95dabe57d0a5a61ebeff11a0f0984",
+      "sha256": "d8f35b0d3ffaa17282ffba4ef75edc8672c8567901d10ddbb14b53ac63210bb7"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/results.json",
+      "source_sha256": "39c17a38ff089729deaf991ac97fa39a49d12ad37bd4425d4bdfe7df4c89f90f",
+      "sha256": "c983526b8a76953830c12e6dbc835e80d301f53ef743524544e0bbf44a780bb7"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/plan.json",
+      "source_sha256": "445afbcfc3df8c11603333195ec92888f448404aeeede0929590ed7c9af1eca1",
+      "sha256": "b2579c861223c5a19932424936d7673026d614402c8e787840767fb5e4770311"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/results.json",
+      "source_sha256": "a5197df29f79b0ee8af5acc6e6d41207821063f0b5fb88afaf88f9aa1858566b",
+      "sha256": "dfd2146dd4d6e54233a4fcfacdf07b10fd0818bfc357c1320868d8f6c2447296"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/cases/containerd.shim-startup/result.json",
+      "source_sha256": "b15ce967f2e3e51298107debcb3c081c50f2794157d10a53cd1d030d94c317b0",
+      "sha256": "ceb9397e241649eee31cec256e17d54945026a748c2f0c048d7fb065526587db"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-1__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-1/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "ee7f99ecb40411a03325b598bee89030b14f41ca89b0c4d9119f48d8def11630",
+      "sha256": "2d2bbea3c54f6a602a95e133054ef8ea0300a104e9156f0ce3f35594a703d0fb"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/plan.json",
+      "source_sha256": "9c61fcb91cc155d5f36bc44ec78d802f72661b5a5f3c1854c3839574de5d9d03",
+      "sha256": "996c669df04124f4547f1a6317cbf4cec05b5f6c97be739877221d92796224e8"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/results.json",
+      "source_sha256": "b57d25d3a10cd43f376f7d784b003ea8233b86e4c207aac58d17cc279c72016f",
+      "sha256": "a09fda723af61a7d44928e621ad5d35a06c0097943af0cd8b2d4f3bc7d933be6"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/cases/containerd.shim-startup/result.json",
+      "source_sha256": "2aa489490f14c7c0f83a6cd8d5395cf6dbe6e7d085cf7cadf9c0ff037bf10862",
+      "sha256": "38cd2afbff6fe020a56d404c3510355a510c8c7101859406182a9168a5ea5857"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__native__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/native/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "981fd79a176c98a78ce11a4a130984a44d9d3490c6b62faf05a92c3986814530",
+      "sha256": "b7ccaf4b4daa82767c451ecdd4d03b7d120c95445c31a9e5c2e9dd58f340fb2d"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/plan.json",
+      "source_sha256": "fcd32b613be30b7d367fc0ad437adf112d5be30014fb85d363a291bfacdcca67",
+      "sha256": "7accacd74bfd7b8875af79f146c7694ad04503d61f8628c77ad112b8b17765ac"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/results.json",
+      "source_sha256": "ad7dbad3e24d1be6cf815af189520e1ec790832c268f9bce385ceab42b5a6e34",
+      "sha256": "71d51ed4bd7b33f85e1ae3630334af3f22b111b20ad9ad5652cb10ccac27b5a9"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/cases/containerd.shim-startup/result.json",
+      "source_sha256": "78e42fe5d9ce9afcccb2474724f800110903e087cd2af26479eadd1381854e21",
+      "sha256": "27ae36cb1ae779fa406671527bac44e63387e389070844ea9d4516bb31e08236"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-1__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-1/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "5fb54b70cda4ec72751ba54123419c6d1bb488327b1e57d9a0b8926c3f6efc91",
+      "sha256": "fdd179e35d7df2cb1b8445048a4812f9488ec4dbd07be9b9fafaa0625d8008db"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__harness__services.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/harness/services.json",
+      "source_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5",
+      "sha256": "2d873f5106ddffcb0b576347b301fcb7e561d1ddff9fb7f798714d44279433ba"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__harness__cli.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/harness/cli.json",
+      "source_sha256": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+      "sha256": "c0a099c5096038210f3223970210d0d2f8f822cc0c13938ce0f82457e46cffb5"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__harness__network.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/harness/network.json",
+      "source_sha256": "e226cd45d1ccadb811e2dade48c096a7bcd97e78ff217bb83496c0d169b0c5f2",
+      "sha256": "8923806f6750a1c8be31373cb46ec6da0446026aa49b1b406342a784e0926e8f"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/plan.json",
+      "source_sha256": "957c5f7ffc18f47e26607518b57b164fbf79d7dd32a3be20590b802b0bbd8079",
+      "sha256": "ae94cf7aae63ad8bdab689b9d32b5cf369f9f685db3bf5c386c88071d5ee1df0"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/results.json",
+      "source_sha256": "352d6f0927f955eeb085db6cbc2d0ca898dbb5e4581f007c973f7bb5053d0982",
+      "sha256": "0c406cc66225345f9b5eb944fee9dbea3b302a97ed9cf6116d7a4d261fed43a1"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/cases/containerd.shim-startup/result.json",
+      "source_sha256": "3fc828ba262a61bd79028afee69f95026928f09c476478ff1a38366354e8a442",
+      "sha256": "a33c478e8aa6aecda692d2eb9af4e06b37ff4f301c29ba5e3cd0f295e2d0fbbd"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__smccc-4__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/smccc-4/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "7d8dc9d47008d01a01dfa790b9fab9f9a8c2923efb5a696209e745ac45a64131",
+      "sha256": "2fffceb2de3c9d8246ecc512db59f41d378797f13c0ef84c62ab99f1f30835f0"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/plan.json",
+      "source_sha256": "37e1967879b012bbbfd7d253a475dc8742f43c9ca4ebcc90b07e2ed8ef10591b",
+      "sha256": "75e5812df507d4d9a3863441a87894bbb5e7d61a4f8edb94a3e06c1bb3cc8498"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/results.json",
+      "source_sha256": "4ca6101cf1e9b765d3f731a5cf85b845f61a9a7f01780ebc32d6371cc5dc4814",
+      "sha256": "ad756166d4a6280d4ad508c43efab9f7137a7de4fb8ca889332bdb79e3ea3add"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/cases/containerd.shim-startup/result.json",
+      "source_sha256": "a739faf0e2f66de7f4523d024b27125140f8efdf1fe8a54eef5e8ccbd806d977",
+      "sha256": "682e9b77add0c2c6a88a8644f39757ec158d3ceca0647985d8608bea053be15b"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/containerd-corrected__mmio-4__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/containerd-corrected/mmio-4/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "2d640719b021cb6c40cc44ada86e4dc5b135b7731305bc67f7bb17bf1568e585",
+      "sha256": "f14a13a1d7556862fe99bb8780f1db75f4608038750adc3bb8c3e23044e3a202"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/result.json",
+      "source_sha256": "35b60130dc97cf6981fe9b87cd6cae030a882df2aaaa741d78022328c0b9389c",
+      "sha256": "e5f03fc0fc0aaca22bfc6762339b68379ed998d2e948993d79789ebe9121f23b"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__manifest.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/manifest.json",
+      "source_sha256": "dc964dba8a9ef007721e40c5f9279f6ec315bc4b9205a857e96534887f3e27bb",
+      "sha256": "9097d817aefebb8934efd5fde8b39667d05065738a3e388ca7758927be4849e2"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__driver.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/driver.log",
+      "source_sha256": "02b71b5cb50822e9ece620a158087b3d55559e873082cb415d0b10cb492360b9",
+      "sha256": "19127ef75df750c55247872195c102dbd485eb5656bf292cd21a1b90af2d5ef6"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__plan.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/plan.json",
+      "source_sha256": "03f98b9bc3ff7c55668846f9bd5daad68d4940a2aafcb448cdf0b58bdc0f6147",
+      "sha256": "67bb3ce5b3fe56761ba91bc84b81177f202ffaf4594428e95251c2122db68838"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__results.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/results.json",
+      "source_sha256": "ec0e8b8d7d2752e2548493eeb213649f04aa5624b43c6e68bdff731db2c62510",
+      "sha256": "b70789d3f8b9ffb3c354555e41630ebe4bb48e543417e1578588f50732ce6b99"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__cases__containerd.shim-startup__result.json.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/cases/containerd.shim-startup/result.json",
+      "source_sha256": "ff5bd7ad0a8ce683d84ac4fc56a034bf0606c8d5eab2b7576870c6d30beb4d9b",
+      "sha256": "8e1edb76ae4b9aeb744169a291de9aed7e33e900a495b381b3c938bb3f2efe01"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__cases__containerd.shim-startup__stdout.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/cases/containerd.shim-startup/stdout",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__cases__containerd.shim-startup__stderr.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/cases/containerd.shim-startup/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "qa-followup-20261202/native-shutdown__run__cases__containerd.shim-startup__diagnostics__work__shim-startup.log.gz",
+      "source": "target/local-ci/io/qa-followup-20261202/native-shutdown/run/cases/containerd.shim-startup/diagnostics/work/shim-startup.log",
+      "source_sha256": "01c17eb345841ea0b96cbfdcfaac425368f48330e2fdb3c9033a609cb7db7603",
+      "sha256": "eb8ea11407e1707cc6ffac9cde02d8a5589b485a769b9843fa8a329ede4b7b72"
+    },
+    {
+      "path": "qa-followup-20261202/apple__product-pin-commits.json.gz",
+      "source": "target/qa-followup-20261202/product-pin-commits.json",
+      "source_sha256": "e7050e7443334509c84a36a495c257b9c327f6d3b18df769dde701e5f9c024db",
+      "sha256": "b9d7926fb704ffbe9585f143b32b5d946885bcaf731cee572f09eff37fec1dba"
+    },
+    {
+      "path": "qa-followup-20261202/apple__ipad-boundaries.log.gz",
+      "source": "target/qa-followup-20261202/ipad-boundaries.log",
+      "source_sha256": "100b27d7d19bd4215a05fae493837614d1fb681a28ac8b6744297d24aa3a211b",
+      "sha256": "fa943a80c86b493e694a291d2bb04a873963b6edaed41f9a5261cbb9d46328d0"
+    },
+    {
+      "path": "qa-followup-20261202/apple__mac-boundaries.log.gz",
+      "source": "target/qa-followup-20261202/mac-boundaries.log",
+      "source_sha256": "83b5e8d212e7b55d47835abaac99fecc9c84fa179df37b3849bae131d240502e",
+      "sha256": "a357dd6c5d64f90cfc2a9aa85e8a1e2da69c01f01d73587b3a72f8f3fad3a9f9"
+    },
+    {
+      "path": "qa-followup-20261202/apple__linux-boundaries.log.gz",
+      "source": "target/qa-followup-20261202/linux-boundaries.log",
+      "source_sha256": "b71b11fa6fc0f897baf195f659c2e7e1d75fd4100c179db5e8b4f58444189ad6",
+      "sha256": "b7def343c1313e44eed1afdb68d59e1744bd582be6948bc7b991450e2b7f0d19"
+    },
+    {
+      "path": "qa-followup-20261202/apple__acceptance-harness-final.log.gz",
+      "source": "target/qa-followup-20261202/acceptance-harness-final.log",
+      "source_sha256": "c83151c792c3c85b6aac8dd0d44789c3d30c9b3c9a387dd8fedcb1f12e4cc962",
+      "sha256": "c4746d9a7da5bfd8523c9e2ebd294e6a6157346fa50f7221451a879d68e73130"
+    }
+  ],
+  "product_pins": [
+    {
+      "repository": "trames-mac",
+      "commit": "769cbb3af13fd48bca3398bb19ecfb24e11d27a8",
+      "runtime": "3588b119121b00d74c6102dbf64c154fbec04e27"
+    },
+    {
+      "repository": "trames-linux",
+      "commit": "a8b0f20a2d09568f5a005733f8caaa329d6f9769",
+      "runtime": "3588b119121b00d74c6102dbf64c154fbec04e27"
+    },
+    {
+      "repository": "trames-android",
+      "commit": "93fe293640cc94650bf4b8b05c63b22936dc3376",
+      "runtime": "3588b119121b00d74c6102dbf64c154fbec04e27"
+    }
+  ],
+  "ipad_runtime_pin": "3588b119121b00d74c6102dbf64c154fbec04e27",
+  "android_validation": "pin-only; Android SDK/APK/device matrix excluded by owner",
+  "cache_policy": "Reused existing Apple target and Linux linux-target; no new Cargo target directories."
+}

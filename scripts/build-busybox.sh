@@ -35,8 +35,6 @@ fetch() (
     return 1
 )
 fetch musl-1.2.5.tar.gz https://musl.libc.org/releases/musl-1.2.5.tar.gz a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4
-fetch busybox-1.37.0.tar.bz2 https://www.busybox.net/downloads/busybox-1.37.0.tar.bz2 3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4 \
-    https://sources.buildroot.net/busybox/busybox-1.37.0.tar.bz2
 if [[ ! -x "$workspace/musl/bin/musl-gcc" ]]; then
     tar -xf "$downloads/musl-1.2.5.tar.gz" -C "$workspace"
     (
@@ -46,6 +44,11 @@ if [[ ! -x "$workspace/musl/bin/musl-gcc" ]]; then
         make install
     )
 fi
+if [[ "${1:-}" == --toolchain-only ]]; then
+    exit 0
+fi
+fetch busybox-1.37.0.tar.bz2 https://www.busybox.net/downloads/busybox-1.37.0.tar.bz2 3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4 \
+    https://sources.buildroot.net/busybox/busybox-1.37.0.tar.bz2
 if [[ ! -d "$workspace/busybox-1.37.0" ]]; then
     tar -xf "$downloads/busybox-1.37.0.tar.bz2" -C "$workspace"
 fi

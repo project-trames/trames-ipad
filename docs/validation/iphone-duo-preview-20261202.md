@@ -92,3 +92,24 @@ Additional local receipts:
 
 This is a simulator interface preview, not a new Runtime or release acceptance
 run. Shared Rust sources were not changed by this work.
+
+## Manual preview handoff after Home-area feedback
+
+The final shortcut row is hosted inside the app and follows the keyboard layout
+guide. Only portrait iPhones reserve the bottom Home gesture region; wide phones
+and iPads keep the row at the bottom. The row has no additional gray background,
+and wide phones keep a small leading inset. Tapping the terminal restores the
+system keyboard after the app has hidden it. Keyboard visibility uses the frame's
+intersection with the app window, because an offscreen keyboard can retain a
+nonzero reported height. New corner APIs are compiler-gated so older SDKs retain
+the existing safe-area implementation.
+
+The owner then requested no further agent-run tests or interface inspection.
+The pending test run was stopped. The latest revision compiled successfully and
+was installed and launched on the iPhone and Duo preview devices. The owner
+accepted this adaptation checkpoint; no further agent-run UI checks or tests were
+performed. Simulator hardware-keyboard settings can suppress the software
+keyboard independently of app focus.
+
+At the owner's request, extra simulator devices were removed, retaining the
+existing Trames iPhone 18 Pro preview. Duo SDKs and simulator runtimes were kept.

@@ -6,9 +6,9 @@ import UIKit
 /// changes that can precede this controller's notification registration.
 /// SwiftUI keyboard avoidance stays disabled to avoid applying the inset twice.
 struct WorkspaceKeyboardContainer:UIViewControllerRepresentable {
-    let workspace:WorkspaceModel
+    @ObservedObject var workspace:WorkspaceModel
     func makeUIViewController(context:Context)->WorkspaceKeyboardController { WorkspaceKeyboardController(workspace:workspace) }
-    func updateUIViewController(_ controller:WorkspaceKeyboardController,context:Context) {}
+    func updateUIViewController(_ controller:WorkspaceKeyboardController,context:Context) {controller.updateShortcutBar()}
     func sizeThatFits(_ proposal:ProposedViewSize,uiViewController:WorkspaceKeyboardController,context:Context)->CGSize? {
         guard let width=proposal.width,let height=proposal.height else {return nil}
         return CGSize(width:max(0,width),height:max(0,height))
@@ -28,6 +28,10 @@ final class WorkspaceKeyboardController:UIViewController {
     private let workspace:WorkspaceModel
     private let content:UIHostingController<WorkspaceHostedContent>
     private var keyboardObservers:[NSObjectProtocol]=[]
+    private let shortcutHost=UIView()
+    private var shortcutHeight:NSLayoutConstraint!
+    private var shortcutBottomLimit:NSLayoutConstraint!
+    private var shortcutBar:TerminalKeyboardAccessory?
     init(workspace:WorkspaceModel) {
         self.workspace=workspace
         content=UIHostingController(rootView:WorkspaceHostedContent(workspace:workspace))
@@ -51,20 +55,63 @@ final class WorkspaceKeyboardController:UIViewController {
         keyboard.followsUndockedKeyboard=false
         keyboard.usesBottomSafeArea=true
         let foreground:UILayoutGuide
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             foreground=view.layoutGuide(for:.margins(cornerAdaptation:.vertical))
         } else {foreground=view.safeAreaLayoutGuide}
-        let keyboardBottom=child.bottomAnchor.constraint(equalTo:keyboard.topAnchor)
+        #else
+        foreground=view.safeAreaLayoutGuide
+        #endif
+        shortcutHost.translatesAutoresizingMaskIntoConstraints=false
+        shortcutHost.clipsToBounds=true
+        shortcutHost.backgroundColor = .clear
+        view.addSubview(shortcutHost)
+        shortcutHeight=shortcutHost.heightAnchor.constraint(equalToConstant:0)
+        shortcutBottomLimit=shortcutHost.bottomAnchor.constraint(lessThanOrEqualTo:view.bottomAnchor)
+        let keyboardBottom=shortcutHost.bottomAnchor.constraint(equalTo:keyboard.topAnchor)
         keyboardBottom.priority = .init(999)
         NSLayoutConstraint.activate([
             child.topAnchor.constraint(equalTo:foreground.topAnchor),
             child.leadingAnchor.constraint(equalTo:foreground.leadingAnchor),
             child.trailingAnchor.constraint(equalTo:foreground.trailingAnchor),
-            child.bottomAnchor.constraint(lessThanOrEqualTo:foreground.bottomAnchor),
+            child.bottomAnchor.constraint(equalTo:shortcutHost.topAnchor),
+            shortcutHost.leadingAnchor.constraint(equalTo:foreground.leadingAnchor),
+            shortcutHost.trailingAnchor.constraint(equalTo:foreground.trailingAnchor),
+            shortcutBottomLimit,
+            shortcutHeight,
             keyboardBottom
         ])
         content.didMove(toParent:self)
         installKeyboardObservers()
+        updateShortcutBar()
+    }
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let narrowPhone=traitCollection.userInterfaceIdiom == .phone && view.bounds.width < view.bounds.height
+        view.keyboardLayoutGuide.usesBottomSafeArea=narrowPhone
+        shortcutBottomLimit.constant=narrowPhone ? -view.safeAreaInsets.bottom : 0
+    }
+    func updateShortcutBar() {
+        guard isViewLoaded else{return}
+        var next:TerminalKeyboardAccessory?
+        if !workspace.keyboardInputSuspended,let focused=workspace.layout.focused,
+           case .terminal=focused,workspace.isVisible(focused) {
+            next=workspace.session(for:focused)?.terminal.keyboardShortcutBar
+        }
+        guard shortcutBar !== next else{return}
+        shortcutBar?.removeFromSuperview()
+        shortcutBar=next
+        shortcutHost.isHidden=next==nil
+        shortcutHeight.constant=next?.intrinsicContentSize.height ?? 0
+        if let next {
+            next.frame=shortcutHost.bounds
+            next.autoresizingMask=[.flexibleWidth,.flexibleHeight]
+            shortcutHost.addSubview(next)
+        }
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        shortcutBar?.frame=shortcutHost.bounds
     }
     private func installKeyboardObservers() {
         let center=NotificationCenter.default
@@ -72,17 +119,23 @@ final class WorkspaceKeyboardController:UIViewController {
             MainActor.assumeIsolated { self?.updateKeyboardVisibility(from:note) }
         })
         keyboardObservers.append(center.addObserver(forName:UIResponder.keyboardWillHideNotification,object:nil,queue:.main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.workspace.keyboardVisible=false }
+            MainActor.assumeIsolated { self?.setKeyboardPresented(false) }
         })
     }
     private func updateKeyboardVisibility(from notification:Notification) {
         guard let endFrame=(notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
               let window=view.window else {
-            workspace.keyboardVisible=false
+            setKeyboardPresented(false)
             return
         }
         let localFrame=view.convert(endFrame,from:window.screen.coordinateSpace)
         let overlap=view.bounds.intersection(localFrame).height
-        workspace.keyboardVisible = overlap > 80
+        setKeyboardPresented(overlap > 80)
+    }
+    private func setKeyboardPresented(_ presented:Bool) {
+        workspace.keyboardVisible=presented
+        if let focused=workspace.layout.focused,case .terminal=focused {
+            workspace.session(for:focused)?.terminal.systemKeyboardPresented=presented
+        }
     }
 }

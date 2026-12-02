@@ -10,9 +10,8 @@ private final class TerminalKeyScrollView: UIScrollView {
     }
 }
 
-/// Vend one accessory view to UIKit. The original upstream row owns its key
-/// layout/actions; the surrounding view reserves the system resize corner and
-/// replaces unclear upstream controls with explicit terminal controls.
+/// A persistent shortcut row hosted inside the app, above both the system
+/// keyboard and the Home gesture region. SwiftTerm still owns the key actions.
 final class TerminalKeyboardAccessory: UIInputView {
     let accessory: TerminalAccessory
     private let keyScrollView = TerminalKeyScrollView()
@@ -20,7 +19,6 @@ final class TerminalKeyboardAccessory: UIInputView {
     static let keyboardDismissWidth:CGFloat = 44
     private weak var terminal: TerminalView?
     private let rowHeight: CGFloat
-    private var bottomClearance:CGFloat = 0
     private var notificationObservers: [NSObjectProtocol] = []
     private var boundsObserver: NSKeyValueObservation?
     private var layerBoundsObserver: NSKeyValueObservation?
@@ -37,7 +35,9 @@ final class TerminalKeyboardAccessory: UIInputView {
         self.accessory = accessory
         self.terminal = terminal
         rowHeight = max(44, accessory.bounds.height)
-        super.init(frame: CGRect(x: 0, y: 0, width: accessory.bounds.width, height: rowHeight), inputViewStyle: .keyboard)
+        super.init(frame: CGRect(x: 0, y: 0, width: accessory.bounds.width, height: rowHeight), inputViewStyle: .default)
+        backgroundColor = .clear
+        accessory.backgroundColor = .clear
         allowsSelfSizing = true
         accessory.allowsSelfSizing = false
         accessibilityIdentifier = "terminal-accessory"
@@ -81,9 +81,10 @@ final class TerminalKeyboardAccessory: UIInputView {
             UIResponder.keyboardWillShowNotification,
             UIResponder.keyboardDidShowNotification,
             UIResponder.keyboardDidChangeFrameNotification,
+            UIResponder.keyboardDidHideNotification,
         ] {
             notificationObservers.append(
-                center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                     MainActor.assumeIsolated {
                         self?.bindKeys()
                         self?.scheduleKeyBinding()
@@ -107,8 +108,7 @@ final class TerminalKeyboardAccessory: UIInputView {
             NotificationCenter.default.removeObserver(observer)
         }
     }
-    override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: rowHeight + bottomClearance) }
-
+    override var intrinsicContentSize:CGSize {CGSize(width:UIView.noIntrinsicMetric,height:rowHeight)}
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
         setNeedsLayout()
@@ -118,29 +118,15 @@ final class TerminalKeyboardAccessory: UIInputView {
     override func layoutSubviews() {
         super.layoutSubviews()
         var insets=safeAreaInsets
-        if let window=terminal?.window ?? window {
-            let frame=convert(bounds,to:window)
-            var rootInsets=window.safeAreaInsets
-            if #available(iOS 26.0, *) {
-                rootInsets=window.edgeInsets(for:.safeArea(cornerAdaptation:.vertical))
-            }
-            let safe=window.bounds.inset(by:rootInsets)
-            insets.left=max(insets.left,safe.minX-frame.minX)
-            insets.right=max(insets.right,frame.maxX-safe.maxX)
-            // The accessory lives in a separate keyboard window whose safe
-            // area can be zero. Use the terminal's app window for Home/corner
-            // clearance, and add it only when the row reaches that edge.
-            insets.bottom=max(0,min(rootInsets.bottom,frame.maxY-safe.maxY))
-        }
-        if #available(iOS 26.0, *) {
+        let widePhone=traitCollection.userInterfaceIdiom == .phone && (window?.bounds.width ?? bounds.width) > (window?.bounds.height ?? .greatestFiniteMagnitude)
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), !widePhone {
             let margins=edgeInsets(for:.margins(cornerAdaptation:.horizontal))
             insets.left=max(insets.left,margins.left)
             insets.right=max(insets.right,margins.right)
         }
-        if bottomClearance != insets.bottom {
-            bottomClearance=insets.bottom
-            invalidateIntrinsicContentSize()
-        }
+        #endif
+        if widePhone {insets.left=max(insets.left,8)}
         let right=bounds.width-insets.right-Self.trailingClearance
         dismissKeyboardButton.frame=CGRect(x:max(insets.left,right-Self.keyboardDismissWidth),y:0,width:Self.keyboardDismissWidth,height:rowHeight)
         keyScrollView.frame = CGRect(x: insets.left, y: 0, width: max(0, right - insets.left - Self.keyboardDismissWidth), height: rowHeight)

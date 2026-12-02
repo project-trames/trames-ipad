@@ -5,6 +5,18 @@ import SwiftTerm
 private final class CollapsedTerminalKeyboard:UIInputView {
     override var intrinsicContentSize:CGSize {CGSize(width:UIView.noIntrinsicMetric,height:0)}
 }
+private final class TerminalKeyboardTap:NSObject,UIGestureRecognizerDelegate {
+    weak var terminal:TerminalViewport?
+    init(_ terminal:TerminalViewport) {self.terminal=terminal}
+    @objc func tap(_ gesture:UITapGestureRecognizer) {
+        if gesture.state == .ended {terminal?.showSystemKeyboard()}
+    }
+    func gestureRecognizerShouldBegin(_ gestureRecognizer:UIGestureRecognizer)->Bool {
+        guard let terminal else{return false}
+        return terminal.systemKeyboardHidden || !terminal.systemKeyboardPresented || !terminal.isFirstResponder
+    }
+    func gestureRecognizer(_ gestureRecognizer:UIGestureRecognizer,shouldRecognizeSimultaneouslyWith otherGestureRecognizer:UIGestureRecognizer)->Bool {true}
+}
 
 /// Terminal columns fit the viewport; only scrollback needs a scrolling axis.
 final class TerminalViewport: TerminalView {
@@ -17,9 +29,19 @@ final class TerminalViewport: TerminalView {
     private var acceptsKeyboardFocus = true
     private var focusRevision: UInt64 = 0
     private var changingFocus = false
+    private var keyboardTap:TerminalKeyboardTap?
+    private(set) var keyboardShortcutBar:TerminalKeyboardAccessory?
+    var systemKeyboardPresented=false
     var systemKeyboardHidden:Bool {inputView is CollapsedTerminalKeyboard}
+    func showSystemKeyboard() {
+        guard keyboardIsVisible else{return}
+        if isFirstResponder {_=resignFirstResponder()}
+        inputView=nil
+        _=becomeFirstResponder()
+        reloadInputViews()
+    }
     func toggleSystemKeyboard() {
-        if inputView != nil {inputView=nil}
+        if inputView != nil || !systemKeyboardPresented {showSystemKeyboard();return}
         else {
             let collapsed=CollapsedTerminalKeyboard(frame:.zero,inputViewStyle:.keyboard)
             collapsed.allowsSelfSizing=true
@@ -91,7 +113,7 @@ final class TerminalViewport: TerminalView {
             keyboard.accessibilityIdentifier="terminal-extended-keyboard"
         }
         super.reloadInputViews()
-        (inputAccessoryView as? TerminalKeyboardAccessory)?.refreshKeyboardState()
+        keyboardShortcutBar?.refreshKeyboardState()
     }
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -120,8 +142,15 @@ final class TerminalViewport: TerminalView {
         if let accessory=inputAccessoryView as? TerminalAccessory {
             let wrapper=TerminalKeyboardAccessory(accessory:accessory,terminal:self)
             wrapper.onMouseReportingChanged={ [weak self] enabled in self?.showMouseModeToast(enabled:enabled) }
-            inputAccessoryView=wrapper
+            keyboardShortcutBar=wrapper
+            inputAccessoryView=nil
         }
+        let tap=TerminalKeyboardTap(self)
+        keyboardTap=tap
+        let recognizer=UITapGestureRecognizer(target:tap,action:#selector(TerminalKeyboardTap.tap(_:)))
+        recognizer.delegate=tap
+        recognizer.cancelsTouchesInView=false
+        addGestureRecognizer(recognizer)
         contentInsetAdjustmentBehavior = .never
         alwaysBounceHorizontal = false
         showsHorizontalScrollIndicator = false

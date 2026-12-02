@@ -5352,12 +5352,16 @@
     },
     {
       "id": "mac-docker-http",
-      "classification": "product-or-network-environment",
-      "status": "failed",
+      "classification": "acceptance-fixture-host-port-collision",
+      "status": "fixed-fixture-validated-pushed",
       "evidence": [
         "docker-diagnostics/stdout.log"
       ],
-      "detail": "Docker/runc/overlay2/image/network/container setup succeeded, published-port HTTP output remained empty after original retries; no speculative source fix during discovery"
+      "detail": "Docker/runc/overlay2/image/network/container setup succeeded, published-port HTTP output remained empty after original retries; no speculative source fix during discovery",
+      "original_status": "failed",
+      "original_classification": "product-or-network-environment",
+      "followup_receipt": "docker-published-port-20261202.json",
+      "resolution": "Fixed testport18080collidedwithhostTecho;automaticDockerportpassedMacandall5Linuxcohorts;Runtimeunchanged"
     },
     {
       "id": "linux-application-fixture",
@@ -6062,5 +6066,18 @@
     "Original bad executor flag/missing-input/overlapping-perf attempts retained and excluded explicitly.",
     "CI completed=false means not all steps passed in run-local-ci.py, not absent scheduled execution.",
     "Single existing Apple/Linux compiler cache, no extra worktree/compiler tree,20GiB free floor."
+  ],
+  "followups": [
+    {
+      "id": "docker-published-port",
+      "resolved": true,
+      "receipt": "docker-published-port-20261202.json",
+      "linux_fixture_commit": "a2983214d1a3360b4e195a5ee10c42e90071442b",
+      "effective_apple_applications": {
+        "passed": 24,
+        "failed": 0
+      },
+      "original_round_counts_and_logs_retained": true
+    }
   ]
 }

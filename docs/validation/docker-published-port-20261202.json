@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "completed_at": "2026-12-02T01:10:43.882713+00:00",
+  "resolved": true,
+  "classification": "acceptance-fixture-host-port-collision",
+  "original_status": "MacHVFDockerHTTPpublishedportFAIL",
+  "cause": "Fixed18080portwasalreadyownedbyTechoinhostnetworkmode. Containerlocalhost8080andcontainerIP8080returnHTTP200/http-payload;root127.0.0.1:18080returnsTechoDisplayHTTP404. curl--fail--silentmadehttp.actualempty.",
+  "fix": "Docker allocates publishedhostportwith-p0:8080;fixturequeriesactualHostPort,validatesit,andchecksoriginalHTTPpayloadthrough127.0.0.1. Originalrunc/overlay2/seccomp/exec/DNS/stop/daemonrestart/persistence/cleanupassertions unchanged.",
+  "runtime_changed": false,
+  "runtime_commit": "c9640616bc1a0048f164c44f39ef32bd26dd714b",
+  "linux_fixture_commit": "a2983214d1a3360b4e195a5ee10c42e90071442b",
+  "fixture_sha256": "dff2ba7cda2c023addae1c7564452479e2185dd2c9fed35dcd2cb63e2742a9f1",
+  "mac": {
+    "completed": true,
+    "passed": true,
+    "exit_code": 0,
+    "backend": "HVF",
+    "cpus": 4,
+    "runner_sha256": "f005c7b360307b1daecdfccb2d9f2f0371dae2494029badf108110d61a4bcaa2",
+    "runtime_commit": "c9640616bc1a0048f164c44f39ef32bd26dd714b",
+    "fixture_sha256": "dff2ba7cda2c023addae1c7564452479e2185dd2c9fed35dcd2cb63e2742a9f1",
+    "published_port": 49152,
+    "checks": {
+      "default_runc_overlay2": true,
+      "pid1_seccomp": true,
+      "published_http_body": true,
+      "exec_body": true,
+      "container_dns_http_body": true,
+      "graceful_stop_zero": true,
+      "daemon_restart": true,
+      "volume_persistence": true,
+      "full_cleanup": true
+    },
+    "evidence": "mac-result.log",
+    "original_collision_evidence": "diagnose.log",
+    "host_service": "TechoDisplay/1.0 on127.0.0.1:18080; hostnetworksharesnativeportsperdocs/architecture/network.md"
+  },
+  "linux": [
+    {
+      "lane": "native",
+      "status": "passed",
+      "seconds": 5.910595665045548,
+      "artifacts": {
+        "/work/docker.result": "91b6b23d9c82ad183317db7e9d98d6c8dabf7263d6a6f14d12699d924c53da85"
+      }
+    },
+    {
+      "lane": "kvm-smccc-1",
+      "status": "passed",
+      "seconds": 62.86409749195445,
+      "artifacts": {
+        "/work/docker.result": "91b6b23d9c82ad183317db7e9d98d6c8dabf7263d6a6f14d12699d924c53da85"
+      }
+    },
+    {
+      "lane": "kvm-smccc-4",
+      "status": "passed",
+      "seconds": 80.50402767100604,
+      "artifacts": {
+        "/work/docker.result": "91b6b23d9c82ad183317db7e9d98d6c8dabf7263d6a6f14d12699d924c53da85"
+      }
+    },
+    {
+      "lane": "kvm-mmio-1",
+      "status": "passed",
+      "seconds": 72.65796659700572,
+      "artifacts": {
+        "/work/docker.result": "91b6b23d9c82ad183317db7e9d98d6c8dabf7263d6a6f14d12699d924c53da85"
+      }
+    },
+    {
+      "lane": "kvm-mmio-4",
+      "status": "passed",
+      "seconds": 92.76052690198412,
+      "artifacts": {
+        "/work/docker.result": "91b6b23d9c82ad183317db7e9d98d6c8dabf7263d6a6f14d12699d924c53da85"
+      }
+    }
+  ],
+  "original_frozen_fixture_unchanged": true,
+  "current_effective_apple_application_counts": {
+    "passed": 24,
+    "failed": 0,
+    "scope": "original23passingcasesreused+fixedDockerfullcase;notanew24caserun"
+  },
+  "overall_release_gate_passed": false,
+  "evidence": [
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/native/results.json",
+      "sha256": "0ecdf09f164bc5f197d58a7c34b66d6261388bd7d57d4811fd1be7c288e77389",
+      "archive": "docker-published-port-20261202/native-results.json.gz",
+      "archive_sha256": "17ab09bc091265e8cea4e69c2909ea2e919754df702ca03b460ba7849cafc62e"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/native/plan.json",
+      "sha256": "1d33d1500d8e35649bc8a7d4cfa405be999cffafdf13a1be4d1201ae352c2519",
+      "archive": "docker-published-port-20261202/native-plan.json.gz",
+      "archive_sha256": "8a107a150daa1691846e9453c184cb1bc6a53d7a1b4ad88914582fb23802c89f"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/native/cases/docker.lifecycle/diagnostics/work/docker.log",
+      "sha256": "53b29b9dad127a49e0bf4c44357cfbf4c7fb4358898bbed43f74b70355bf94a6",
+      "archive": "docker-published-port-20261202/native-docker.log.gz",
+      "archive_sha256": "a8280eda170537dca87b17eb7689cf6f73d6d9ad60e6ca6f5ee5969e3990a54a"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-1/results.json",
+      "sha256": "47b1de0cc077923a7607ea30aaf08ff06e6a213eb1f8c9599937bbf73b553991",
+      "archive": "docker-published-port-20261202/kvm-smccc-1-results.json.gz",
+      "archive_sha256": "ae1482db9c3337fcaada793a6459c4ae8f42b8c9389a59cf07decd862ce5709e"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-1/plan.json",
+      "sha256": "4f49d096be41e906b0320aa3a89ecff5706701f1e6f153a0fbfd2c34bc88f00f",
+      "archive": "docker-published-port-20261202/kvm-smccc-1-plan.json.gz",
+      "archive_sha256": "c70ed0e0554f962f7af700a6e0d82eb056ce445659b1401dbda2e955a0a70333"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-1/cases/docker.lifecycle/diagnostics/work/docker.log",
+      "sha256": "6fc872421cb231bc54f4ca622d788989b76955585a971cd251fd952520175382",
+      "archive": "docker-published-port-20261202/kvm-smccc-1-docker.log.gz",
+      "archive_sha256": "53de0ed5f85b3f363afb14308331d4df1d351e9013857a9c62a0525807e57f65"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-4/results.json",
+      "sha256": "1a05ae541510908e28875e3316c75be329759a9fef5c8c8d2a3d9f7ac8bf0934",
+      "archive": "docker-published-port-20261202/kvm-smccc-4-results.json.gz",
+      "archive_sha256": "99893a57f3edfac63297c4275ab32bb0d539c7b68691e719d57fc9d41a0d8e90"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-4/plan.json",
+      "sha256": "b348a6592091dfd296f814b09154309c63f08b689b80dc1fdc02e998434446fb",
+      "archive": "docker-published-port-20261202/kvm-smccc-4-plan.json.gz",
+      "archive_sha256": "30bd59c1abc9a5c416073242fb5aee3b3021c72f1f272168dfdbcd2216593e78"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-smccc-4/cases/docker.lifecycle/diagnostics/work/docker.log",
+      "sha256": "0c1e44e0d43e59a1bf5a950b30a2fb82c53a9365266a12908feaf2ccb05d4f8a",
+      "archive": "docker-published-port-20261202/kvm-smccc-4-docker.log.gz",
+      "archive_sha256": "9a900cd37bec5e5fc6b726c619a868515f3ddbf3aadd7b7a6f5d4637c4250aec"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-1/results.json",
+      "sha256": "d197b64e70f0a74547e79150e42eed4850a4c4463bc00b34df2bdeff52e35c5f",
+      "archive": "docker-published-port-20261202/kvm-mmio-1-results.json.gz",
+      "archive_sha256": "99f5620b2964ab9b2e82b5b9987626b8013d02f16e5a0a78fe4eb3cca8f6cf3a"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-1/plan.json",
+      "sha256": "a110a173df6873cd76c14a5f11cce9f32a21e95fdc13cfcb62dac3d968383544",
+      "archive": "docker-published-port-20261202/kvm-mmio-1-plan.json.gz",
+      "archive_sha256": "34cd8a137baa14a3f814d24b92402cc893d4cad7abc23b5c521ea2f2fc3198f4"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-1/cases/docker.lifecycle/diagnostics/work/docker.log",
+      "sha256": "144fb79009f1a458ad54cc5bfdef16a0181a7d64e272497cb8c8c9e61f9752cd",
+      "archive": "docker-published-port-20261202/kvm-mmio-1-docker.log.gz",
+      "archive_sha256": "8669eaa26b2603b4bb5ad1545b7eaf71be23d5b1cbdbb9e4359e4e5c04ae476a"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-4/results.json",
+      "sha256": "bfcf4ba6769c06e38e4aec7bbf8f3c934c65192fafbdfc928da25ebe44a37316",
+      "archive": "docker-published-port-20261202/kvm-mmio-4-results.json.gz",
+      "archive_sha256": "bcfa4b469bbb1222769733b9d0bf91663a6a54d20aa12f3749f1782eacf98e21"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-4/plan.json",
+      "sha256": "c94d7fa887c744bb9a3f4d8b8473267eaf551d41e19ae1b2957c3fdc58cb204b",
+      "archive": "docker-published-port-20261202/kvm-mmio-4-plan.json.gz",
+      "archive_sha256": "7a486d083c2f03e9210dcbfce16d4bbdc9db8e02e96711090cc11697850a914c"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/matrix/kvm-mmio-4/cases/docker.lifecycle/diagnostics/work/docker.log",
+      "sha256": "486fa7807789b775988742ff1e7773b69a2e539ba88f5546dafc05b2f551279c",
+      "archive": "docker-published-port-20261202/kvm-mmio-4-docker.log.gz",
+      "archive_sha256": "531d42a5c349ede27fc6f7b29e84c93d5d72103235f2a070d24230e1b4c46ce1"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/diagnose.log",
+      "sha256": "93fa90f9ecbf0b76cb5cca945b9f37c362094588c3899925b0d0535966fd9e1f",
+      "archive": "docker-published-port-20261202/mac-before-three-hop-diagnostic.log.gz",
+      "archive_sha256": "e6780be57bcd18931e3fa59b8032ffb9f247032579a736600d3fc5e0b756c7d0"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/mac-result.log",
+      "sha256": "9028c7a1cffce462e3e73d37f49d2958d68ff9d62b8b45e1f47349268f8d58fc",
+      "archive": "docker-published-port-20261202/mac-after-full-lifecycle.log.gz",
+      "archive_sha256": "b5d69e0c44a60eca4325e6ab6d8a27bddab2174674ecd1211f3b3bb5999603ef"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/mac-completed.json",
+      "sha256": "4020a1ff7acaa1718110695aa2d62fb3904a7aa5f638bce87144478257fff23e",
+      "archive": "docker-published-port-20261202/mac-result.json.gz",
+      "archive_sha256": "eaca63012eb66583d6686f1aaa71ecd69cd88b2c76b3e54bfe3817a0146101ae"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/host-service-after.json",
+      "sha256": "a8d8efbbe023d158c2f25fea0f8345565d064e22791f4efb9b04d2c0fc88a96b",
+      "archive": "docker-published-port-20261202/host-service-after.json.gz",
+      "archive_sha256": "aa08f5f79cc1c1a17962373a710b502585ebfffcdcd10df094ad82bf1844e3e0"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/port-fix-inputs.json",
+      "sha256": "391b227eb250cd165400e6a9f5b21ea43e5377889ec991c18d071d8e795f9c49",
+      "archive": "docker-published-port-20261202/fixture-inputs.json.gz",
+      "archive_sha256": "b0578fd2eadcd9c6de381b00621898c43ace4562c3a4887f9cd1371a66df74bc"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/inputs.json",
+      "sha256": "ca60f7fe5501c42de66c171ed60d04ecf6f944ca6a5dbc4673c9aaabcb7c44e8",
+      "archive": "docker-published-port-20261202/frozen-mac-runner.json.gz",
+      "archive_sha256": "6896a1a1771abdbba1370f75528e29c213feca5e520c3dea41fc877bda91cc95"
+    },
+    {
+      "source": "target/docker-published-port-fix-20261202/docker-dynamic-port.sh",
+      "sha256": "dff2ba7cda2c023addae1c7564452479e2185dd2c9fed35dcd2cb63e2742a9f1",
+      "archive": "docker-published-port-20261202/docker-lifecycle.sh.gz",
+      "archive_sha256": "0e3a79e0f50577f5c887a68dc33eb3f1659302be8ec4a672ee7744b4ae116c49"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/fixture-identity.json",
+      "sha256": "f8b57db5f4b090c7a2efe39aaadc4c20ead2a6122c759bacf06bd6734335b1b2",
+      "archive": "docker-published-port-20261202/linux-fixture-identity.json.gz",
+      "archive_sha256": "ae9c1fa5664ab8b5de44b62a07af22ca0ed39830679165b6bf9548f2fada8c2b"
+    },
+    {
+      "source": "target/local-ci/io/docker-published-port-fix-20261202/completed.json",
+      "sha256": "7f6743194a5db2dd825376669d84c208de169f5b2c81433a385f46a4b78eef01",
+      "archive": "docker-published-port-20261202/linux-completed.json.gz",
+      "archive_sha256": "98e24b26c8353e30d49ffe71b596ecbeb85a206b25af47daeee2e348057708a3"
+    }
+  ]
+}

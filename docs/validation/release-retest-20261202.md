@@ -1,6 +1,8 @@
 # 修复后完整复测：iPad 模拟器、Mac、Linux、JIT（2026-12-02）
 
-本轮计划内可执行项目已收齐、完成审计；**结果未全绿，不构成正式发版通过**。iPad 模拟器 105/105 通过，Apple/Linux Runtime、产品单测及原生软件 JIT 正确性套件通过。Linux code-server、Mac Docker、KVM 少量边界用例、共享磁盘时钟/编译性能资格、性能阈值及部分 CI 检查仍有未解决项。
+> 后续定点修正：Docker 固定测试端口与宿主 Techo 碰撞，现已改为自动分配端口并通过 Mac＋Linux 五配置完整生命周期。Apple 应用有效结果更新为 **24/24**；下文原轮次23/24和失败记录保留。见 [Docker 回执](docker-published-port-20261202.md)。
+
+本轮计划内可执行项目已收齐、完成审计；**结果未全绿，不构成正式发版通过**。iPad 模拟器 105/105 通过，Apple/Linux Runtime、产品单测及原生软件 JIT 正确性套件通过。Linux code-server、KVM 少量边界用例、共享磁盘时钟/编译性能资格、性能阈值及部分 CI 检查仍有未解决项。
 
 本轮未安装或上传新版本；上次记录的真机 iPad 版本为 1.6.1（59），本轮未操作真机。Android、真机矩阵不在本轮范围。
 
@@ -39,7 +41,7 @@ Linux 另执行全部可用 ignored 硬件要求：SMCCC、MMIO 各 26 个 KVM �
 | 应用/功能矩阵 | 结果 | 说明 |
 | --- | --- | --- |
 | iPad 模拟器 | 105 通过，0 失败，0 跳过 | 原始 100 项复用，3 FUSE + 256 MiB FileProvider + 独立内存探针补齐 |
-| Apple 原始 24 组 | 23 通过，1 失败 | systemd、开发工具链、prctl、崩溃恢复、Wayland/vkcube、foot、Firefox、vkmark 等通过；Docker HTTP 未过 |
+| Apple 原始 24 组 | 23 通过，1 失败 | systemd、开发工具链、prctl、崩溃恢复、Wayland/vkcube、foot、Firefox、vkmark 等通过；Docker HTTP 原轮次未过，后续已解决 |
 | Linux 应用 | 60/60 通过 | 12 类 × native、SMCCC/MMIO 各 1/4 核 |
 | Linux 网络 | 10/10 通过 | 2 类 × 同上 5 配置 |
 | Linux 服务 | 15/15 有效结果通过 | 3 类 × 5 配置；原始 containerd bind EINTR 间歇失败仍未解决 |
@@ -131,7 +133,7 @@ Linux 原先与浏览器重叠的部分性能运行已终止并独立归档，�
 
 Linux Runtime CI 原始 84 步为 75 通过 / 9 失败；仅边界 pin 与两个 musl UAPI 夹具定点修正后，有效 78 通过 / 6 失败。Linux 产品 CI 15 步为 14/1；JIT 工作流 4 步为 2/2。原件的 completed=false 是 run-local-ci 对未全绿的定义，不能据此认为后续步骤没有执行。
 
-- Mac Docker：daemon、runc、overlay2、镜像、卷/网络、容器启动通过，但端口 HTTP 响应持续为空。
+- Mac Docker：原轮次端口 HTTP 失败已由后续夹具修正解决，见本文顶部补测说明及回执。
 - Linux code-server：JIT 原始握手超时；KVM 内置终端落盘失败。
 - KVM：上述 4 超时与 1 个完成顺序断言；containerd 曾有 UNIX bind EINTR 间歇失败，重试通过不等于已修复。
 - CI：既有格式差异、JIT `field_reassign_with_default`；musl CLI 链接 `__memcpy_chk` 缺失、glibc benchmark 原 120 秒超时、allocator/JIT profiling 计数契约及 Vulkan lifecycle 异步完成断言。原始 raw ICMP loopback 断言在原生 Linux 也失败，不能直接记为产品 ping 回归。
@@ -143,4 +145,4 @@ Linux Runtime CI 原始 84 步为 75 通过 / 9 失败；仅边界 pin 与两个
 
 结构化结果：[release-retest-20261202.json](release-retest-20261202.json)。压缩回执见 [release-retest-20261202](release-retest-20261202/)，JSON 索引包含原件和归档 SHA-256、精确提交、冻结二进制身份、逐组性能分布及问题清单。完整 XML、xcresult、截图、guest 工作盘和原始失败尝试保留在仓库忽略目录 `target/release-qa-20261202-final/` 与 `target/local-ci/io/release-qa-20261202-final/`。
 
-此次报告归档不把 `tests/gvisor/manifest.toml` 的 baseline_ready 自动设为 true，也不提升任何 xfail。后续修复按受影响范围定点验证；生产代码未变的通过结果直接复用。
+此次报告归档不把 `tests/release-gate/gvisor.json` 的 baseline_ready 自动设为 true，也不提升任何 xfail。后续修复按受影响范围定点验证；生产代码未变的通过结果直接复用。

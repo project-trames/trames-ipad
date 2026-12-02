@@ -6,6 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+cache-stats = ["trames-interpreter/cache-stats"]
+
 [dependencies]
 trames-interpreter = { path = "../../runtime/crates/trames-interpreter" }
 

@@ -1296,6 +1296,8 @@ jobs:
           python3 scripts/build-glibc-fixtures.py
           qemu-aarch64 -cpu max -L target/glibc-hybrid/sysroot -E LOCPATH="$PWD/target/glibc-hybrid/sysroot/usr/lib/locale" target/glibc-hybrid/fixtures/glibc-probe > target/glibc-hybrid/oracle.stdout
           python3 tests/integration/glibc.py --oracle target/glibc-hybrid/oracle.stdout --bench-rounds 0
+      - name: Verify vDSO clocks, calibration refresh and fork-safe cached getrandom
+        run: python3 tests/integration/vdso.py --runner target/release/trames-run --probe target/glibc-hybrid/fixtures/vdso-probe --output target/vdso-acceptance
       - run: python3 tests/differential/run.py
       - run: python3 tests/differential/m1.py
       - run: python3 tests/differential/lazy_flags.py

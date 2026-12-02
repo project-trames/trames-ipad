@@ -1,0 +1,1877 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "runtime_base": "3588b119121b00d74c6102dbf64c154fbec04e27",
+  "runtime_revision": "1ae09e7a0c328f276e46f4c43784c181a66a45fa",
+  "runtime_source_overrides": {
+    "runtime/Cargo.lock": "daaf7ab6bdff5853284a1ed4445fc1902a9b683da0acc7cf87bc36429456230d",
+    "runtime/crates/trames-control/Cargo.toml": "2193ffa2caafe0bd3df86ad8b97fe5992ed62ff3ab0270666fbb21521526d7b7",
+    "runtime/crates/trames-control/src/archive.rs": "d08635ede8a3cd5a30b159892a19d22cf7012a05e54f0c7dbff083ad6f829e7f",
+    "runtime/crates/trames-control/src/copy.rs": "d484921a8460c1ee88d69f8687fcd38beee7c91d25b62023810dd40ea86b0415",
+    "runtime/crates/trames-control/src/guest.rs": "e5ff1cebdfb14fe82e592354a8359083ab5a8a4bf9d3648a0f4e445593668e62",
+    "runtime/crates/trames-control/src/lib.rs": "3c632e5f8074fd23efa866881f08ee10fdca6b16165a3395f34e1bd3d35b5d18",
+    "runtime/crates/trames-control/src/main.rs": "87a8aa96910af8cbeb58e9c9a00c57c213b6cb860805f9818e4e3faefbeef8ec",
+    "runtime/crates/trames-control/src/ui.rs": "05c25e1b87afdf72c2bae74e27d3b99864195741317d362e8cab666ef9f6bd49",
+    "runtime/crates/trames-engine/src/lib.rs": "253c9e3d67659be7fe6f40f8fa496bf62d5e6af447ff25d9548c48aae46fac70",
+    "runtime/crates/trames-interpreter/Cargo.toml": "175cdf08282a659d434b3e769ec30efa65019dcbddeeab2284583353905b4bdd",
+    "runtime/crates/trames-interpreter/src/counter.rs": "1bc75d99f0013f9f9aecc1b6650ea0ea5dd4f6a17bf570f545ba7b0d31b23518",
+    "runtime/crates/trames-linux/src/direct.rs": "ea8ebfe995333144d8d67dc1e11a9bbb99a52998c47fdb2068f0e8bded54e914",
+    "runtime/crates/trames-linux/src/direct/metadata.rs": "b1aab4673d2b332d566fac3017054aa594189756179aa0eb003e071f02248e4e",
+    "runtime/crates/trames-linux/src/state.rs": "ac9070398f1e01029065be61fdee3286ff90d86f3c8f90f4ae73c12ada409342",
+    "runtime/crates/trames-linux/src/vdso.rs": "221ec2b98efc40976b909698d0064439a99092d45984e6556c81133514ea8723",
+    "runtime/crates/trames-linux/src/vdso/aarch64.S": "804299e12b0d4ce573e2780dc244adeb1e02fb25a216b480ab4f245f87f9d5c8",
+    "runtime/crates/trames-linux/src/vdso/clock.c": "995d66cbb3a395b3bb81711827a9c81884d3d5d6ec31af2d0eb9ba9201cacd4f",
+    "runtime/crates/trames-linux/src/vdso/code.rs": "42c421d458c798784d5f890a147e1ef43f9905200c1e7d9c71b3673e9c722abd",
+    "runtime/crates/trames-linux/src/vdso/live.rs": "d28d708485e7927bda19f2e4de558992c41341a0dd5d9b871c61ecc53b317890",
+    "runtime/crates/trames-linux/src/vdso/random.c": "1d2eb1a4412a9a2e80576757376e1905d9f1d2361e6f70edc04b4ddf4c700e19",
+    "runtime/crates/trames-linux/src/vdso/rebuild.py": "d069a49b9ab7e5cfb7903c3991db9adf6a304b351984295c8b9f8e92879e4a78",
+    "runtime/crates/trames-session/src/clock.rs": "b8b8d2817a365c0c2e9be5b46517016b729fe46949af7cf2c1ff2635acd51f52",
+    "runtime/crates/trames-session/src/lib.rs": "9c46b523f721d815785c1f4f629495245d8492a48be6f8139bd2ad4e626ca9a1",
+    "runtime/crates/trames-session/src/process.rs": "f94cb4d959d7816706b3b78075d864a71ee0f3dcfd0afa658d2cdc46dfaa4109",
+    "runtime/crates/trames-session/src/process_birth.rs": "482be4bca983dea459db6858fc706472a58d5dfc311c11b33821689e95b8ee57",
+    "runtime/crates/trames-session/src/process_dispatch.rs": "5b5095968cb55012694b99473c3ed4b531af83befbfcfcc93b600bcd1e7604e1",
+    "runtime/crates/trames-session/src/process_exec.rs": "6f5fb2f2926dbc61a9239405664f24280d466bcab73b5d5f58104eb2665f845e",
+    "runtime/crates/trames-session/src/process_file_io.rs": "b1098f1742fb2f6e0a9376c7d7c81b8223b74a4320b1e98016be40eb55692841",
+    "runtime/crates/trames-vfs/src/namespace_work.rs": "9eab9bd6901699b6406ee936e5ca1687e37080a74a215ae72a0c4f8f20c22daa",
+    "runtime/rust-toolchain.toml": "afa3f4f9d68bb775d4e994e98c21b73f14fa67464833cfe7c07c42ffb07c5640",
+    "runtime/target/guest-cli/manifest.json": "9041d94f01fc64f61c6db5101d07ba92ed2d1594d9d8d4f163a95fa553598397",
+    "runtime/target/guest-cli/trames": "a4b9b27406c93d524a3bbebfe3ec5c50caf5ef3f6dc2003979d3e915eba5da8e"
+  },
+  "binaries": {
+    "apple": {
+      "binary": "target/vdso-20261202/apple-runner-v5",
+      "sha256": "a3ca9c9f0f6470163a8e1c193deb2a9c4a6329b4ace6c49243c19b39b1d6e20f"
+    },
+    "interpreter": {
+      "binary": "target/local-ci/io/vdso-20261202/final-v5/interpreter",
+      "sha256": "e407fbeb7a565fcc21acc80170b5fc3a742fefc9c79c81dfccd26d815b0a11c3"
+    },
+    "kvm": {
+      "binary": "target/local-ci/io/vdso-20261202/final-v5/kvm",
+      "sha256": "526d307aa58310c2e025ba3204c931094b30e62101c04c05a02639572a5a6bd1"
+    },
+    "jit": {
+      "binary": "target/local-ci/io/vdso-20261202/jit-v5/runner",
+      "sha256": "83242fe877af618c6d6f63be52e19a9dababde11ce9c12ebaa112f236ba96f23"
+    }
+  },
+  "vdso": {
+    "passed": 40,
+    "backends": [
+      {
+        "backend": "apple",
+        "passed": 8,
+        "cases": [
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          }
+        ]
+      },
+      {
+        "backend": "linux-interpreter",
+        "passed": 8,
+        "cases": [
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          }
+        ]
+      },
+      {
+        "backend": "kvm",
+        "passed": 16,
+        "cases": [
+          {
+            "stage": "abi",
+            "transport": "smccc",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "signals",
+            "transport": "smccc",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "smccc",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "smccc",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "abi",
+            "transport": "smccc",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "signals",
+            "transport": "smccc",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "smccc",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "smccc",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "abi",
+            "transport": "mmio",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "signals",
+            "transport": "mmio",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "mmio",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "mmio",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "abi",
+            "transport": "mmio",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "signals",
+            "transport": "mmio",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "mmio",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "mmio",
+            "cpus": 4,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "backend": "jit",
+        "passed": 8,
+        "cases": [
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 1,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "abi",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 13,
+            "kernel_gettimeofday_calls": 0
+          },
+          {
+            "stage": "signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "fork-signals",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true
+          },
+          {
+            "stage": "libc-random",
+            "transport": "software",
+            "cpus": 4,
+            "passed": true,
+            "kernel_random_calls": 23,
+            "kernel_gettimeofday_calls": 0
+          }
+        ]
+      }
+    ]
+  },
+  "glibc": {
+    "apple": 18,
+    "linux": 18
+  },
+  "unit": {
+    "vdso": 5,
+    "counter": 1,
+    "resume": 1,
+    "hvf": 1
+  },
+  "clock": {
+    "cases": [
+      {
+        "id": "native",
+        "status": "passed",
+        "summary": {
+          "backward_steps": 0,
+          "event": "summary",
+          "forward_steps": 0,
+          "future_timestamps": 0,
+          "max_backward_ns": 0,
+          "max_forward_ns": 0,
+          "max_future_ns": 0,
+          "samples": 19557
+        }
+      },
+      {
+        "id": "smccc-1",
+        "status": "passed",
+        "summary": {
+          "backward_steps": 0,
+          "event": "summary",
+          "forward_steps": 0,
+          "future_timestamps": 0,
+          "max_backward_ns": 0,
+          "max_forward_ns": 0,
+          "max_future_ns": 0,
+          "samples": 14258
+        }
+      },
+      {
+        "id": "smccc-4",
+        "status": "passed",
+        "summary": {
+          "backward_steps": 0,
+          "event": "summary",
+          "forward_steps": 0,
+          "future_timestamps": 0,
+          "max_backward_ns": 0,
+          "max_forward_ns": 0,
+          "max_future_ns": 0,
+          "samples": 14176
+        }
+      },
+      {
+        "id": "mmio-1",
+        "status": "passed",
+        "summary": {
+          "backward_steps": 0,
+          "event": "summary",
+          "forward_steps": 0,
+          "future_timestamps": 0,
+          "max_backward_ns": 0,
+          "max_forward_ns": 0,
+          "max_future_ns": 0,
+          "samples": 13322
+        }
+      },
+      {
+        "id": "mmio-4",
+        "status": "passed",
+        "summary": {
+          "backward_steps": 0,
+          "event": "summary",
+          "forward_steps": 0,
+          "future_timestamps": 0,
+          "max_backward_ns": 0,
+          "max_forward_ns": 0,
+          "max_future_ns": 0,
+          "samples": 13326
+        }
+      }
+    ],
+    "duration_ms": 45000,
+    "passed": 5,
+    "performance_qualified": false,
+    "planned": 5,
+    "threshold_ns": 1000000
+  },
+  "build": {
+    "passed": true,
+    "executions": 90,
+    "calibrations": 3,
+    "warmups": 12,
+    "measured": 75,
+    "qualified_candidate_comparisons": 6,
+    "comparisons": [
+      {
+        "lane": "candidate-mmio",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 22203785000,
+            "median": 21996132000,
+            "minimum": 21930830000
+          },
+          "involuntary_switches": {
+            "maximum": 476,
+            "median": 469,
+            "minimum": 458
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 185896960,
+            "median": 185884672,
+            "minimum": 185815040
+          },
+          "major_faults": {
+            "maximum": 230,
+            "median": 230,
+            "minimum": 229
+          },
+          "minor_faults": {
+            "maximum": 313902,
+            "median": 313889,
+            "minimum": 313881
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 167813120,
+            "median": 167608320,
+            "minimum": 166914048
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 185405440,
+            "median": 184610816,
+            "minimum": 183758848
+          },
+          "system_ns": {
+            "maximum": 13127082000,
+            "median": 13005961000,
+            "minimum": 12893163000
+          },
+          "user_ns": {
+            "maximum": 9124469000,
+            "median": 9047741000,
+            "minimum": 8955324000
+          },
+          "voluntary_switches": {
+            "maximum": 764,
+            "median": 731,
+            "minimum": 705
+          },
+          "wall_ns": {
+            "maximum": 22234363421,
+            "median": 22024728305,
+            "minimum": 21961584477
+          },
+          "work_ns": {
+            "maximum": 22133781406,
+            "median": 21936467864,
+            "minimum": 21873538411
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 1.0003989196791856,
+        "wall_time_ratio_to_native": 7.180999956807831,
+        "work_time_ratio_to_baseline": 1.0001424133484864,
+        "work_time_ratio_to_native": 7.155340709768617,
+        "workers": 1
+      },
+      {
+        "lane": "candidate-smccc",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 20332571000,
+            "median": 20275404000,
+            "minimum": 20240083000
+          },
+          "involuntary_switches": {
+            "maximum": 467,
+            "median": 459,
+            "minimum": 454
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 185892864,
+            "median": 185880576,
+            "minimum": 185806848
+          },
+          "major_faults": {
+            "maximum": 230,
+            "median": 230,
+            "minimum": 230
+          },
+          "minor_faults": {
+            "maximum": 313895,
+            "median": 313888,
+            "minimum": 313881
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 168175616,
+            "median": 167751680,
+            "minimum": 167096320
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 185360384,
+            "median": 184963072,
+            "minimum": 183988224
+          },
+          "system_ns": {
+            "maximum": 11497831000,
+            "median": 11352177000,
+            "minimum": 11279353000
+          },
+          "user_ns": {
+            "maximum": 9053218000,
+            "median": 8923227000,
+            "minimum": 8742252000
+          },
+          "voluntary_switches": {
+            "maximum": 817,
+            "median": 744,
+            "minimum": 709
+          },
+          "wall_ns": {
+            "maximum": 20354995153,
+            "median": 20307914563,
+            "minimum": 20269447302
+          },
+          "work_ns": {
+            "maximum": 20269645414,
+            "median": 20221481702,
+            "minimum": 20184981135
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 1.0041840953198953,
+        "wall_time_ratio_to_native": 6.621245519140134,
+        "work_time_ratio_to_baseline": 1.004103331277044,
+        "work_time_ratio_to_native": 6.5959384223207405,
+        "workers": 1
+      },
+      {
+        "lane": "candidate-mmio",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 39001988000,
+            "median": 38607421000,
+            "minimum": 37975032000
+          },
+          "involuntary_switches": {
+            "maximum": 501,
+            "median": 484,
+            "minimum": 457
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 325492736,
+            "median": 318652416,
+            "minimum": 314654720
+          },
+          "major_faults": {
+            "maximum": 233,
+            "median": 233,
+            "minimum": 232
+          },
+          "minor_faults": {
+            "maximum": 330454,
+            "median": 329179,
+            "minimum": 327237
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 292175872,
+            "median": 288047104,
+            "minimum": 280535040
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 321425408,
+            "median": 318033920,
+            "minimum": 310292480
+          },
+          "system_ns": {
+            "maximum": 21357598000,
+            "median": 21098151000,
+            "minimum": 20999582000
+          },
+          "user_ns": {
+            "maximum": 17648533000,
+            "median": 17410242000,
+            "minimum": 16975450000
+          },
+          "voluntary_switches": {
+            "maximum": 4039,
+            "median": 3866,
+            "minimum": 3296
+          },
+          "wall_ns": {
+            "maximum": 19951130750,
+            "median": 19564928841,
+            "minimum": 19395044219
+          },
+          "work_ns": {
+            "maximum": 19848559572,
+            "median": 19464266590,
+            "minimum": 19297117777
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 0.9158840368731233,
+        "wall_time_ratio_to_native": 12.105136529796313,
+        "work_time_ratio_to_baseline": 0.9152416870600774,
+        "work_time_ratio_to_native": 12.052658307665684,
+        "workers": 2
+      },
+      {
+        "lane": "candidate-smccc",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 36185201000,
+            "median": 35949782000,
+            "minimum": 35515243000
+          },
+          "involuntary_switches": {
+            "maximum": 540,
+            "median": 471,
+            "minimum": 431
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 325398528,
+            "median": 319934464,
+            "minimum": 316174336
+          },
+          "major_faults": {
+            "maximum": 233,
+            "median": 233,
+            "minimum": 232
+          },
+          "minor_faults": {
+            "maximum": 329475,
+            "median": 326860,
+            "minimum": 323016
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 294514688,
+            "median": 286691328,
+            "minimum": 285966336
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 324243456,
+            "median": 316268544,
+            "minimum": 315387904
+          },
+          "system_ns": {
+            "maximum": 18601471000,
+            "median": 18523827000,
+            "minimum": 18150690000
+          },
+          "user_ns": {
+            "maximum": 17618113000,
+            "median": 17425955000,
+            "minimum": 17309805000
+          },
+          "voluntary_switches": {
+            "maximum": 5276,
+            "median": 4016,
+            "minimum": 3863
+          },
+          "wall_ns": {
+            "maximum": 18386432404,
+            "median": 18360594939,
+            "minimum": 18186305450
+          },
+          "work_ns": {
+            "maximum": 18282738295,
+            "median": 18264190572,
+            "minimum": 18091335306
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 0.8974662125298289,
+        "wall_time_ratio_to_native": 11.359995751128029,
+        "work_time_ratio_to_baseline": 0.8967855519241065,
+        "work_time_ratio_to_native": 11.309547534840101,
+        "workers": 2
+      },
+      {
+        "lane": "candidate-mmio",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 102967467000,
+            "median": 102258349000,
+            "minimum": 102040533000
+          },
+          "involuntary_switches": {
+            "maximum": 651,
+            "median": 567,
+            "minimum": 553
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 517468160,
+            "median": 515727360,
+            "minimum": 504745984
+          },
+          "major_faults": {
+            "maximum": 233,
+            "median": 233,
+            "minimum": 232
+          },
+          "minor_faults": {
+            "maximum": 337599,
+            "median": 330635,
+            "minimum": 329748
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 460685312,
+            "median": 459870208,
+            "minimum": 448344064
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 516616192,
+            "median": 515887104,
+            "minimum": 504291328
+          },
+          "system_ns": {
+            "maximum": 55276457000,
+            "median": 55153419000,
+            "minimum": 54643641000
+          },
+          "user_ns": {
+            "maximum": 47964693000,
+            "median": 47194154000,
+            "minimum": 46764076000
+          },
+          "voluntary_switches": {
+            "maximum": 19164,
+            "median": 18474,
+            "minimum": 16637
+          },
+          "wall_ns": {
+            "maximum": 26976004299,
+            "median": 26957821329,
+            "minimum": 26872209586
+          },
+          "work_ns": {
+            "maximum": 26867124374,
+            "median": 26838998953,
+            "minimum": 26757931983
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 0.9162157024483873,
+        "wall_time_ratio_to_native": 26.806374347683743,
+        "work_time_ratio_to_baseline": 0.9155826239615237,
+        "work_time_ratio_to_native": 26.723688056248076,
+        "workers": 4
+      },
+      {
+        "lane": "candidate-smccc",
+        "metrics": {
+          "cpu_ns": {
+            "maximum": 102050054000,
+            "median": 98209841000,
+            "minimum": 97572315000
+          },
+          "involuntary_switches": {
+            "maximum": 620,
+            "median": 592,
+            "minimum": 552
+          },
+          "largest_process_peak_rss_bytes": {
+            "maximum": 516861952,
+            "median": 514097152,
+            "minimum": 510214144
+          },
+          "major_faults": {
+            "maximum": 233,
+            "median": 233,
+            "minimum": 232
+          },
+          "minor_faults": {
+            "maximum": 335091,
+            "median": 330152,
+            "minimum": 329649
+          },
+          "sampled_tree_peak_pss_bytes": {
+            "maximum": 460722176,
+            "median": 457957376,
+            "minimum": 453623808
+          },
+          "sampled_tree_peak_rss_bytes": {
+            "maximum": 516841472,
+            "median": 513712128,
+            "minimum": 509190144
+          },
+          "system_ns": {
+            "maximum": 50852664000,
+            "median": 49621499000,
+            "minimum": 49196108000
+          },
+          "user_ns": {
+            "maximum": 51197390000,
+            "median": 48864275000,
+            "minimum": 48072441000
+          },
+          "voluntary_switches": {
+            "maximum": 19370,
+            "median": 18529,
+            "minimum": 17993
+          },
+          "wall_ns": {
+            "maximum": 26733214357,
+            "median": 25821844231,
+            "minimum": 25660718003
+          },
+          "work_ns": {
+            "maximum": 26627074743,
+            "median": 25716325254,
+            "minimum": 25553371561
+          }
+        },
+        "mode": "build",
+        "samples": 5,
+        "wall_time_ratio_to_baseline": 0.9040215950043419,
+        "wall_time_ratio_to_native": 25.676779082259785,
+        "work_time_ratio_to_baseline": 0.9033347055451867,
+        "work_time_ratio_to_native": 25.605837805068102,
+        "workers": 4
+      }
+    ]
+  },
+  "limitations": [
+    "Current KVM has no coherent counter sample; its vDSO time/random exports use original syscalls.",
+    "Awake-only HVF retains original realtime/gettimeofday/boottime syscalls.",
+    "VM-local work storage fixes the acceptance clock domain, not absolute host/VM wall-clock equality.",
+    "No physical host sleep, manual global clock step, Android or physical iPad full retest.",
+    "Other release failures and other workload performance alerts remain as previously recorded."
+  ],
+  "artifacts": [
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-vdso-results.json.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/results.json",
+      "source_sha256": "2250963fd3de3cf84772cc5c6f177a7c2de6a1939907ec1edd25a15385172625",
+      "gzip_sha256": "4e5f1bde480762f60a3b19cfe87fb91c6af7657909aea2ae453169f3919a97f5",
+      "source_bytes": 11946
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-abi-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-abi-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-abi/stderr",
+      "source_sha256": "3446778f91fdab7f2143d58abb4794dd09932d0fdcae46bb222fae0576027a33",
+      "gzip_sha256": "7d7fb2ccf999fffbc17ff48244d3c53d0778b3f5d6bad57d19d9f9b87956fd86",
+      "source_bytes": 21505
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-signals-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-signals/stdout",
+      "source_sha256": "d6ea1703e39a0a003e883c87d53f5cc7206dfba60c1905f4a10263fa42e37c8f",
+      "gzip_sha256": "63a9eca2a5139484c4165e5288978962d61360f1238ab6e3e5a37745d1b2cb7a",
+      "source_bytes": 224
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-signals-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-signals/stderr",
+      "source_sha256": "e78121799dd12729f2494fc1fc08d67a49d269fe6d2bcc56c264ad2361a340f5",
+      "gzip_sha256": "f4c1733b0958c375efcf2027b94f4e51f72d2fff01d7f78afcc4351b36509603",
+      "source_bytes": 86482
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-fork-signals-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-fork-signals/stdout",
+      "source_sha256": "8660fd3cbc0e50c5845d6a5199afd6f2f11b18dfebbe1a86655339d432c7f5eb",
+      "gzip_sha256": "0079dae02d9945408c1b87ac77320d9b4c38e2a8175b7afedbf4b4d9e38dacd4",
+      "source_bytes": 280
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-fork-signals-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-fork-signals/stderr",
+      "source_sha256": "e65f6050267dab70afd5903dbcddcf8d01721275b59c66e6fd27b0823d4e8fe7",
+      "gzip_sha256": "ee559683be709c0bef63fa99af84f495c79fd95e797435cdf00cea3df16fcd3e",
+      "source_bytes": 158578
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-libc-random-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-1-libc-random-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-1-libc-random/stderr",
+      "source_sha256": "d638d2a94d73d49893204c9c63277c992f9adb741d1fd88ad30d894b9e55d236",
+      "gzip_sha256": "00bfe1fd3097b381e0522c65262d57222ed85201ab5845a192412c49a6ddf5df",
+      "source_bytes": 32011
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-abi-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-abi-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-abi/stderr",
+      "source_sha256": "e17b099e237511f8a76cdfd5fb2408fb8b1d0df03a0cc4f0687cc13696e1e9c2",
+      "gzip_sha256": "b00c7530a54a8d25276e10b06ccdcb25d35b124ddf816451020caf407902ad10",
+      "source_bytes": 21500
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-signals-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-signals/stdout",
+      "source_sha256": "36fc9a0e1f0719f4731dcfd835ad6ec493afb1c8860f8fe989df3bacfdb0ddef",
+      "gzip_sha256": "c9c4a986fa25438c450515ee2e5cc7fc6e84d66095bd92a40e5d321c0035d3de",
+      "source_bytes": 224
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-signals-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-signals/stderr",
+      "source_sha256": "a0f783470cdf23eab84417a3d08935f82a3e63f82226519bc0a35c46c86c4546",
+      "gzip_sha256": "89739caba8c7e5f982a6eb417c8af8cf91b97eebf0cb4af52422b7ad8c6b72aa",
+      "source_bytes": 87731
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-fork-signals-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-fork-signals/stdout",
+      "source_sha256": "c7e64b4c0546204f9c9f4f1bd58aabf43e3ffdea7256ad39fe99c3db30c1e931",
+      "gzip_sha256": "d8c32dfadad151b3bddea85c63cc1e6ef93a49f15d7f2371be6677dc527ea314",
+      "source_bytes": 280
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-fork-signals-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-fork-signals/stderr",
+      "source_sha256": "58b02fb143199a859992f73e6e09b030abbb02a94a626848ccc6013582bbfee3",
+      "gzip_sha256": "e1d731b49e9ef06a5992008a20b2fafa21c9a719a9bf29ad5711742479bf865c",
+      "source_bytes": 155672
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-libc-random-stdout.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-software-4-libc-random-stderr.gz",
+      "source": "target/vdso-20261202/acceptance-apple-v5-final/software-4-libc-random/stderr",
+      "source_sha256": "1920f2b47ff910bda9b7b0e196cf882461e8b496cd5de662f46107e1c928ea9a",
+      "gzip_sha256": "87e2c8774bf64db11bd560520cbd8da625f1f31338e177f86f0b9ab63e882031",
+      "source_bytes": 32186
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-vdso-results.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/results.json",
+      "source_sha256": "2532d2642df7308401c320b3e058b3d12dcada39cf4b76f3df05027374f8e4ee",
+      "gzip_sha256": "a3ce3edc966238b61a9075656495385d39caa938014d2d8483a319a191b70a99",
+      "source_bytes": 12254
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-abi/stderr",
+      "source_sha256": "904f212cdac34f69dcc901f82de663da0e622c9a60bdb9c9346ac4f2fbeca9da",
+      "gzip_sha256": "eb91ddd78ae8f1d514a982e2badfa6a80cdee7826eb95d9be63e112c2f74ee25",
+      "source_bytes": 21502
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-signals/stdout",
+      "source_sha256": "f0056da286bc63772fc7806381c660aaaae677765dcdbb33bb50571f34618f60",
+      "gzip_sha256": "2ca1ec5cb9011e64b77a980bdaabfee6e566c4fbf4dbe372aa589b20173b419e",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-signals/stderr",
+      "source_sha256": "4344c18bb7f2fd362d4ec4f09cb45bdb4797ca0f9058c57f80de4799fe30d4dd",
+      "gzip_sha256": "5142728396da1fd18da82990b2a66c309a9a513d2059d3f071a808a599ea5a90",
+      "source_bytes": 183350
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-fork-signals/stdout",
+      "source_sha256": "9d2e0aa8f7ad1016521840bcaa8343077b1326724a97b4f0d8c51080422e9ede",
+      "gzip_sha256": "991dd8f1342da95d7e09ba022ba8ca511f48f42ee36a6009ffe8d4f51b473bd0",
+      "source_bytes": 281
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-fork-signals/stderr",
+      "source_sha256": "d7dc9c2ebcad44171a22e5c9af0229d879568942c0d949640b33acaab241eb01",
+      "gzip_sha256": "9160f422fba568bf171fe4077cd602fe103838c51ce9cf43adab5ec0433188cf",
+      "source_bytes": 324763
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-1-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-1-libc-random/stderr",
+      "source_sha256": "41e3668058e9f039dd298b75ed2503b1905b4e4a23973354e6bb3d1734a68b11",
+      "gzip_sha256": "4c198901ef665f10b41b0421edb8fe42593abc8053c727a08bf0728cf6fb8941",
+      "source_bytes": 32754
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-abi/stderr",
+      "source_sha256": "d302c2f24e431f6a1aca4b25982c76008dacd00073b4da266425337ee34012b6",
+      "gzip_sha256": "ce29e5e87e279fb8ecc92e76e192946d273a32b6f74d846853cea334c97bc746",
+      "source_bytes": 21592
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-signals/stdout",
+      "source_sha256": "a3e05dd0cc996c582cc92c582c78fbd60da0013a5ecc34a501966ef854b6ca73",
+      "gzip_sha256": "e32facb8461d292ef4fb14345bbcc24cd6119e5aaf06b3a38aee133380eeb600",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-signals/stderr",
+      "source_sha256": "734d20d8957ee9672afc7b314b976d98015cf930f63dea6e5827334b1bcdf98e",
+      "gzip_sha256": "af2787c8f699498ee746a70c2ac3bb41471d0686f3b07e71227e6a2380fa49ab",
+      "source_bytes": 218318
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-fork-signals/stdout",
+      "source_sha256": "2fa85eeb74714f539da6e30f7afc0c9c49817e89966bc418d92aeb87e45a4d1d",
+      "gzip_sha256": "9dba1586a356c1df8a7fa43ce8beb5f3c85c3f96237cdc55e91180d6d398a524",
+      "source_bytes": 281
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-fork-signals/stderr",
+      "source_sha256": "9791b52615a6ba9b9936c6e4e9870d97ce35ce1b6891344d1a829bdfd6730f9d",
+      "gzip_sha256": "cb6e7625aa3d8992b66b05f4036c74a462e5b6f7abdcb792615c88e1a3cfe800",
+      "source_bytes": 339242
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-interpreter-software-4-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-interpreter-signals/software-4-libc-random/stderr",
+      "source_sha256": "ad910e5397c5e3c5ea97444bd83e5343c3d8db737f248300d472d19ae5f6a879",
+      "gzip_sha256": "de36e6bdb939bd527aa5d2b0ac77264c459d56755767e48d2fdd8f3313864b89",
+      "source_bytes": 32847
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-vdso-results.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/results.json",
+      "source_sha256": "27e94c912cdbd390cccf9df37d902fe50d1f80b487a75938ae104c80fb0c6447",
+      "gzip_sha256": "6f939cf6df2ba6e757826380eb5f854a8261dd200d6330dcc3b96c9ee3f8488d",
+      "source_bytes": 15668
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-abi/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-signals/stdout",
+      "source_sha256": "60a54ac7a25578b74646d852624649f24bf23eaabf96cf0bda1192b3f24458f3",
+      "gzip_sha256": "3f24b5629ba55a8203acc0700e8da8acb78a4022761e31714ebb8264086d9a0e",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-fork-signals/stdout",
+      "source_sha256": "0ef9c80d339cc529b6769c67bc35b87ff7934af2c12cd06eb36bbc066c8def65",
+      "gzip_sha256": "e49285318735b2f16b6f49ffea3606ee1053b81b2a115f4cd89b22e7131a7d53",
+      "source_bytes": 282
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-fork-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-1-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-1-libc-random/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-abi/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-signals/stdout",
+      "source_sha256": "476f08c85a4cb4cfff95a110c7bf4ef06545881fae6da98a4fb969024a0cabd6",
+      "gzip_sha256": "4899c2f96b6aa1b6231316bc979ebb85049489ab2f60d7d3a8734bf7d1f1c883",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-fork-signals/stdout",
+      "source_sha256": "e06824b5eb9d35644770ab6f74d5b2ec47390d650d9b41a500e79870d15fef1f",
+      "gzip_sha256": "9214b8b9f66d236c40431a59d97591b62a9cfde29b22018f4e3f6db112e3950c",
+      "source_bytes": 281
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-fork-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-smccc-4-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/smccc-4-libc-random/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-abi/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-signals/stdout",
+      "source_sha256": "224043d12c978c0350d25c3ff9391c223dc4ea7c323d92a075c21674d2d9938f",
+      "gzip_sha256": "ae58aa2c8101790e51941a56ed904afd62e13e1101b4a8884818b8da226fc060",
+      "source_bytes": 226
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-fork-signals/stdout",
+      "source_sha256": "f5172bc8e6da72b47891ca6c9bd7c50db2bed0f27e9d79353ecc8b5e7b298704",
+      "gzip_sha256": "7277188910eec6007090e7025bf36c6522793c766eea669efa09de73ebda88e6",
+      "source_bytes": 282
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-fork-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-1-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-1-libc-random/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-abi/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-signals/stdout",
+      "source_sha256": "c90a7beb953993a412b6650e9f71ea8170922ab925388880b8edec181375f761",
+      "gzip_sha256": "e4d4e772598e5af62a2b9192af5b3455263bb62dcf10a80f1fc0b3b624b65876",
+      "source_bytes": 226
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-fork-signals/stdout",
+      "source_sha256": "281ee5b75611457712a13c5dddeceefb8de3a45ce59edaf9dfafb554201d1543",
+      "gzip_sha256": "a8870ed55f635c0f0bcf10aad8c8619c3372c2f6f5119faf4a17ee19ca35f5ef",
+      "source_bytes": 282
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-fork-signals/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/kvm-mmio-4-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-kvm-signals/mmio-4-libc-random/stderr",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "source_bytes": 0
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-vdso-results.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/results.json",
+      "source_sha256": "9307e432f6d294c7056f8ff27eb9c61524f15bb44df4d68ec0f485b6dd2333c3",
+      "gzip_sha256": "86cecf76dfc417b9151feb680d0ee027fb0f27f18b22346316210c6fa24a760b",
+      "source_bytes": 12099
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-abi/stderr",
+      "source_sha256": "45c5d678d8d96015751df5aae08dd127e6afd47adc020bd00fd3953f224513e7",
+      "gzip_sha256": "3f451a8c8e25402982a820fc88d6ed931ba67b4f811398e5c153b9874aab1267",
+      "source_bytes": 21492
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-signals/stdout",
+      "source_sha256": "7f19073c197beb2cb18ccec93c604885eb9f43be1f3cec3aededd91d95f62b37",
+      "gzip_sha256": "776cee041ceec1417eb1e8a4fa2ce52f62481a8bc9cab96aae92e99584d8e0b8",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-signals/stderr",
+      "source_sha256": "9cc3ca09547adee158dc96ca63a843d3ad80152b8a64b5423cf823cacf4aa3f6",
+      "gzip_sha256": "7fe1ae5bfd53d618762aca682582a0dc1f110476ac8f4b66a5d90b421a6be7e8",
+      "source_bytes": 159563
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-fork-signals/stdout",
+      "source_sha256": "df9b4a9378305c0d42a643888ed891f5b9d8a37ea101689b23b5dea341b86ae6",
+      "gzip_sha256": "854bc1951dc77ac1e4b94b1ea05151d54bf0d1f42c6a34aaf37466f7ada5a94c",
+      "source_bytes": 281
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-fork-signals/stderr",
+      "source_sha256": "bb0b3179c9e9afa818d6b721a2605eacd69dd0bf8d9ea601e9eb18638729e522",
+      "gzip_sha256": "188720ec615d2a1f12a0d9d06311b28c4abf1136cb241d2d570b4861837e77b5",
+      "source_bytes": 298463
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-1-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-1-libc-random/stderr",
+      "source_sha256": "790970e4582f303ecb50d4d03011e6b8a2ff895708bc139b8e0bfce598efd893",
+      "gzip_sha256": "90f7e21179fb745a73eb10052b1346a03260054b7aa0ad35fb56a07103c8f051",
+      "source_bytes": 32834
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-abi-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-abi/stdout",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-abi-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-abi/stderr",
+      "source_sha256": "79a4d9ad71f04e95691b7b50bcb49789cef7e8c86120330a6eed01bd564dfad3",
+      "gzip_sha256": "5eea23418f030b5dbf91281a89e31807e2f81bf10552b54b17ad9e4dbddd8ab2",
+      "source_bytes": 21582
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-signals/stdout",
+      "source_sha256": "2781393b1da00ef8cec399eb60522fe217bc9e9e5825e52e69b985dc3c8c264b",
+      "gzip_sha256": "1ec950fb1c4558c25ae5156a392a30478b4761127b982e0c08cb9bc9da2928e7",
+      "source_bytes": 225
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-signals/stderr",
+      "source_sha256": "5c8d7a83abf9d7e9af09c7f400cfca59d76f73dc3c195e4d79e02c5547cbd381",
+      "gzip_sha256": "63e6e2ae3974aae9432aeee083220df6ace70904df0d5db9e2de2aa9c6aa7cb3",
+      "source_bytes": 158493
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-fork-signals-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-fork-signals/stdout",
+      "source_sha256": "27f4ccc6dbbf1e2b34feda3298b1b2702fff8a216bc969d15f9ed543239f67e7",
+      "gzip_sha256": "851d0169d916084369688e6979b53492b5fb2fe43d25bac76d590b4df4b2f699",
+      "source_bytes": 281
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-fork-signals-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-fork-signals/stderr",
+      "source_sha256": "eca0f9a4d6d6b86f4964f50116e629ab4edacad90e85ec6d36747e86b3444472",
+      "gzip_sha256": "a1d347c8af0fd28c7a1202a74e868660c5108da6bc7826e17686332c522d7d79",
+      "source_bytes": 232156
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-libc-random-stdout.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-libc-random/stdout",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-software-4-libc-random-stderr.gz",
+      "source": "target/local-ci/io/vdso-20261202/acceptance-v5-jit-all/software-4-libc-random/stderr",
+      "source_sha256": "4bad1b72f57beed18d565e6f82d745594db2e7bf29c8374955e59cebcf0eda70",
+      "gzip_sha256": "3916e40bcbcccb8c7e0acb38923bce79efd941e38215b01501a8704834f9d658",
+      "source_bytes": 32176
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/runtime-inputs.json.gz",
+      "source": "target/vdso-20261202/runtime-source-v5.json",
+      "source_sha256": "c4f3f9e589b18e2d8e7541ce4bf1b0df3caf3c234ccfe0e408dd54c859ab6f7d",
+      "gzip_sha256": "bc20189be54316a089d927613cd11b8b9cde785aef0c3b9bea6572625b852b2e",
+      "source_bytes": 3720
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/generation.json.gz",
+      "source": "target/vdso-20261202/code-generation-v5.json",
+      "source_sha256": "a19299deee9e4c01d393fa0381c89d5b804b90bb2a3b0584d70544f6e608b0ff",
+      "gzip_sha256": "fb05e1d474770683d924a0756e7236b048251b6ca5939270f9c0eb5383237ae2",
+      "source_bytes": 218
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-builds.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/final-v5/builds.json",
+      "source_sha256": "68da90e5ecf26dfc15794bc8452847ebfed0e4bcd21602ccac45b247e6cbb871",
+      "gzip_sha256": "82e6d3d3ae00dbdb2759c52decadbb6013850d0b4d3db54a23d4287213189f7c",
+      "source_bytes": 9236
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/jit-builds.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/jit-v5/builds.json",
+      "source_sha256": "16a6386b3328d841a6c213bb076d1b55a99d5218eb7bb2c959894429f662f2b2",
+      "gzip_sha256": "56b3f1439d151b90ec72eb9d1183c245d9a703b1c697fff2e7f82ba5c5fb5475",
+      "source_bytes": 4922
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-clippy.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/linux-static-check-v5/builds.json",
+      "source_sha256": "7bae162b2ac94050ff8776ab7c52c54ecb0f14dd8e32c12f663821449c9a5da8",
+      "gzip_sha256": "6b5363a000d8aa6f190871eb27ff7c9f691bc1160261041a2b3f3932b535aaf3",
+      "source_bytes": 4474
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/hvf-result.json.gz",
+      "source": "target/vdso-20261202/mac-hvf-v5/result.json",
+      "source_sha256": "9734a07707abebf0baf6fbef69734b67ac307164a9fc84ac6375ed4c17dc786a",
+      "gzip_sha256": "b7ae0e8709bf6be0b2b294f505d36b93231ff112af9e37c2cdd8a427f22bc675",
+      "source_bytes": 480
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/hvf-inputs.json.gz",
+      "source": "target/vdso-20261202/mac-hvf-v5/runtime-inputs.json",
+      "source_sha256": "c4f3f9e589b18e2d8e7541ce4bf1b0df3caf3c234ccfe0e408dd54c859ab6f7d",
+      "gzip_sha256": "bc20189be54316a089d927613cd11b8b9cde785aef0c3b9bea6572625b852b2e",
+      "source_bytes": 3720
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/hvf.log.gz",
+      "source": "target/vdso-20261202/mac-hvf-v5/test.log",
+      "source_sha256": "9815d15294af2437376d918fbcbfa28b1392981168620a01bb05eec54808a977",
+      "gzip_sha256": "0ab5e7708b287f77d9d031ca31a68f56b35fa7532986f708cc7419413ea4aac5",
+      "source_bytes": 212
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/ios-sdk.json.gz",
+      "source": "target/vdso-20261202/ios-check-v5-sdk.json",
+      "source_sha256": "2a5d9ad3dbaae7acf50920ff94ff4dd2cd0b9bf77e47a9f085877e598660a1c9",
+      "gzip_sha256": "1647aca0c393e4f00c25391e5ad4b1553470ddd45d3c00ec6d7e037072c3ef36",
+      "source_bytes": 322
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-ios-macos-sdk-error.log.gz",
+      "source": "target/vdso-20261202/ios-check-v5.log",
+      "source_sha256": "dc8c9257ec464ba6bf6e3c706fd19e49e0d21b460cdc8bea10742a52b3146d1a",
+      "gzip_sha256": "bed9e66336c30eb7053d76d8feedc0dc5580cd3b132778fdab3fe608a37fbbfd",
+      "source_bytes": 10113
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-apple-controller.json.gz",
+      "source": "target/vdso-20261202/apple-validation-v5.json",
+      "source_sha256": "356277c7407a11536b0b10753f2bcae44e1ec223a6c012c2ce7c8c0f02a70b70",
+      "gzip_sha256": "3d9c2aad38adc32226f7113fc153edc1dbb908e8cc9a34dfbc24806b01cad123",
+      "source_bytes": 1187
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/clock-unit-v5.log.gz",
+      "source": "target/vdso-20261202/clock-unit-v5.log",
+      "source_sha256": "bcec6d58e7e075933d03bcb785b6104271d69bc9a8f6ea414ff7041c2e63aa0d",
+      "gzip_sha256": "801d63913a771803ed5f0e030b5f986f04b5c5c4d8a1827943f5605ad0d55dd6",
+      "source_bytes": 8483
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/counter-unit-v5.log.gz",
+      "source": "target/vdso-20261202/counter-unit-v5.log",
+      "source_sha256": "ea03beec6134e428816ad8c64d328e0dfe6748668a6d74dd62e7ff232a4e10ad",
+      "gzip_sha256": "c3c59bef106c8f5bedce36800a093672a42481fd3e966f80cd0115dd853ea4ca",
+      "source_bytes": 902
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/resume-unit-v5.log.gz",
+      "source": "target/vdso-20261202/resume-unit-v5.log",
+      "source_sha256": "48b94806c8921f94379631272d0ea9b90d91e48855c2afa53cca1771bf39073b",
+      "gzip_sha256": "044c95834b56e8a50c2c6852e5c5cb455bc839fe574587405fd772411f8a271b",
+      "source_bytes": 8737
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-clippy-v5.log.gz",
+      "source": "target/vdso-20261202/apple-clippy-v5.log",
+      "source_sha256": "dfdcb6f2d5673dc57acbb32ed372fde4c0ac939c3335a0f08b8ed1f4c2780de4",
+      "gzip_sha256": "b72d1c5763082496673918ef070120cd86406a0111d744d79f7bbb7cbb26f2dc",
+      "source_bytes": 8368
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/shared-clippy-v5.log.gz",
+      "source": "target/vdso-20261202/shared-clippy-v5.log",
+      "source_sha256": "5344a0f05f7d11c1439b3a138cef33a2480ed4c9901bfc3ae39ccff24c4a5ea1",
+      "gzip_sha256": "2b686564ac975d2ca7efbdeb957ec73ddf92c75875bd3be8af97b7a57ef0a919",
+      "source_bytes": 8240
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/ios-check-v5-sdk.log.gz",
+      "source": "target/vdso-20261202/ios-check-v5-sdk.log",
+      "source_sha256": "4c7f332a0378e69c8fe20e411abb35fd3ffaa0f841aa3ffcac5778264a068373",
+      "gzip_sha256": "5391c2f97e2190aa98169cae48b888c9d9d4739a604dea19ed540cbda6dbb13b",
+      "source_bytes": 9274
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-build-v5.log.gz",
+      "source": "target/vdso-20261202/apple-build-v5.log",
+      "source_sha256": "b17f982d8e75f68e616cf485595694666122c9da01584af9e5036d6a39aab367",
+      "gzip_sha256": "4c7ae635a9bcd3f1fdb65abb5c076ac33b439ad5f31ceee766b0117a66813bd6",
+      "source_bytes": 8270
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/apple-glibc-summary.json.gz",
+      "source": "target/vdso-20261202/glibc-apple-v5/summary.json",
+      "source_sha256": "f31feb91b200037390d4188879dd99001cc52114120ab16bbf0fc83a1083e735",
+      "gzip_sha256": "35e9778734ea9d9658c04554050b518f3fd7699ab4d1f586aab10a85f39855c5",
+      "source_bytes": 71693
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-glibc-summary.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/glibc-linux-v5/summary.json",
+      "source_sha256": "4fefcde40dc679564b7c98eb3883ab307339fa3704dfe85e6fe371862dc8718c",
+      "gzip_sha256": "6f3960e082c6b74866320f93b944071f91254af71c15d5831507248869d319bc",
+      "source_bytes": 71734
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/native-current.log.gz",
+      "source": "target/local-ci/io/vdso-20261202/v5-native-current.log",
+      "source_sha256": "4d9ed2072aaa3bf07851e290ff7acd9bea555fdd45265aa3440cc6d26f3293f6",
+      "gzip_sha256": "d6daf4ef7782526dfa96132be3f82fb03702eaec29760e89633a4098a295477e",
+      "source_bytes": 185
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/native-signal-current.log.gz",
+      "source": "target/local-ci/io/vdso-20261202/v5-native-signal-current.log",
+      "source_sha256": "a9312eb802103db69d76d99ad78e29039b17d41e813fa4302aa32b4637eed21f",
+      "gzip_sha256": "d6b75a1d2159a0ccf8c451c645de4af8b807861c50a8f51079beec4fc4ec7738",
+      "source_bytes": 224
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/native-libc-current.log.gz",
+      "source": "target/local-ci/io/vdso-20261202/v5-native-libc-current.log",
+      "source_sha256": "7d9d04728e05d49fde5eadcb120192e0da75efe50f33dc293fb55e3209b71162",
+      "gzip_sha256": "a0d41e5a65177292c65f1cea31b9ef6d3c061b091fefed7c7c02095b0a82473a",
+      "source_bytes": 245
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/clock-results.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-native-domain-v5/results.json",
+      "source_sha256": "2ed6d712d40bc356b7d46835548487d4db6976a8aaf853428be675df0caa54e6",
+      "gzip_sha256": "3f21cd0f08290b63fb6826e05c32e78e67355ed02df5f649f531c8af800590e9",
+      "source_bytes": 1723
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/clock-inputs.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-native-domain-v5/inputs.json",
+      "source_sha256": "9443f95bd09e1bf5ee511e9f927468b5934900b0d6f8fa84315f5af35a6a485b",
+      "gzip_sha256": "b279874da32975d35971c76c738391141b1d0e04b4e22490da6fc72eaf22d823",
+      "source_bytes": 10489
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/clock-samples.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-native-domain-v5/samples.json",
+      "source_sha256": "4bbed3260689b647287c99b48a13fb49b7170fb1149583c5f3057352e1eac0ef",
+      "gzip_sha256": "4514708ca666284e823ca0897df93402ad9ecde67b0aa13573355a06f5c8d2fd",
+      "source_bytes": 1940
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/clock-filesystem.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-native-domain-v5/filesystem.json",
+      "source_sha256": "a69d09059d2dced0b87473f9eed7f8f78cfa7f020952b178271e1ecb7ce7e92d",
+      "gzip_sha256": "cd746c3e76b7961bf87cd191275f2b68311bd400ea6e912681e3a310f7e8a991",
+      "source_bytes": 111
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/build-results.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v5/results.json",
+      "source_sha256": "1afa696ee10ae39cb5e39b76e73dbb33ed50460a50c4c55f6fd655211b035916",
+      "gzip_sha256": "e43a137c570b249d42141c8ba9de13cd2ff5f5b2bde0c76050c0e3f9a3ef8a51",
+      "source_bytes": 28239
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/build-inputs.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v5/inputs.json",
+      "source_sha256": "625569ac8c5971adb1bbccf6890509c983646e69780f1d624b85bb48ba632240",
+      "gzip_sha256": "3338f0879fe0c860b8f91c7a667e7ce9099a076ddd52ed8802c100e0ab8b033a",
+      "source_bytes": 35713
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/build-samples.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v5/samples.json",
+      "source_sha256": "2f1aca488779e56429f87d5059899303d6cca785aa091bd08df57d4e15ddf4af",
+      "gzip_sha256": "f02b4e08885552fa17fb5b1ced58dfa525a9d4b269e2e55f2b4f07a7ec81c4a0",
+      "source_bytes": 100847
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/build-filesystem.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v5/filesystem.json",
+      "source_sha256": "c80b66b76f734a9b340afffa6386d6885d0f884b023fb893d1389f7477d4152e",
+      "gzip_sha256": "ae3e3083415de217d104941ce5177af943d78eded4dbb9ed57c8d2ccfa4c6358",
+      "source_bytes": 144
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/final-controller-clock-build-results-v5.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-build-results-v5.json",
+      "source_sha256": "8789bcafd0e1442ab9e6b716a7f1914e814b40d8b8c866a54f99ee680189bfd6",
+      "gzip_sha256": "a6d25ff19f54011bb1f120576d9965c7383776227845c697d44c3fa870ebd219",
+      "source_bytes": 1153
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/final-controller-kvm-receipt-v5.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/kvm-receipt-v5.json",
+      "source_sha256": "bdf14c358accff7c68bbf387ee764583ec79788da3118c63552684d8e9e7fb20",
+      "gzip_sha256": "21876e643142a1c8daa4b83397b2ae39cee95dd371508481db396b2d8742a79f",
+      "source_bytes": 4765
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v3-interrupted.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-build-results.json",
+      "source_sha256": "f0e37615b5a46ca445f7c7c186da65612114c939b07d1b3149489b3dbbf684bb",
+      "gzip_sha256": "e5d04a24185eba882a0c90cb35397f2d93bacca0116732b737d8eeb655558e80",
+      "source_bytes": 1135
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v3-builds.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/final-v3/builds.json",
+      "source_sha256": "15989053aaa0229ea84f331929718cc1e4c02eb4bc038aef4caf271093935063",
+      "gzip_sha256": "a532fd1d91c13a69ea2a2f31222350812ced3468eb370241c30e88634af674a3",
+      "source_bytes": 8746
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v3-inputs.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4/inputs.json",
+      "source_sha256": "77a31c11f5401b044594ad8211f0479742e47ed4a22eb35e662b92d0b70a8521",
+      "gzip_sha256": "a19fc1effd5412375f74193fd45fa3880fe6b041d619a1079c3afea8186307ec",
+      "source_bytes": 35464
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v3-samples.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4/samples.json",
+      "source_sha256": "f721b42c88a1c6bfe25897ba390b84a104f2562f65fd971d6385c296d002ea3d",
+      "gzip_sha256": "62cc61b07df749dd607fd657aaa38b20e65d0951a470154ec45454281b76e31f",
+      "source_bytes": 88499
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v4-interrupted.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/clock-build-results-v4.json",
+      "source_sha256": "3378588f13dd4b1d4feaa24747ba9da453ba377775fe3def3552ca4ea9e8c573",
+      "gzip_sha256": "9d0b1eae2fb8bf68d580658a19a229018dc5fa53c0ac965115f26ded5c7eb96b",
+      "source_bytes": 1153
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v4-builds.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/final-v4/builds.json",
+      "source_sha256": "40a604f7c8dcfbf6fe0d30727ae49b07d3d1421432331f8374c7258902ba8650",
+      "gzip_sha256": "302f230863a23aabfc89dfd70760475fcd0d1291b9fb86f23904a39bd04777a8",
+      "source_bytes": 9002
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v4-inputs.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v4/inputs.json",
+      "source_sha256": "c6d3fadb8972bc87c8dc7b743f2dad939202b41fb5c2c02e36110263ec5aed05",
+      "gzip_sha256": "96cf3d98f85f3fbd27a4e33f9e208f76797ffa6ccbadd0dc8598a7516b98ddd1",
+      "source_bytes": 35594
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/diagnostic-v4-samples.json.gz",
+      "source": "target/local-ci/io/vdso-20261202/paired-build-ext4-v4/samples.json",
+      "source_sha256": "a201736c4f7cd1133823b7d5c96f3e1a06d585e15159f0125e683aef3b4a0949",
+      "gzip_sha256": "95d2adf2c30503a634fb20d8e24b37b1db91d484833491c7ef07eba2c6a0c596",
+      "source_bytes": 23482
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/probe.c.gz",
+      "source": "tests/fixtures/vdso.c",
+      "source_sha256": "906c24b9f1df1173c232b2a78ed0801e8b18f4044b2c9f7a9948e1254e4edde3",
+      "gzip_sha256": "534251d606318a3f3208bd9ff1f54b78f0245936c993687820254f3a34eeb1e7",
+      "source_bytes": 7532
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/probe-controller.py.gz",
+      "source": "tests/integration/vdso.py",
+      "source_sha256": "db4441a0dcccad7b1f6f1884d5117d431bb1c2889bfcb6f39a35ddbd3c24345e",
+      "gzip_sha256": "6434418a1b66dc06071d4b30cd37959b78d68c6116b6a120761747971ddd4c5b",
+      "source_bytes": 5984
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/ipad-boundary.log.gz",
+      "source": "target/vdso-20261202/ipad-boundary-final.log",
+      "source_sha256": "100b27d7d19bd4215a05fae493837614d1fb681a28ac8b6744297d24aa3a211b",
+      "gzip_sha256": "fa943a80c86b493e694a291d2bb04a873963b6edaed41f9a5261cbb9d46328d0",
+      "source_bytes": 493
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/mac-boundary.log.gz",
+      "source": "target/vdso-20261202/mac-boundary-final.log",
+      "source_sha256": "83b5e8d212e7b55d47835abaac99fecc9c84fa179df37b3849bae131d240502e",
+      "gzip_sha256": "a357dd6c5d64f90cfc2a9aa85e8a1e2da69c01f01d73587b3a72f8f3fad3a9f9",
+      "source_bytes": 430
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/linux-boundary.log.gz",
+      "source": "target/vdso-20261202/linux-boundary-final.log",
+      "source_sha256": "01bdfe59c62432511e8080a5a334e943258f1e73533907e4a73ae94ee1722747",
+      "gzip_sha256": "dbb9f7cd6caa0ada19cb61ca0d8085762e25994639aefbbb754d04feb929f180",
+      "source_bytes": 64
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/harness-format-proof.json.gz",
+      "source": "target/vdso-20261202/harness-format-proof.json",
+      "source_sha256": "ed48b329f754d78a4c093bec5b70addc1021df8e78e0bdfb9051aadf637b734b",
+      "gzip_sha256": "7fc593b14056cdf471429bf77b8ba16e92cc1017367ceed0a7ce54e528333c42",
+      "source_bytes": 324
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/tested-benchmark.py.gz",
+      "source": "target/vdso-20261202/product-tests/benchmark.py",
+      "source_sha256": "4beb23ab3147bd0f2aaf733cc40428125f71c46b9e8fbbab33fc7b27b0f5666f",
+      "gzip_sha256": "ecf1837f983f27340d005c01581bbc7eb440ea99e6d114e0870b6b67fdace725",
+      "source_bytes": 24440
+    },
+    {
+      "file": "docs/validation/vdso-clock-followup-20261202/committed-benchmark.py.gz",
+      "source": "../trames-linux/tests/acceptance/benchmark.py",
+      "source_sha256": "aaa98a57801e48ce511bd48e06d00ab8138a8268e2c7c3ec357e0da59365f3da",
+      "gzip_sha256": "c77ed6710d6eccbd28fee75cfebc92ad9e3bfb34ea998f9279651a1b6c585584",
+      "source_bytes": 24439
+    }
+  ],
+  "paired_products": [
+    {
+      "repository": "trames-mac",
+      "revision": "90d68a18c2f7c9f6c7d8ae6a47ec6daf5e4ba5a4"
+    },
+    {
+      "repository": "trames-linux",
+      "revision": "1d0da75fb451086e53afcdd67977daf3513cef36"
+    },
+    {
+      "repository": "trames-android",
+      "revision": "82a9c6450c0e300685f0e774fdefed32b2b31290"
+    }
+  ],
+  "boundaries": {
+    "ipad": true,
+    "mac": true,
+    "linux": true
+  },
+  "harness_format_proof": {
+    "path": "/Users/main/dev/trames-linux/tests/acceptance/benchmark.py",
+    "tested_sha256": "4beb23ab3147bd0f2aaf733cc40428125f71c46b9e8fbbab33fc7b27b0f5666f",
+    "committed_sha256": "aaa98a57801e48ce511bd48e06d00ab8138a8268e2c7c3ec357e0da59365f3da",
+    "ast_unchanged": true,
+    "change": "remove trailing whitespace only"
+  },
+  "cleanup": {
+    "removed": [
+      "target/vdso-20261202/apple-interpreter",
+      "target/vdso-20261202/apple-runner",
+      "target/vdso-20261202/apple-runner-v4",
+      "target/vdso-20261202/mac-hvf/hvf-tests",
+      "target/local-ci/io/vdso-20261202/rebuilt/interpreter",
+      "target/local-ci/io/vdso-20261202/rebuilt/kvm",
+      "target/local-ci/io/vdso-20261202/final/interpreter",
+      "target/local-ci/io/vdso-20261202/final/kvm",
+      "target/local-ci/io/vdso-20261202/final-v2/interpreter",
+      "target/local-ci/io/vdso-20261202/final-v2/kvm",
+      "target/local-ci/io/vdso-20261202/final-v3/interpreter",
+      "target/local-ci/io/vdso-20261202/final-v3/kvm",
+      "target/local-ci/io/vdso-20261202/final-v4/interpreter",
+      "target/local-ci/io/vdso-20261202/final-v4/kvm",
+      "target/local-ci/io/vdso-20261202/jit/runner",
+      "target/local-ci/io/vdso-20261202/jit-v4/runner"
+    ],
+    "logical_bytes": 546343088,
+    "retained": [
+      "final-v5",
+      "jit-v5",
+      "apple-runner-v5",
+      "mac-hvf-v5",
+      "all logs",
+      "existing Cargo caches"
+    ]
+  }
+}

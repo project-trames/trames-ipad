@@ -148,3 +148,8 @@ Linux Runtime CI 原始 84 步为 75 通过 / 9 失败；仅边界 pin 与两个
 结构化结果：[release-retest-20261202.json](release-retest-20261202.json)。压缩回执见 [release-retest-20261202](release-retest-20261202/)，JSON 索引包含原件和归档 SHA-256、精确提交、冻结二进制身份、逐组性能分布及问题清单。完整 XML、xcresult、截图、guest 工作盘和原始失败尝试保留在仓库忽略目录 `target/release-qa-20261202-final/` 与 `target/local-ci/io/release-qa-20261202-final/`。
 
 此次报告归档不把 `tests/release-gate/gvisor.json` 的 baseline_ready 自动设为 true，也不提升任何 xfail。后续修复按受影响范围定点验证；生产代码未变的通过结果直接复用。
+
+
+## 共享盘时钟与构建资格后续关闭
+
+[后续修复与复测](vdso-clock-followup-20261202.md) 将验收工作目录统一到 VM 本地时钟域，保持原严格审计和工作量：时钟 5/5、构建执行 90/90，通过并补齐原缺失的 6 个构建比较。原共享盘失败证据仍保留；其他工作负载的性能告警和产品遗留项不因此关闭。

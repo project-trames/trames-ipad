@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Cross-compile the Trames Vulkan ICD against Debian 13 glibc (aarch64-linux-gnu)."""
 import argparse
+import hashlib
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -57,6 +59,16 @@ def build(output: Path, glibc_dev: Path, libc: Path, headers: Path) -> Path:
             str(tmp / 'icd.o'), str(tmp / 'calls.o'), str(libc),
             '-o', str(target),
         ], check=True)
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest = {
+        'kind': 'glibc-vulkan-icd', 'wire_revision': 22,
+        'icd_sha256': digest(target), 'libc_sha256': digest(libc),
+        'build_recipe_sha256': digest(Path(__file__)),
+        'source_sha256': {str(p.relative_to(ROOT)): digest(p)
+                          for p in sorted((ROOT / 'accelerator/vulkan').iterdir())
+                          if p.suffix in ('.c', '.inc', '.S')},
+    }
+    (output / 'glibc-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     return target
 
 

@@ -28,6 +28,11 @@ cp target/glibc-hybrid/bundle/manifest.json target/glibc-hybrid/bundle/glibc-nat
 python3 scripts/check-guest-vulkan.py
 mkdir -p apps/ios/Trames/GuestVulkan
 cp target/vulkan-guest/libtrames_vulkan_icd.so target/vulkan-guest/manifest.json target/vulkan-guest/GPL-3.0.txt apps/ios/Trames/GuestVulkan/
+if [[ -f target/vulkan-guest-glibc/libtrames_vulkan_icd_glibc.so ]]; then
+  # Reuse the prerequisite's paired payload; the resource checker below rejects
+  # stale sources or mismatched binaries before Xcode can package the app.
+  cp target/vulkan-guest-glibc/libtrames_vulkan_icd_glibc.so target/vulkan-guest-glibc/glibc-manifest.json apps/ios/Trames/GuestVulkan/
+fi
 cp target/vulkan-guest/trames-xwayland target/vulkan-guest/launcher-manifest.json apps/ios/Trames/GuestVulkan/
 python3 scripts/check-ios-guest.py target/vulkan-guest
 cp target/vulkan-guest/libEGL.so.1 target/vulkan-guest/libgallium-25.1.9.so target/vulkan-guest/egl-manifest.json apps/ios/Trames/GuestVulkan/
@@ -40,6 +45,7 @@ if [[ -d target/vulkan-guest/Notices ]]; then cp -R target/vulkan-guest/Notices 
 python3 scripts/check-ios-guest.py target/vulkan-guest --video-dir target/vulkan-guest/Video
 mkdir -p apps/ios/Trames/GuestVideo
 cp -R target/vulkan-guest/Video/. apps/ios/Trames/GuestVideo/
+python3 scripts/check-ios-guest.py --video-dir apps/ios/Trames/GuestVideo --glibc-dir apps/ios/Trames/GuestGlibc
 python3 - <<'PYCODE'
 import hashlib,json,pathlib
 p=pathlib.Path('apps/ios/Trames/GuestVulkan');m=json.loads((p/'manifest.json').read_text());assert hashlib.sha256((p/'libtrames_vulkan_icd.so').read_bytes()).hexdigest()==m['icd_sha256']

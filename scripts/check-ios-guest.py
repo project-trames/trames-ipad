@@ -19,6 +19,19 @@ def module(name):
 
 def check(directory):
     module('check-guest-vulkan').check(ROOT, directory)
+    glibc_icd = directory / 'libtrames_vulkan_icd_glibc.so'
+    if glibc_icd.exists():
+        manifest = json.loads((directory / 'glibc-manifest.json').read_text())
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        sources = {str(p.relative_to(ROOT)): digest(p)
+                   for p in sorted((ROOT / 'accelerator/vulkan').iterdir())
+                   if p.suffix in ('.c', '.inc', '.S')}
+        if (manifest.get('kind') != 'glibc-vulkan-icd'
+                or manifest.get('wire_revision') != 22
+                or manifest.get('source_sha256') != sources
+                or manifest.get('build_recipe_sha256') != digest(ROOT / 'scripts/build-vulkan-guest-glibc.py')
+                or manifest.get('icd_sha256') != digest(glibc_icd)):
+            raise ValueError('Stale/unpaired glibc Vulkan ICD; run scripts/build-vulkan-guest-glibc.py')
     manifest = json.loads((directory / 'egl-manifest.json').read_text())
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     mesa = module('build-zink-gallium')

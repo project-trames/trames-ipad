@@ -62,6 +62,9 @@ final class WorkspaceKeyboardController:UIViewController {
         #else
         foreground=view.safeAreaLayoutGuide
         #endif
+        // Corner adaptation is vertical. Layout margins also inset the sides,
+        // shrinking the iPad terminal and its PTY by 20 points unnecessarily.
+        let horizontal=view.safeAreaLayoutGuide
         shortcutHost.translatesAutoresizingMaskIntoConstraints=false
         shortcutHost.clipsToBounds=true
         shortcutHost.backgroundColor = .clear
@@ -72,11 +75,11 @@ final class WorkspaceKeyboardController:UIViewController {
         keyboardBottom.priority = .init(999)
         NSLayoutConstraint.activate([
             child.topAnchor.constraint(equalTo:foreground.topAnchor),
-            child.leadingAnchor.constraint(equalTo:foreground.leadingAnchor),
-            child.trailingAnchor.constraint(equalTo:foreground.trailingAnchor),
+            child.leadingAnchor.constraint(equalTo:horizontal.leadingAnchor),
+            child.trailingAnchor.constraint(equalTo:horizontal.trailingAnchor),
             child.bottomAnchor.constraint(equalTo:shortcutHost.topAnchor),
-            shortcutHost.leadingAnchor.constraint(equalTo:foreground.leadingAnchor),
-            shortcutHost.trailingAnchor.constraint(equalTo:foreground.trailingAnchor),
+            shortcutHost.leadingAnchor.constraint(equalTo:horizontal.leadingAnchor),
+            shortcutHost.trailingAnchor.constraint(equalTo:horizontal.trailingAnchor),
             shortcutBottomLimit,
             shortcutHeight,
             keyboardBottom

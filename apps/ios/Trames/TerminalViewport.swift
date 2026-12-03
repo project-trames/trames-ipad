@@ -20,6 +20,17 @@ private final class TerminalKeyboardTap:NSObject,UIGestureRecognizerDelegate {
 
 /// Terminal columns fit the viewport; only scrollback needs a scrolling axis.
 final class TerminalViewport: TerminalView {
+    #if DEBUG
+    override func cursorStyleChanged(source:Terminal,newStyle:CursorStyle) {
+        // Guest escape sequences can change the initial steady-cursor setting.
+        // Keep the existing UI acceptance mode steady throughout the session.
+        if ProcessInfo.processInfo.arguments.contains("--ui-acceptance"),newStyle != .steadyBlock {
+            source.setCursorStyle(.steadyBlock)
+            return
+        }
+        super.cursorStyleChanged(source:source,newStyle:newStyle)
+    }
+    #endif
     var onFocusRequested: (() -> Void)?
     var onGridLayout: ((Int,Int) -> Void)?
     // Query the live model even if UIKit is applying an older SwiftUI snapshot.

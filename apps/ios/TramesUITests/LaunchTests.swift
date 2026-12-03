@@ -152,8 +152,9 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["disk-usage"].waitForExistence(timeout:6))
         for iteration in 0..<3 {
             let tab=element("tab-terminal-")
+            let viewport=app.descendants(matching:.any).matching(identifier:"terminal-viewport").firstMatch
             tab.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).press(forDuration:0.15,
-                thenDragTo:app.coordinate(withNormalizedOffset:CGVector(dx:0.3,dy:0.6)))
+                thenDragTo:viewport.coordinate(withNormalizedOffset:CGVector(dx:0.3,dy:0.6)))
             let title=element("window-title-terminal-")
             XCTAssertTrue(title.waitForExistence(timeout:5),app.debugDescription)
             if iteration==0 {
@@ -204,8 +205,11 @@ final class LaunchTests: XCTestCase {
         // workspace gesture fixture, then execute a command through that PTY.
         let terminalTab=app.descendants(matching:.any).matching(NSPredicate(format:"identifier BEGINSWITH %@","tab-terminal-")).firstMatch
         for _ in 0..<2 {
+            // The keyboard can cover the lower half of App.frame. Drop in the
+            // visible workspace rather than sending the tab into the keyboard.
+            let viewport=app.descendants(matching:.any).matching(identifier:"terminal-viewport").firstMatch
             terminalTab.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).press(forDuration:0.15,
-                thenDragTo:app.coordinate(withNormalizedOffset:CGVector(dx:0.3,dy:0.6)))
+                thenDragTo:viewport.coordinate(withNormalizedOffset:CGVector(dx:0.3,dy:0.6)))
             let dock=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","dock-terminal-")).firstMatch
             XCTAssertTrue(dock.waitForExistence(timeout:5),app.debugDescription)
             dock.tap()

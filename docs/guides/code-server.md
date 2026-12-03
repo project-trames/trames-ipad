@@ -115,3 +115,18 @@ Node，探测 `/healthz`，可选运行宿主 Playwright 浏览器。浏览器�
 VFS export 校验磁盘内容，分别记录 editing_verified/terminal_verified。
 开发 fixture 使用 `--disable-workspace-trust`；正常使用不必关闭工作区信任。
 具体运行结果见开发验证记录。
+
+比较 guest Node/V8 默认 JIT 与 `--jitless`（两组均使用 Trames CPU 解释器）：
+
+```sh
+python3 tests/performance/code-server-jitless.py \
+  --runner /path/to/trames-run --store /path/to/disposable-store \
+  --musl /path/to/hybrid/libc.so --expected-version 4.141.0 \
+  --output /path/to/new-results --rounds 3 --handshake-ms 300000
+```
+
+测试通过 `NODE_OPTIONS=--jitless` 同时覆盖服务端 Node 及其子进程；宿主浏览器
+保持默认设置。每组使用全新用户目录，交替执行，记录版本查询、HTTP 就绪、
+首次显示真实文件内容、三次重开和终端命令 HTTP 回执。主机页缓存不清空。
+只有文件和回执均通过才计入完整对照；失败原样保留。Linux 可用 `--affinity 0-3`
+及 `--browser-cpus 4,5` 分开执行器和浏览器。计时期间不要并行编译或跑其他验收。

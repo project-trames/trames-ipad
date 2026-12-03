@@ -1,0 +1,228 @@
+{
+  "version": "1.7.0",
+  "build": 61,
+  "date": "2026-12-04",
+  "source_base": "00d50af56887587351f1e0d459153ec9df0b10df",
+  "runtime": "a8aa43bd4bb9da3a492b46865dcc797320b33de9",
+  "cli": "be4f9a7de05904092ee4284905e57a92b7816307",
+  "release_tag": "v1.7.0",
+  "validated_source_sha256": {
+    "apps/ios/project.yml": "86e70c272ae9e6c72ec0b85297db79c8137ce6952b844bfcb69a15c4c6999e64",
+    "apps/ios/Trames/TerminalViewport.swift": "3cede5f12aeef059b52eecd37b7902ee07d2ba9043bdfcdf252dd5383c3e1a4b",
+    "apps/ios/Trames/WorkspaceKeyboardContainer.swift": "016cd7496a261dddcccad5b557b573bde027ad44ea145b194162454bbe8cd72d",
+    "apps/ios/TramesUITests/LaunchTests.swift": "4fa7ebb205fc1071c97fbe8c63cde3d6bc4db493ac4c1fd70c503097ee17051e",
+    "scripts/build-ios.sh": "c0bb32929557a91fd07ca3acac941d7fc4f33582e1cebcfc6cb66d29c8b17a47",
+    "scripts/build-vulkan-guest-glibc.py": "8b2a9ee9fb9ac72ea9cf0b3dd649469eaafd4772ee8cab730279acc04438dcbb",
+    "scripts/check-ios-guest.py": "016b5b86064e402203d1bf7d1f4e092c6fa3a6d7c99958b9785d3fe75a109b6f",
+    "tests/performance/code-server-jitless.py": "be1d67f98b61dd2e5d689ec18ada5029291d528c448d361dc7e1b0ca3ff802ae"
+  },
+  "ipad": {
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "unique_test_identities": 112,
+    "physical_device": false,
+    "simulator": "iPad Air 11-inch (M3)",
+    "system": "iPadOS 27.2",
+    "sources": [
+      "ipad27-final.xcresult",
+      "ipad27-ui-finish.xcresult",
+      "ipad27-memory.xcresult"
+    ],
+    "counts_policy": "Merge passing test identities; interrupted SessionMenu is replaced by its passing scoped run. No pass is counted twice. Retain all earlier failures and interrupted attempts."
+  },
+  "code_server_v8": {
+    "runtime": "a8aa43bd4bb9da3a492b46865dcc797320b33de9",
+    "runner_sha256": "b196b68882151a54cd88c6e4d607d65741e6e5a20bb880e94db331c5e2bc1c83",
+    "musl_sha256": "6dfdda48693d125350664f3e7f5fe2bb1ae4a9801b4f647ba1576a8b98f1b93f",
+    "executor": "cooperative CPU interpreter; software JIT disabled",
+    "host_arch": "aarch64",
+    "host_kernel": "7.0.0-44-generic",
+    "node": "24.22.1",
+    "code_server": "4.141.0",
+    "rounds": 3,
+    "worker_cpus": 4,
+    "browser_cpus": [
+      4,
+      5
+    ],
+    "guest_memory": "3GiB",
+    "process_memory": "1GiB",
+    "handshake_ms": 300000,
+    "cache_policy": "fresh user profiles, warm host page caches",
+    "passed": true,
+    "medians": {
+      "default": {
+        "version_seconds": 4.849334897007793,
+        "http_seconds": 8.735958753968589,
+        "file_ready_seconds": 38.36006912693847,
+        "terminal_first_command_seconds": 10.194170361035503,
+        "reopen_seconds": 0.5106457740766928
+      },
+      "jitless": {
+        "version_seconds": 4.843623384018429,
+        "http_seconds": 8.632899495074525,
+        "file_ready_seconds": 49.402253985987045,
+        "terminal_first_command_seconds": 6.541703894035891,
+        "reopen_seconds": 2.1898601760622114
+      }
+    },
+    "jitless_over_default": {
+      "version_seconds": 0.9988222069395767,
+      "http_seconds": 0.9882028679625753,
+      "file_ready_seconds": 1.287856229416807,
+      "terminal_first_command_seconds": 0.6417102777720695,
+      "reopen_seconds": 4.288413391889387
+    },
+    "samples": [
+      {
+        "lane": "default",
+        "passed": true,
+        "version_seconds": 4.895452619064599,
+        "http_seconds": 8.735958753968589,
+        "file_ready_seconds": 38.36006912693847,
+        "reopen_seconds": [
+          0.30755304696504027,
+          2.306562593905255,
+          0.5184408210916445
+        ],
+        "terminal_first_command_seconds": 10.779240173986182,
+        "terminal_ack": true
+      },
+      {
+        "lane": "jitless",
+        "passed": true,
+        "version_seconds": 4.843623384018429,
+        "http_seconds": 10.058407478965819,
+        "file_ready_seconds": 51.80312437599059,
+        "reopen_seconds": [
+          2.1898601760622114,
+          1.6698855450376868,
+          3.7420898251002654
+        ],
+        "terminal_first_command_seconds": 6.541703894035891,
+        "terminal_ack": true
+      },
+      {
+        "lane": "jitless",
+        "passed": true,
+        "version_seconds": 4.844475432066247,
+        "http_seconds": 8.632899495074525,
+        "file_ready_seconds": 49.402253985987045,
+        "reopen_seconds": [
+          2.2434035119367763,
+          1.1188816130161285,
+          3.8228571380022913
+        ],
+        "terminal_first_command_seconds": 6.02423322701361,
+        "terminal_ack": true
+      },
+      {
+        "lane": "default",
+        "passed": true,
+        "version_seconds": 4.640547813964076,
+        "http_seconds": 8.582503044977784,
+        "file_ready_seconds": 38.25171724695247,
+        "reopen_seconds": [
+          0.2556353439576924,
+          2.704452267033048,
+          0.5106457740766928
+        ],
+        "terminal_first_command_seconds": 10.194170361035503,
+        "terminal_ack": true
+      },
+      {
+        "lane": "default",
+        "passed": true,
+        "version_seconds": 4.849334897007793,
+        "http_seconds": 8.7378931309795,
+        "file_ready_seconds": 38.923928895033896,
+        "reopen_seconds": [
+          0.26875744201242924,
+          2.80862882907968,
+          0.44693257298786193
+        ],
+        "terminal_first_command_seconds": 9.752823665039614,
+        "terminal_ack": true
+      },
+      {
+        "lane": "jitless",
+        "passed": true,
+        "version_seconds": 4.740794107085094,
+        "http_seconds": 8.593174796900712,
+        "file_ready_seconds": 46.91488286200911,
+        "reopen_seconds": [
+          2.191059894976206,
+          1.1693844889523461,
+          0.48726044700015336
+        ],
+        "terminal_first_command_seconds": 8.95698621601332,
+        "terminal_ack": true
+      }
+    ]
+  },
+  "package": {
+    "Trames.app": {
+      "CFBundleIdentifier": "org.trames.Trames",
+      "CFBundleShortVersionString": "1.7.0",
+      "CFBundleVersion": "61",
+      "CFBundleSupportedPlatforms": [
+        "iPhoneOS"
+      ],
+      "TramesAppGroup": "group.org.trames.Trames",
+      "executable_sha256": "97d0c7d64d77acef0a19a92b3eec28fc4cc037023516dd333b3a57f5dc4a5435",
+      "text_sha256": "a7c1fbc2cfbd0f2bf544add902dd9660405cc3947975a2aefe021462fecf9159",
+      "packaged_code_matches_build": true
+    },
+    "TramesFileProvider.appex": {
+      "CFBundleIdentifier": "org.trames.Trames.FileProvider",
+      "CFBundleShortVersionString": "1.7.0",
+      "CFBundleVersion": "61",
+      "CFBundleSupportedPlatforms": [
+        "iPhoneOS"
+      ],
+      "TramesAppGroup": "group.org.trames.Trames",
+      "executable_sha256": "8461a092cc1e88acfdfae7373d8ca67070b7dee2742e9a3d87462cd5414adc62",
+      "text_sha256": "7a6630dd0f3617f2e73858fcf6a1efcac7dd6a73855dafd0447f17e35dd03a70",
+      "packaged_code_matches_build": true
+    },
+    "TramesShareExtension.appex": {
+      "CFBundleIdentifier": "org.trames.Trames.ShareExtension",
+      "CFBundleShortVersionString": "1.7.0",
+      "CFBundleVersion": "61",
+      "CFBundleSupportedPlatforms": [
+        "iPhoneOS"
+      ],
+      "TramesAppGroup": "group.org.trames.Trames",
+      "executable_sha256": "fb47a43d9bdfb9ce2712667ecf7e9dfa74749b487434a325e4d5ad9c3550dc1b",
+      "text_sha256": "248486700ad6950e0851f7a72a9b605e6fa2fd54b02725c00d35e03fd27733ff",
+      "packaged_code_matches_build": true
+    },
+    "ipa": {
+      "file": "Trames-1.7.0-build61-unsigned.ipa",
+      "bytes": 31916248,
+      "sha256": "c551e85c2b2c8068ebe7b4f62b96ea0f0eccee5d155c9e49493b3e64ed927f86"
+    }
+  },
+  "guest_payload_checks": {
+    "musl_vulkan": "current source rebuilt on AArch64 Linux; simulator compute/Wayland probes passed",
+    "glibc_vulkan": "current source built on Apple and Linux; AArch64 dynamic import load passed; no new Debian GPU workload claimed",
+    "guard_cases": [
+      "current paired payload accepted",
+      "rejected wrong wire_revision",
+      "rejected wrong build_recipe_sha256",
+      "rejected wrong icd_sha256",
+      "musl-only CI inputs remain accepted"
+    ],
+    "native_moltenvk": "source-checked unchanged libraries reused",
+    "audio_video_mesa": "source-unchanged verified payloads reused"
+  },
+  "limits": [
+    "Simulator acceptance, not a new physical iPad run.",
+    "V8 timings use ARM64 Linux with native Chromium, not iPad/Safari.",
+    "Both lanes use the same prepared fixture and 300-second handshake allowance; this is not an upstream default 10-second handshake acceptance claim.",
+    "Original failed and interrupted observer/fixture attempts are retained; unique passing test identities are counted once."
+  ],
+  "evidence_root": "target/release-1.7.0",
+  "benchmark_evidence_root": "target/local-ci/io/release-1.7.0/jitless-comparison"
+}

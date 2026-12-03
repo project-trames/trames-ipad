@@ -790,12 +790,13 @@ claim; [the Mac record](https://github.com/kb5000/trames-mac/blob/main/docs/vali
 retains every result and the baseline.
 
 - Extra instance/device graphs retain their original native owners and unique
-  handle domains inside the existing exclusive Context. Pending jobs, cancellation,
-  completion, authenticated image imports and teardown route to that graph.
-  Shared instance surfaces keep Rc dependencies until the last swapchain use;
-  surface destruction removes cached capabilities from device graphs. The whole
-  aggregate moves together between workers; no Rc escapes, lock or service thread
-  is added. The first-device path remains inline.
+  handle domains. Since 2026-12-03, Context admits independent device graphs
+  separately; pending jobs, cancellation, completion, authenticated image imports
+  and teardown route to the same original graph. Shared instance surfaces use
+  Arc capabilities captured at swapchain creation, with no persistent secondary
+  cache. Each complete Rc/RefCell device graph remains exclusive, while another
+  device can run on its own worker. The first-device path borrows its existing
+  Context. See [device admission and lifetime rules](../../runtime/docs/architecture/vulkan-context.md).
 - Queue-create descriptions and priorities are copied once, and each family/index
   retains its actual native queue. Command pools, submit, present and idle use
   that queue. The guest allocates immutable queue wrappers during device creation,

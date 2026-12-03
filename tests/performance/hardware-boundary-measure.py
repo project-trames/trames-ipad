@@ -11,11 +11,13 @@ import subprocess,json,time,os,hashlib,statistics,sys
 out=Path(sys.argv[1]);platform=sys.argv[2]
 env=dict(os.environ,MVK_CONFIG_LOG_LEVEL='0')
 cases=[(x,4096,1,1)for x in ['svc','hlt','metadata']]+[('tape',max(64,8192//b),b,1)for b in [1,16,64,256,1024]]
-cases += [(x,max(64,8192//b),b,t)for x in ['context-shared','context-separate']for t in [1,2,4]for b in [1,64,1024]]
+cases += [(x,max(64,8192//b),b,t)for x in ['context-shared','context-separate','context-devices','context-pools']for t in [1,2,4]for b in [1,64,1024]]
 if len(sys.argv)>3 and sys.argv[3]=="context":
  cases=[(m,max(64,262144//b),b,t) for m,n,b,t in cases if m.startswith("context")]
 if len(sys.argv)>3 and sys.argv[3]=="boundary":
  cases=[case for case in cases if not case[0].startswith("context")]
+if len(sys.argv)>3 and sys.argv[3]=="gpu-boundary":
+ cases=[case for case in cases if case[0] in ("metadata", "tape")]
 rows=[]
 for cycle in range(4):
  for mode,n,b,t in cases:

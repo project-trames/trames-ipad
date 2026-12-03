@@ -26,7 +26,7 @@ fn call(c: &Context, m: &mut Memory, op: u64, args: &[u64]) {
         Invocation::Complete(0)
     );
 }
-fn tape(c: &Context, m: &mut Memory, batch: usize) -> (u64, u64) {
+fn physical(c: &Context, m: &mut Memory) -> (u64, u32) {
     call(c, m, 1, &[0x3000]);
     let instance = m.read_u64(0x3000).unwrap();
     m.write_array(0x3100, 1u32.to_le_bytes()).unwrap();
@@ -37,8 +37,30 @@ fn tape(c: &Context, m: &mut Memory, batch: usize) -> (u64, u64) {
     let family = (0..families)
         .find(|i| u32::from_le_bytes(m.read_array(0x3200 + u64::from(*i) * 24).unwrap()) & 2 != 0)
         .unwrap();
+    (physical, family)
+}
+fn device(c: &Context, m: &mut Memory, physical: u64, family: u32) -> u64 {
     call(c, m, 8, &[physical, u64::from(family), 0x3000]);
-    let device = m.read_u64(0x3000).unwrap();
+    m.read_u64(0x3000).unwrap()
+}
+fn tape(c: &Context, m: &mut Memory, batch: usize) -> (u64, u64) {
+    tape_shared(c, m, batch, None)
+}
+fn tape_shared(
+    c: &Context,
+    m: &mut Memory,
+    batch: usize,
+    shared: Option<(bool, u64, u32)>,
+) -> (u64, u64) {
+    let (is_device, id, family) = shared.unwrap_or_else(|| {
+        let (p, f) = physical(c, m);
+        (false, p, f)
+    });
+    let device = if is_device {
+        id
+    } else {
+        device(c, m, id, family)
+    };
     call(c, m, 34, &[device, u64::from(family), 2, 0x3000]);
     let pool = m.read_u64(0x3000).unwrap();
     call(c, m, 36, &[device, pool, 0x3000]);
@@ -61,16 +83,31 @@ fn main() {
     let n: usize = args.get(2).map_or(10000, |v| v.parse().unwrap());
     let batch: usize = args.get(3).map_or(1, |v| v.parse().unwrap());
     assert!(n > 0 && batch > 0 && batch <= 1024);
-    if matches!(mode, "context-shared" | "context-separate") {
+    if matches!(
+        mode,
+        "context-shared" | "context-separate" | "context-devices" | "context-pools"
+    ) {
         let threads: usize = args.get(4).map_or(1, |v| v.parse().unwrap());
         assert!((1..=4).contains(&threads));
         let contexts: Vec<_> = (0..threads).map(|_| Context::new(Backend::new())).collect();
+        let shared = if matches!(mode, "context-devices" | "context-pools") {
+            let mut m = Memory::default();
+            m.map(0x2000, 0x30000, Permissions::RW).unwrap();
+            let (physical, family) = physical(&contexts[0], &mut m);
+            Some(if mode == "context-pools" {
+                (true, device(&contexts[0], &mut m, physical, family), family)
+            } else {
+                (false, physical, family)
+            })
+        } else {
+            None
+        };
         let barrier = std::sync::Barrier::new(threads);
         let initialization = std::sync::Mutex::new(());
         std::thread::scope(|scope| {
             let mut jobs = Vec::new();
             for thread in 0..threads {
-                let context = if mode == "context-shared" {
+                let context = if mode != "context-separate" {
                     &contexts[0]
                 } else {
                     &contexts[thread]
@@ -84,7 +121,7 @@ fn main() {
                     // this harness; timed independent command recording is not.
                     let (device, cmd) = {
                         let _guard = initialization.lock().unwrap();
-                        tape(context, &mut m, batch)
+                        tape_shared(context, &mut m, batch, shared)
                     };
                     let mut rows = Vec::new();
                     for sample in 0..6 {

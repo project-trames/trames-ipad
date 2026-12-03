@@ -1,0 +1,2833 @@
+{
+  "runtime_baseline": "6b8513b4be78e12df8f165bf5602c85072e3544b",
+  "runtime_implementation": "368d8b5bfbc6d44658bed0418737fdd7d582d8a9",
+  "runtime_pin": "60bfa66607cb23645c021eb21e8bba6a15022501",
+  "source_sha256": {
+    "crates/trames-session/src/gpu.rs": "a20912501d1673e586dd0cf2fc3f1af52e05f88bc3992cca4ec105b64d85cd02",
+    "crates/trames-vulkan/src/backend.rs": "7cf73e6e6fac0c8b997ecadace71803e3bdd7c569fcf6e4944d173fa432d5435",
+    "crates/trames-vulkan/src/backend/namespaces.rs": "aa15628520afb9d264ab5fc5eb7f88b2892b17015c9428a378c1b957889f2abe",
+    "crates/trames-vulkan/src/backend/wayland.rs": "c083de0e8436f22b03aabcc817678aac0c756574e05d96ec65ed60a089e3e5ff",
+    "crates/trames-vulkan/src/backend/wayland_tests.rs": "247d6f2dbd625f4e182dfc8ff148c889deb398c3e7a144e2056886542f2eec6a",
+    "crates/trames-vulkan/src/backend/wsi.rs": "c1ec9cef453d74091abffdfbb188bf56d5473fe97d6882958ecdc592d189631c",
+    "crates/trames-vulkan/src/context.rs": "89d560d0251fd3f3be1a82110ec1e1c8f3fc71b415aecce4c75d7278841072ee",
+    "crates/trames-vulkan/src/context/retirement.rs": "e69bfac0d325f852c0098cc4219b6c0470bca9c7049989dd1ae54c2256948153",
+    "crates/trames-vulkan/src/lib.rs": "27769acc3ad9c36da6a3cb8ce090e79db0fa2dd1e058baa485a7ee4399f26796",
+    "crates/trames-vulkan/src/context/graphs.rs": "4677f4089bf01dd0629c167f596451bc7fe12100f15e11adbdf3dfa5dd9fc8d7",
+    "crates/trames-session/src/process.rs": "c581adbef0ac98581851b1ab20cbcf7b7273a2612bc329d4d4cf680981c75050"
+  },
+  "context": {
+    "apple": {
+      "results": [
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.27840995788574,
+            "candidate": 75.32834815979004
+          },
+          "speedup": 0.7869336233437854
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1800.2269287109375,
+            "candidate": 1812.16943359375
+          },
+          "speedup": 0.9934098298639057
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28648.4375,
+            "candidate": 28457.111328125
+          },
+          "speedup": 1.0067233167017169
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 124.87355899810791,
+            "candidate": 69.94136238098145
+          },
+          "speedup": 1.7854035830457844
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2039.4973754882812,
+            "candidate": 973.8693237304688
+          },
+          "speedup": 2.0942207807469035
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29520.01953125,
+            "candidate": 15227.7421875
+          },
+          "speedup": 1.938568381823676
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 247.39505863189697,
+            "candidate": 55.039127349853516
+          },
+          "speedup": 4.4948942787436
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2784.314483642578,
+            "candidate": 611.5442810058594
+          },
+          "speedup": 4.552923754046031
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 30084.35009765625,
+            "candidate": 9516.5400390625
+          },
+          "speedup": 3.161269744483725
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.28826332092285,
+            "candidate": 74.58909225463867
+          },
+          "speedup": 0.7948650604101665
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1796.0155029296875,
+            "candidate": 1797.8770751953125
+          },
+          "speedup": 0.998964571999216
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28426.025390625,
+            "candidate": 28302.490234375
+          },
+          "speedup": 1.0043648157892466
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 31.03677463531494,
+            "candidate": 39.01871109008789
+          },
+          "speedup": 0.7954331080710496
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 962.5473022460938,
+            "candidate": 963.94091796875
+          },
+          "speedup": 0.9985542519290571
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 15206.3388671875,
+            "candidate": 15270.3447265625
+          },
+          "speedup": 0.9958084862836356
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 19.19935178756714,
+            "candidate": 23.633380889892578
+          },
+          "speedup": 0.8123827850537556
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 595.3572692871094,
+            "candidate": 604.2874755859375
+          },
+          "speedup": 0.9852219239027433
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 9509.033203125,
+            "candidate": 9467.54931640625
+          },
+          "speedup": 1.0043816921710524
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.257347106933594,
+            "candidate": 75.46567916870117
+          },
+          "speedup": 0.7852224714557414
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1793.40625,
+            "candidate": 1822.6368408203125
+          },
+          "speedup": 0.9839624712034479
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28445.23046875,
+            "candidate": 28351.15625
+          },
+          "speedup": 1.003318179262971
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 113.46046161651611,
+            "candidate": 111.26963329315186
+          },
+          "speedup": 1.019689364101635
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2039.5609741210938,
+            "candidate": 993.189453125
+          },
+          "speedup": 2.053546750525552
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29625.3662109375,
+            "candidate": 15249.837890625
+          },
+          "speedup": 1.9426676154472442
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 261.2235941886902,
+            "candidate": 60.36939191818237
+          },
+          "speedup": 4.327086722071379
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2772.40625,
+            "candidate": 621.2908325195312
+          },
+          "speedup": 4.462332461525328
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 30077.22998046875,
+            "candidate": 9556.82373046875
+          },
+          "speedup": 3.14719940732793
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.291202545166016,
+            "candidate": 74.82719421386719
+          },
+          "speedup": 0.7923750605388595
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1796.478271484375,
+            "candidate": 1799.94189453125
+          },
+          "speedup": 0.9980757028560764
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28393.5546875,
+            "candidate": 28363.443359375
+          },
+          "speedup": 1.0010616245617106
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 111.71499919891357,
+            "candidate": 146.6652946472168
+          },
+          "speedup": 0.7617003018173362
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2024.9303588867188,
+            "candidate": 2148.9867553710938
+          },
+          "speedup": 0.9422721446866468
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29591.064453125,
+            "candidate": 29518.1884765625
+          },
+          "speedup": 1.0024688498964076
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 266.28911542892456,
+            "candidate": 333.8979082107544
+          },
+          "speedup": 0.7975165728227457
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2774.3250427246094,
+            "candidate": 2804.4560546875
+          },
+          "speedup": 0.9892560227811278
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 30059.7939453125,
+            "candidate": 30011.61669921875
+          },
+          "speedup": 1.001605286598739
+        }
+      ],
+      "sha256": {
+        "base": "b1c13861314136ff3b62e3d0b1c3a154f975cf0a6e0bec8be3966de8a485cb7e",
+        "candidate": "2900f47facf7db65eae3ba32927fee4e4c72520f1f626da037282330c1c0985c"
+      }
+    },
+    "linux": {
+      "results": [
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 76.00245666503906,
+            "candidate": 91.43524360656738
+          },
+          "speedup": 0.8312162101526915
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3068.019287109375,
+            "candidate": 2921.1160888671875
+          },
+          "speedup": 1.0502900924759744
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45120.744140625,
+            "candidate": 44808.32421875
+          },
+          "speedup": 1.0069723634463497
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 130.26912593841553,
+            "candidate": 58.0709228515625
+          },
+          "speedup": 2.243276316985729
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3713.1058959960938,
+            "candidate": 1561.3812866210938
+          },
+          "speedup": 2.378090430449207
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 49955.48828125,
+            "candidate": 26031.6689453125
+          },
+          "speedup": 1.9190274886407328
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 216.10666465759277,
+            "candidate": 42.027355670928955
+          },
+          "speedup": 5.142047630826259
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3987.2371520996094,
+            "candidate": 1023.4571533203125
+          },
+          "speedup": 3.8958515646347918
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 49447.85498046875,
+            "candidate": 16129.17626953125
+          },
+          "speedup": 3.065739635686046
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 73.75393295288086,
+            "candidate": 90.63915252685547
+          },
+          "speedup": 0.813709427954198
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2865.060546875,
+            "candidate": 2848.2392578125
+          },
+          "speedup": 1.0059058553512878
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 44946.255859375,
+            "candidate": 45117.40625
+          },
+          "speedup": 0.9962065551889965
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 40.691646575927734,
+            "candidate": 49.76686954498291
+          },
+          "speedup": 0.8176452918974072
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1544.7462768554688,
+            "candidate": 1565.147705078125
+          },
+          "speedup": 0.9869651738577364
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 26100.3115234375,
+            "candidate": 24372.8466796875
+          },
+          "speedup": 1.0708766138995853
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 25.101311206817627,
+            "candidate": 30.299442291259766
+          },
+          "speedup": 0.8284413609176694
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 997.6350708007812,
+            "candidate": 1019.4882507324219
+          },
+          "speedup": 0.9785645593110653
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 15900.39404296875,
+            "candidate": 16352.74755859375
+          },
+          "speedup": 0.9723377668490163
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 75.98855590820312,
+            "candidate": 91.7553539276123
+          },
+          "speedup": 0.8281648171522729
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2840.462646484375,
+            "candidate": 2850.2691650390625
+          },
+          "speedup": 0.996559441236297
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45701.7265625,
+            "candidate": 44646.458984375
+          },
+          "speedup": 1.023636086760975
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 124.5307502746582,
+            "candidate": 85.19308471679688
+          },
+          "speedup": 1.4617471674916993
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3714.2810668945312,
+            "candidate": 1789.1533203125
+          },
+          "speedup": 2.075999314718194
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 48244.951171875,
+            "candidate": 24344.517578125
+          },
+          "speedup": 1.9817583575870883
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 220.2311248779297,
+            "candidate": 66.74222421646118
+          },
+          "speedup": 3.2997270837673445
+        },
+        {
+          "mode": "context-devices",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 4001.521697998047,
+            "candidate": 1114.18115234375
+          },
+          "speedup": 3.5914462289912144
+        },
+        {
+          "mode": "context-devices",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 49665.5693359375,
+            "candidate": 16684.578125
+          },
+          "speedup": 2.976735100153304
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 75.59199142456055,
+            "candidate": 91.33270454406738
+          },
+          "speedup": 0.8276552391820167
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2983.834716796875,
+            "candidate": 2841.4696044921875
+          },
+          "speedup": 1.0501026342423714
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45105.6796875,
+            "candidate": 44631.8828125
+          },
+          "speedup": 1.01061565959452
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 120.60445022583008,
+            "candidate": 153.70261573791504
+          },
+          "speedup": 0.7846610133914567
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3700.9822387695312,
+            "candidate": 3872.8920288085938
+          },
+          "speedup": 0.9556120364935795
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 48108.677734375,
+            "candidate": 47972.8154296875
+          },
+          "speedup": 1.0028320686094947
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 209.0281524658203,
+            "candidate": 273.60312604904175
+          },
+          "speedup": 0.7639830563498505
+        },
+        {
+          "mode": "context-pools",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3986.1256103515625,
+            "candidate": 4026.4615173339844
+          },
+          "speedup": 0.9899822941784554
+        },
+        {
+          "mode": "context-pools",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 49983.63671875,
+            "candidate": 48873.8544921875
+          },
+          "speedup": 1.0227070739169937
+        }
+      ],
+      "sha256": {
+        "base": "a8ee0574fc03ffec48e0145eb0a316c7a4f78d754b666eb3b558d54a3fe571a2",
+        "candidate": "1f873f535310a7a250af11c1758823473f334cca0cc94e585f05218b8ba05d4c"
+      }
+    }
+  },
+  "boundary": {
+    "apple": {
+      "results": [
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 911.85009765625,
+            "candidate": 934.31591796875
+          },
+          "speedup": 0.9759547922919457
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 935.4273071289062,
+            "candidate": 952.3849487304688
+          },
+          "speedup": 0.9821945510329966
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1356.689453125,
+            "candidate": 1368.85546875
+          },
+          "speedup": 0.9911122716000765
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2707.68359375,
+            "candidate": 2698.56640625
+          },
+          "speedup": 1.0033785299775777
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 7865.8828125,
+            "candidate": 7906.90625
+          },
+          "speedup": 0.9948116954719174
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29779.6171875,
+            "candidate": 29478.1953125
+          },
+          "speedup": 1.010225248588138
+        }
+      ],
+      "sha256": {
+        "base": "b1c13861314136ff3b62e3d0b1c3a154f975cf0a6e0bec8be3966de8a485cb7e",
+        "candidate": "2900f47facf7db65eae3ba32927fee4e4c72520f1f626da037282330c1c0985c"
+      }
+    },
+    "linux": {
+      "results": [
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 36829.10595703125,
+            "candidate": 36895.8125
+          },
+          "speedup": 0.9981920294350816
+        },
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 47123.59265136719,
+            "candidate": 47187.87707519531
+          },
+          "speedup": 0.9986376919706371
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 37512.15588378906,
+            "candidate": 37627.5615234375
+          },
+          "speedup": 0.9969329492803685
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 47488.927001953125,
+            "candidate": 47535.17785644531
+          },
+          "speedup": 0.9990270183771719
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 38591.140625,
+            "candidate": 38152.53515625
+          },
+          "speedup": 1.0114961028658707
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 48704.1162109375,
+            "candidate": 48881.1591796875
+          },
+          "speedup": 0.9963780938970946
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 41018.96875,
+            "candidate": 41221.4453125
+          },
+          "speedup": 0.995088077068501
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 51460.11328125,
+            "candidate": 51201.6484375
+          },
+          "speedup": 1.005047978954535
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 49299.453125,
+            "candidate": 49042.2890625
+          },
+          "speedup": 1.005243720621855
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 58829.1328125,
+            "candidate": 59202.5078125
+          },
+          "speedup": 0.9936932570292036
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 78140.7734375,
+            "candidate": 78582.8515625
+          },
+          "speedup": 0.9943743690104144
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 89615.453125,
+            "candidate": 89263.8984375
+          },
+          "speedup": 1.003938374792651
+        }
+      ],
+      "sha256": {
+        "base": "a8ee0574fc03ffec48e0145eb0a316c7a4f78d754b666eb3b558d54a3fe571a2",
+        "candidate": "1f873f535310a7a250af11c1758823473f334cca0cc94e585f05218b8ba05d4c"
+      }
+    }
+  },
+  "gpu": {
+    "apple": [
+      {
+        "name": "apple-None-1-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.12953537499999998,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.6065263750000001,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.07025508300000005,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.06696179099999999,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.06891583300000004,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.06906620800000007,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-compute",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.19090183400000016,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-coherent",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.07390800000000008,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-template",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.0728205420000001,
+        "passed": true
+      },
+      {
+        "name": "apple-None-1-render",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "1",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.11212775000000019,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.06594649999999991,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.06616183400000009,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.06799762499999984,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.07183658300000006,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-base-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.06844054200000005,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.06888204200000003,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-compute",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.07190516699999994,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-coherent",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.06538462500000009,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-template",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.06497587500000002,
+        "passed": true
+      },
+      {
+        "name": "apple-None-4-render",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": null,
+        "command": [
+          "/Users/main/dev/trames/target/vulkan-context-20261203/apple-candidate-product",
+          "--rootfs",
+          "/Users/main/dev/trames/target/local-ci/io/vulkan-context-20261203/gpu-rootfs.tar",
+          "--cpus",
+          "4",
+          "--timeout",
+          "60",
+          "--network",
+          "off",
+          "--no-pty",
+          "--no-windows",
+          "--vulkan",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.06682879200000036,
+        "passed": true
+      }
+    ],
+    "linux": [
+      {
+        "name": "linux-smccc-1-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.70105028396938,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.6972814550390467,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.5986299690557644,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.6379597819177434,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.7088924200506881,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.5892044130014256,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-compute",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.5930032789474353,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-coherent",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.5629210440674797,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-template",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.5581452889600769,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-1-render",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.594773201039061,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.5540978700155392,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.5614784349454567,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.5995006050216034,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.603127136011608,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.5837369160726666,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.5916460660519078,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-compute",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.5931074520340189,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-coherent",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.5701710319845006,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-template",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.5649194000288844,
+        "passed": true
+      },
+      {
+        "name": "linux-smccc-4-render",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "smccc",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.5936944440472871,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.6112877660198137,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.6857874289853498,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.7419758000178263,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.7491695659700781,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.7152938429499045,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.716617682017386,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-compute",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.7250206670723855,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-coherent",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.7273807249730453,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-template",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.7269430499291047,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-1-render",
+        "arm": "candidate",
+        "cpus": 1,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "1",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.747213723952882,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-1-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.6901753779966384,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-1-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 1 0"
+        ],
+        "seconds": 0.7001164619578049,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-4-0-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.753872475004755,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-4-0-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 0"
+        ],
+        "seconds": 0.7535471729934216,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-4-1-base",
+        "arm": "base",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-base-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.7231734410161152,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-concurrent-4-1-candidate",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-concurrent 4 1"
+        ],
+        "seconds": 0.7126464690081775,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-compute",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv"
+        ],
+        "seconds": 0.7341475689318031,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-coherent",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv coherent"
+        ],
+        "seconds": 0.7543608240084723,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-template",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-compute /tmp/vulkan-compute.spv batch-template"
+        ],
+        "seconds": 0.7441541870357469,
+        "passed": true
+      },
+      {
+        "name": "linux-mmio-4-render",
+        "arm": "candidate",
+        "cpus": 4,
+        "transport": "mmio",
+        "command": [
+          "/mnt/trames-output/vulkan-context-20261203/linux-candidate-product",
+          "run",
+          "--store",
+          "/mnt/trames-output/vulkan-context-20261203/gpu-store",
+          "--cpus",
+          "4",
+          "--timeout-ms",
+          "60000",
+          "--network",
+          "off",
+          "--vulkan",
+          "--",
+          "/bin/sh",
+          "-ec",
+          "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json; exec /tmp/vulkan-render /tmp/vulkan-render.vert.spv /tmp/vulkan-render.frag.spv /tmp/frame.ppm"
+        ],
+        "seconds": 0.7467088709818199,
+        "passed": true
+      }
+    ]
+  },
+  "binary_sha256": {
+    "apple-base": "b1c13861314136ff3b62e3d0b1c3a154f975cf0a6e0bec8be3966de8a485cb7e",
+    "apple-base-product": "ae2aed01ad58619e8838cf50ff8a4fd8d8e55015ab8ce37173b16dc9305b4074",
+    "apple-candidate": "2900f47facf7db65eae3ba32927fee4e4c72520f1f626da037282330c1c0985c",
+    "apple-candidate-product": "27de0ea26a7843d04625e84cc7a5bd3ed61c3fc6bf44520c7c9713000ea058a4",
+    "linux-base": "a8ee0574fc03ffec48e0145eb0a316c7a4f78d754b666eb3b558d54a3fe571a2",
+    "linux-base-product": "7db6b074b7a21b0e85576d0ab64541b15971fe6fd97b7ee333af8389d57f40ff",
+    "linux-candidate": "1f873f535310a7a250af11c1758823473f334cca0cc94e585f05218b8ba05d4c",
+    "linux-candidate-product": "02b2273ca6dbdda7e38af1841f45edcfa84f61fcb7305e6b12983548ad5b2e70"
+  },
+  "native_oracle": [
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-1-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "apple",
+      "case": "apple-None-4-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-1-0-candidate.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-1-0-base.stdout",
+      "oracle": "native-1-device.stdout",
+      "sha256": "5a1395f344a657c19f0186bed1257bd99435e34b1d4e2d1670fb9947e52bb1e6"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-4-0-candidate.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-4-0-base.stdout",
+      "oracle": "native-4-devices.stdout",
+      "sha256": "83db13b62012d7739580e16f0c7041b0f3503c94e29e505a42b5fcdb50d799e8"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-4-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-smccc-1-concurrent-4-1-base.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-1-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    },
+    {
+      "platform": "linux",
+      "case": "linux-mmio-4-concurrent-4-1-candidate.stdout",
+      "oracle": "native-4-pools.stdout",
+      "sha256": "a1da25af388dbd072d90053e8a4bddf3942bf379a37b73101016edca43bafa58"
+    }
+  ],
+  "integration": {
+    "runtime": "60bfa66607cb23645c021eb21e8bba6a15022501",
+    "products": {
+      "trames-mac": "e7db24b33e239fde750df028837ed41d839a6d47",
+      "trames-linux": "db3856808df0f7989df70a6a17873c13c34e77e8",
+      "trames-android": "1f870b6e95252cd3fa29f56ecd5f8ba0a01844e0"
+    },
+    "pin_binary_sha256": {
+      "apple": "d0a8811bd7d83e00c60ea9e30863e521b11a064e37d0541e703d527bc5f2db2f",
+      "linux": "9207e0ac437d81fe30051e50544980ef2a8bb3c6dcb3e2a3650d641f39b08d08"
+    },
+    "apple_version": "Trames Dev 1.5.5 (dev) runtime 60bfa66607cb23645c021eb21e8bba6a15022501",
+    "linux_doctor": {
+      "host": {
+        "arm_ipa_bits": 40,
+        "backend_implemented": true,
+        "cpu": {
+          "architecture": "aarch64",
+          "features": "fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm uscat ilrcpc flagm sb dcpodp flagm2 frint i8mm bf16 afp rpres ebf16 lut",
+          "hwcap": 783546363,
+          "hwcap2": 562954251559297,
+          "kvm_capabilities": {
+            "counter_offset": true,
+            "guest_debug": true,
+            "mte": false,
+            "paca": true,
+            "pacg": true,
+            "sve": false
+          },
+          "registers": {
+            "id_aa64isar0_el1": 153421459058925856,
+            "id_aa64isar1_el1": 4541056039325698,
+            "id_aa64isar2_el1": 72057594037927952,
+            "id_aa64mmfr1_el1": 17592474476576,
+            "id_aa64mmfr2_el1": 1153203052598001681,
+            "id_aa64pfr0_el1": 1225260574444683537
+          }
+        },
+        "host_arch": "aarch64",
+        "host_os": "linux",
+        "host_page_size": 4096,
+        "immediate_exit": true,
+        "issues": [],
+        "kvm_api_version": 12,
+        "max_vcpus": 512,
+        "memory_slots": 32767,
+        "smccc_forwarding": true,
+        "user_memory": true
+      },
+      "runtime": {
+        "commit": "60bfa66607cb23645c021eb21e8bba6a15022501",
+        "repository": "https://github.com/project-trames/trames-runtime"
+      }
+    }
+  }
+}

@@ -12,11 +12,15 @@ p = argparse.ArgumentParser()
 p.add_argument('--product', type=Path, required=True)
 p.add_argument('--output', type=Path, required=True)
 p.add_argument('--backend', choices=['hvf', 'kvm'], required=True)
+p.add_argument('--vulkan', type=Path, help='optional isolated Vulkan baseline crate')
 a = p.parse_args()
+a.product = a.product.resolve()
 a.output.mkdir(parents=True, exist_ok=True)
 deps = {'trames-' + a.backend: a.product / 'crates' / ('trames-' + a.backend)}
 for name in ['engine', 'execution', 'memory', 'accel', 'vulkan']:
     deps['trames-' + name] = a.product / 'runtime/crates' / ('trames-' + name)
+if a.vulkan:
+    deps['trames-vulkan'] = a.vulkan.resolve()
 manifest = '''[package]
 name = "trames-hardware-boundary"
 version = "0.1.0"

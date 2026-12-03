@@ -1,0 +1,1153 @@
+{
+  "runtime": "6b8513b4be78e12df8f165bf5602c85072e3544b",
+  "commits": {
+    "mac": "102f5ab5aefa5993d70ccdceaf9076a703cb43c4",
+    "linux": "3f2499d4bc083c72d3b125a9256243759204fede"
+  },
+  "boundary": {
+    "apple": {
+      "results": [
+        {
+          "mode": "svc",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 917.887451171875,
+            "candidate": 813.90380859375
+          },
+          "speedup": 1.1277591301087364
+        },
+        {
+          "mode": "hlt",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 936.2386474609375,
+            "candidate": 828.07421875
+          },
+          "speedup": 1.1306216595828988
+        },
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 995.9259033203125,
+            "candidate": 890.508056640625
+          },
+          "speedup": 1.1183794418181554
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1004.1732788085938,
+            "candidate": 904.7012329101562
+          },
+          "speedup": 1.1099501606496824
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1414.5107421875,
+            "candidate": 1308.5537109375
+          },
+          "speedup": 1.0809726267744013
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2677.25,
+            "candidate": 2630.3671875
+          },
+          "speedup": 1.0178236759958061
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 7671.546875,
+            "candidate": 7702.4765625
+          },
+          "speedup": 0.9959844489951994
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29444.015625,
+            "candidate": 29142.25
+          },
+          "speedup": 1.0103549185460972
+        }
+      ],
+      "sha256": {
+        "base": "691b757c364d0b9d16249562d751e4e6bd8968821998fd92f2e29b3121b133c9",
+        "candidate": "af41c60b1f43d28a3c4d5a3deba67651c2e9d0cd606f88280bb53b3614a3cc01"
+      }
+    },
+    "linux": {
+      "results": [
+        {
+          "mode": "svc",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 33981.94812011719,
+            "candidate": 34001.66735839844
+          },
+          "speedup": 0.999420050844172
+        },
+        {
+          "mode": "svc",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 43893.90002441406,
+            "candidate": 43953.699462890625
+          },
+          "speedup": 0.9986394902088492
+        },
+        {
+          "mode": "hlt",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 35883.875,
+            "candidate": 35887.42529296875
+          },
+          "speedup": 0.9999010713936771
+        },
+        {
+          "mode": "hlt",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 45709.599609375,
+            "candidate": 45660.023681640625
+          },
+          "speedup": 1.0010857621993374
+        },
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 35962.34130859375,
+            "candidate": 35995.64587402344
+          },
+          "speedup": 0.9990747612767876
+        },
+        {
+          "mode": "metadata",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 45747.59423828125,
+            "candidate": 45751.474853515625
+          },
+          "speedup": 0.9999151805434294
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 36408.60119628906,
+            "candidate": 36359.116760253906
+          },
+          "speedup": 1.001360991147322
+        },
+        {
+          "mode": "tape",
+          "batch": 1,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 46251.96728515625,
+            "candidate": 46208.05749511719
+          },
+          "speedup": 1.0009502626255973
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 37347.4873046875,
+            "candidate": 37324.6591796875
+          },
+          "speedup": 1.0006116097374151
+        },
+        {
+          "mode": "tape",
+          "batch": 16,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 47501.9375,
+            "candidate": 47423.365234375
+          },
+          "speedup": 1.001656826023136
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 39988.5703125,
+            "candidate": 39960.8984375
+          },
+          "speedup": 1.0006924737951846
+        },
+        {
+          "mode": "tape",
+          "batch": 64,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 50056.3046875,
+            "candidate": 49982.7421875
+          },
+          "speedup": 1.0014717579864676
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 47839.671875,
+            "candidate": 47644.03125
+          },
+          "speedup": 1.0041062987297071
+        },
+        {
+          "mode": "tape",
+          "batch": 256,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 57521.6640625,
+            "candidate": 57402.515625
+          },
+          "speedup": 1.002075665782287
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "smccc",
+          "ns_per_call": {
+            "base": 79227.125,
+            "candidate": 78663.984375
+          },
+          "speedup": 1.0071588113604244
+        },
+        {
+          "mode": "tape",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "mmio",
+          "ns_per_call": {
+            "base": 88501.578125,
+            "candidate": 89003.53125
+          },
+          "speedup": 0.9943603010133376
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 82.232421875,
+            "candidate": 84.264404296875
+          },
+          "speedup": 0.9758856371343225
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3023.9375,
+            "candidate": 2998.87109375
+          },
+          "speedup": 1.008358614113905
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 46151.84375,
+            "candidate": 46302.5546875
+          },
+          "speedup": 0.9967450837536468
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 136.80313110351562,
+            "candidate": 139.73028564453125
+          },
+          "speedup": 0.9790513951394746
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3544.771484375,
+            "candidate": 3583.42578125
+          },
+          "speedup": 0.989213032657951
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 50591.79296875,
+            "candidate": 48722.48828125
+          },
+          "speedup": 1.038366363325072
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 217.96803283691406,
+            "candidate": 221.4273223876953
+          },
+          "speedup": 0.9843773139038171
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3987.154296875,
+            "candidate": 3895.3994140625
+          },
+          "speedup": 1.023554679009619
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 49594.392578125,
+            "candidate": 49304.59765625
+          },
+          "speedup": 1.00587764499967
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 80.52337646484375,
+            "candidate": 84.485595703125
+          },
+          "speedup": 0.9531018370018466
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2798.51171875,
+            "candidate": 2986.98828125
+          },
+          "speedup": 0.9369008028310288
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45947.734375,
+            "candidate": 45105.9375
+          },
+          "speedup": 1.0186626622049482
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 43.2003173828125,
+            "candidate": 43.5360107421875
+          },
+          "speedup": 0.9922892944564233
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1760.91015625,
+            "candidate": 1584.884765625
+          },
+          "speedup": 1.1110651035601218
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 24723.05859375,
+            "candidate": 25328.85546875
+          },
+          "speedup": 0.9760827378975961
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 26.132659912109375,
+            "candidate": 26.634933471679688
+          },
+          "speedup": 0.9811423009520798
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1041.62890625,
+            "candidate": 1116.6630859375
+          },
+          "speedup": 0.9328049967510973
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 16058.236328125,
+            "candidate": 15957.40625
+          },
+          "speedup": 1.006318700955865
+        }
+      ],
+      "sha256": {
+        "base": "c3a89753ec1be52886569af3d702383fec5c718f0b1dbdf84eaf94c713258aa1",
+        "candidate": "488b8b964a07780b0cea96ac2816c97b019772ff3611101fbd44266259c92099"
+      }
+    }
+  },
+  "context_controls": {
+    "apple": {
+      "results": [
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.32768440246582,
+            "candidate": 59.355735778808594
+          },
+          "speedup": 0.9995274024325583
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1780.3497314453125,
+            "candidate": 1820.068359375
+          },
+          "speedup": 0.9781773977196513
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28404.703125,
+            "candidate": 28347.98046875
+          },
+          "speedup": 1.0020009417006805
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 118.58518886566162,
+            "candidate": 121.60658836364746
+          },
+          "speedup": 0.9751543108096186
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2020.4493408203125,
+            "candidate": 2022.4380493164062
+          },
+          "speedup": 0.9990166776694268
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29411.173828125,
+            "candidate": 29685.75
+          },
+          "speedup": 0.9907505731916829
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 247.22150945663452,
+            "candidate": 265.308678150177
+          },
+          "speedup": 0.9318259439545951
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2753.758758544922,
+            "candidate": 2808.197052001953
+          },
+          "speedup": 0.980614503737114
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 29783.67138671875,
+            "candidate": 30012.98046875
+          },
+          "speedup": 0.9923596697678856
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 59.10173988342285,
+            "candidate": 59.49624443054199
+          },
+          "speedup": 0.9933692529520969
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1768.6920166015625,
+            "candidate": 1781.3720703125
+          },
+          "speedup": 0.9928818611663126
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 28265.0546875,
+            "candidate": 28292.88671875
+          },
+          "speedup": 0.9990162887397575
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 30.800978660583496,
+            "candidate": 30.95638656616211
+          },
+          "speedup": 0.9949797788819291
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 947.1104736328125,
+            "candidate": 971.1685180664062
+          },
+          "speedup": 0.9752277344394429
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 15149.4951171875,
+            "candidate": 15153.728515625
+          },
+          "speedup": 0.9997206365131106
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 18.40229845046997,
+            "candidate": 19.284367561340332
+          },
+          "speedup": 0.9542598891011257
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 590.3701782226562,
+            "candidate": 598.4878540039062
+          },
+          "speedup": 0.9864363566830263
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 9470.68310546875,
+            "candidate": 9663.45166015625
+          },
+          "speedup": 0.9800517908645094
+        }
+      ],
+      "sha256": {
+        "base": "691b757c364d0b9d16249562d751e4e6bd8968821998fd92f2e29b3121b133c9",
+        "candidate": "63e31df5a553d9519e9db8c81d5d2d366c2e6e5e33edc2dd16bfa47d80d4b9af"
+      }
+    },
+    "linux": {
+      "results": [
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 77.81194496154785,
+            "candidate": 82.12416648864746
+          },
+          "speedup": 0.9474914423917384
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2893.304443359375,
+            "candidate": 2862.1566162109375
+          },
+          "speedup": 1.0108826424703734
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45168.291015625,
+            "candidate": 47674.951171875
+          },
+          "speedup": 0.9474218621176321
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 133.6253604888916,
+            "candidate": 144.62221240997314
+          },
+          "speedup": 0.9239615288839047
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3867.4395141601562,
+            "candidate": 3774.3162841796875
+          },
+          "speedup": 1.024672873964167
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 48783.43359375,
+            "candidate": 49121.4658203125
+          },
+          "speedup": 0.993118441786753
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 228.26197052001953,
+            "candidate": 228.03989553451538
+          },
+          "speedup": 1.0009738426909187
+        },
+        {
+          "mode": "context-shared",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 3977.8158264160156,
+            "candidate": 3999.1183471679688
+          },
+          "speedup": 0.9946731957139906
+        },
+        {
+          "mode": "context-shared",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 50112.60107421875,
+            "candidate": 49407.583984375
+          },
+          "speedup": 1.0142694103412688
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 78.26762771606445,
+            "candidate": 82.90422630310059
+          },
+          "speedup": 0.9440728320642596
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 2880.7105712890625,
+            "candidate": 2878.25390625
+          },
+          "speedup": 1.0008535261721447
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 1,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 45550.62890625,
+            "candidate": 45393.21875
+          },
+          "speedup": 1.003467702017716
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 43.35956287384033,
+            "candidate": 42.499671936035156
+          },
+          "speedup": 1.0202328841290673
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 1563.1532592773438,
+            "candidate": 1551.3593139648438
+          },
+          "speedup": 1.0076023299092187
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 2,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 24318.3896484375,
+            "candidate": 24388.986328125
+          },
+          "speedup": 0.9971053868849773
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 25.339637756347656,
+            "candidate": 25.076125621795654
+          },
+          "speedup": 1.0105084867784744
+        },
+        {
+          "mode": "context-separate",
+          "batch": 64,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 985.6358642578125,
+            "candidate": 981.03125
+          },
+          "speedup": 1.004693646871914
+        },
+        {
+          "mode": "context-separate",
+          "batch": 1024,
+          "threads": 4,
+          "transport": "host",
+          "ns_per_call": {
+            "base": 15898.22119140625,
+            "candidate": 15962.26904296875
+          },
+          "speedup": 0.9959875471720161
+        }
+      ],
+      "sha256": {
+        "base": "c3a89753ec1be52886569af3d702383fec5c718f0b1dbdf84eaf94c713258aa1",
+        "candidate": "488b8b964a07780b0cea96ac2816c97b019772ff3611101fbd44266259c92099"
+      }
+    }
+  },
+  "product_getpid": [
+    {
+      "platform": "apple",
+      "transport": null,
+      "ns_per_call": {
+        "base": 1021.8084716666667,
+        "candidate": 905.24104
+      }
+    },
+    {
+      "platform": "linux",
+      "transport": "smccc",
+      "ns_per_call": {
+        "base": 34758.82624333333,
+        "candidate": 34882.23972666667
+      }
+    },
+    {
+      "platform": "linux",
+      "transport": "mmio",
+      "ns_per_call": {
+        "base": 44779.51704333333,
+        "candidate": 44867.789951666666
+      }
+    }
+  ],
+  "gzip": [
+    {
+      "platform": "apple",
+      "transport": null,
+      "cpus": 1,
+      "seconds": {
+        "base": 0.143040729,
+        "candidate": 0.14259718750000006
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    },
+    {
+      "platform": "apple",
+      "transport": null,
+      "cpus": 4,
+      "seconds": {
+        "base": 0.11103174999999987,
+        "candidate": 0.1099265625000001
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    },
+    {
+      "platform": "linux",
+      "transport": "smccc",
+      "cpus": 1,
+      "seconds": {
+        "base": 0.5870163109502755,
+        "candidate": 0.586638601962477
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    },
+    {
+      "platform": "linux",
+      "transport": "smccc",
+      "cpus": 4,
+      "seconds": {
+        "base": 0.5466306559974328,
+        "candidate": 0.5422153334366158
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    },
+    {
+      "platform": "linux",
+      "transport": "mmio",
+      "cpus": 1,
+      "seconds": {
+        "base": 0.6062460889806971,
+        "candidate": 0.6078132719849236
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    },
+    {
+      "platform": "linux",
+      "transport": "mmio",
+      "cpus": 4,
+      "seconds": {
+        "base": 0.5574904720415361,
+        "candidate": 0.5619115245062858
+      },
+      "endpoint": "process startup through exit; Apple archive import vs Linux reopened VFS store"
+    }
+  ],
+  "validation": {
+    "real_hvf": {
+      "passed": 63,
+      "failed": 0
+    },
+    "real_kvm_smccc": {
+      "passed": 37,
+      "failed": 0
+    },
+    "real_kvm_mmio": {
+      "passed": 37,
+      "failed": 0
+    },
+    "apple_gpu": {
+      "passed": true,
+      "rows": [
+        {
+          "name": "disabled",
+          "cpus": 4,
+          "passed": true,
+          "seconds": 0.0485,
+          "calls": 0,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 0,
+          "shared_mapped_bytes": 0,
+          "coherent_boundaries": 0,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        },
+        {
+          "name": "compute-one",
+          "cpus": 1,
+          "passed": true,
+          "seconds": 0.0722,
+          "calls": 153,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 5,
+          "shared_mapped_bytes": 81901,
+          "coherent_boundaries": 18,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        },
+        {
+          "name": "compute-four",
+          "cpus": 4,
+          "passed": true,
+          "seconds": 0.0622,
+          "calls": 153,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 5,
+          "shared_mapped_bytes": 81901,
+          "coherent_boundaries": 18,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        },
+        {
+          "name": "coherent",
+          "cpus": 4,
+          "passed": true,
+          "seconds": 0.063,
+          "calls": 152,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 6,
+          "shared_mapped_bytes": 98477,
+          "coherent_boundaries": 18,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        },
+        {
+          "name": "template",
+          "cpus": 4,
+          "passed": true,
+          "seconds": 0.063,
+          "calls": 153,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 5,
+          "shared_mapped_bytes": 81901,
+          "coherent_boundaries": 18,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        },
+        {
+          "name": "render-headless",
+          "cpus": 4,
+          "passed": true,
+          "seconds": 0.0942,
+          "calls": 99,
+          "upload_bytes": 0,
+          "download_bytes": 0,
+          "direct_fragment_bytes": 0,
+          "buffered_fragment_bytes": 0,
+          "shared_maps": 1,
+          "shared_mapped_bytes": 196608,
+          "coherent_boundaries": 8,
+          "coherent_ranges": 0,
+          "coherent_upload_scanned_bytes": 0,
+          "coherent_download_scanned_bytes": 0
+        }
+      ],
+      "inputs": {
+        "usr/lib/libvulkan.so.1": "382419ec9f138dd2a980fc988482a72b643c32901599b568a27fe7742946c752",
+        "usr/lib/libtrames_vulkan_icd.so": "62f00525e306593cf6a3bac98e505cd1f7dc3ac3d4a7d8373b1465c5a08f31de",
+        "tmp/vulkan-compute": "0882321e7ff66388501e108c56167bfe8a4e7ee14ee0855f2fdc03822f3f77b5",
+        "tmp/vulkan-compute.spv": "46a8dfd85c78c7ef9f39212b0699503b4800184a04b1e8a4bd81b07143a44072",
+        "tmp/vulkan-render": "ab2e925a68468f88aa7ea6e67a131a95c5ab9fb75ab26de2438de4573a6f94b6",
+        "tmp/vulkan-render.vert.spv": "2a710d624169328c6d65cad1c4e55b4ef8e0664e94dbbf650cb2568dc2ea21ef",
+        "tmp/vulkan-render.frag.spv": "2a5b5fd35bb932901571f73b2bcc199b823e036397df505f748a9d55eb8757ce"
+      },
+      "runner_sha256": "7258d1287abfe674b573c6f3005d20b20222cf309e4ae4ea88e822af5d118863",
+      "library_argument_sha256": "19af541895294a9e1413171a314c6afebeb0faebfd9ee2be0979f6ae4264220b",
+      "driver_binding": "static",
+      "static_driver_sha256": "19af541895294a9e1413171a314c6afebeb0faebfd9ee2be0979f6ae4264220b",
+      "rootfs_sha256": "821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe"
+    },
+    "linux_gpu_cases": 16,
+    "product_signal_cpu_cases": 36,
+    "apple_gzip_runs": 16,
+    "linux_gzip_runs": 32,
+    "clippy": "both backends, Apple and Linux",
+    "scope": "targeted boundary checks; nested KVM, not bare-metal or release-wide acceptance"
+  },
+  "release_artifacts": {
+    "apple": {
+      "sha256": "ae2aed01ad58619e8838cf50ff8a4fd8d8e55015ab8ce37173b16dc9305b4074",
+      "version": "Trames Dev 1.5.5 (dev) runtime 6b8513b4be78e12df8f165bf5602c85072e3544b\n",
+      "source": "same final HVF with runtime-version metadata correction",
+      "signal_smoke": "4 CPU passed"
+    },
+    "linux": {
+      "sha256": "7db6b074b7a21b0e85576d0ab64541b15971fe6fd97b7ee333af8389d57f40ff",
+      "runtime": {
+        "commit": "6b8513b4be78e12df8f165bf5602c85072e3544b",
+        "repository": "https://github.com/project-trames/trames-runtime"
+      },
+      "signal_smoke": "4 CPU both transports passed",
+      "source": "same production code; runtime-version metadata correction plus test-only lint fix and assembly comment"
+    }
+  },
+  "evidence": {
+    "sha256": "74c943dea2cfb6d2195a06c1c2ad50de4647027ff7640b0ce94f2962ae820d09",
+    "files": 2085,
+    "bytes": 498849,
+    "manifest_verified": true
+  }
+}

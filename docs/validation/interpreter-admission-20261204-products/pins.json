@@ -1,20 +1,20 @@
 [
   {
     "repository": "trames-mac",
-    "commit": "f736f40879846e0758704e1124aa85627ab89375",
-    "runtime": "61452de8cfe1d9c8ddd6b78ae7641a2b2b5b6897",
+    "commit": "d217fee99c177eb2336f10c91f3bdeea2837fbe3",
+    "runtime": "a8aa43bd4bb9da3a492b46865dcc797320b33de9",
     "metadata_key": "revision"
   },
   {
     "repository": "trames-linux",
-    "commit": "a709e5d16661c95598bce7e33f71c987bec2d560",
-    "runtime": "61452de8cfe1d9c8ddd6b78ae7641a2b2b5b6897",
+    "commit": "c72905676df3e31b2fc842fe1cdff83b1966842b",
+    "runtime": "a8aa43bd4bb9da3a492b46865dcc797320b33de9",
     "metadata_key": "commit"
   },
   {
     "repository": "trames-android",
-    "commit": "bc0eddd87217e6c244326f300d92d5d7b18ab842",
-    "runtime": "61452de8cfe1d9c8ddd6b78ae7641a2b2b5b6897",
+    "commit": "b697080c221af41a993166f92e7b97db9acd6c10",
+    "runtime": "a8aa43bd4bb9da3a492b46865dcc797320b33de9",
     "metadata_key": null
   }
 ]

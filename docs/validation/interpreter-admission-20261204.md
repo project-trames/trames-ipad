@@ -193,6 +193,6 @@ from application timing tables. The source-only change between the register and
 shipping build is the tested raw zero publication check; the final source freeze
 and binary hashes identify the exact shipped measurement.
 
-Runtime integration: `61452de8cfe1d9c8ddd6b78ae7641a2b2b5b6897`. Product runtime references and metadata use this exact validated commit.
+Runtime integration: `a8aa43bd4bb9da3a492b46865dcc797320b33de9`. Performance measurements are frozen at validated parent `61452de8`; the follow-up only retires superseded metadata candidates. [Mapping-refresh follow-up](../../runtime/docs/validation/interpreter-admission-refresh-20261204.md) records its reproduced failure and Apple/Linux verification; no additional application speedup is claimed.
 
-Paired product commits: Mac `f736f408`, Linux `a709e5d1`, Android `bc0eddd8`. Runtime and product boundary/pin checks passed; [integration records](interpreter-admission-20261204-products/pins.json) preserve the exact references. No APK/device acceptance is claimed by this pin update.
+Final paired product commits: Mac `d217fee9`, Linux `c7290567`, Android `b697080c`. All product pins/metadata identify the same Runtime; integration boundary checks pass.

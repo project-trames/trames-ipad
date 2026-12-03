@@ -794,9 +794,9 @@ retains every result and the baseline.
   separately; pending jobs, cancellation, completion, authenticated image imports
   and teardown route to the same original graph. Shared instance surfaces use
   Arc capabilities captured at swapchain creation, with no persistent secondary
-  cache. Each complete Rc/RefCell device graph remains exclusive, while another
-  device can run on its own worker. The first-device path borrows its existing
-  Context. See [device admission and lifetime rules](../../runtime/docs/architecture/vulkan-context.md).
+  cache. Independent devices and recording on distinct command pools of one
+  device can run on their workers concurrently. Controls retain the arena write
+  lease; recording takes an arena read lease and its original pool lease. See [device admission and lifetime rules](../../runtime/docs/architecture/vulkan-context.md).
 - Queue-create descriptions and priorities are copied once, and each family/index
   retains its actual native queue. Command pools, submit, present and idle use
   that queue. The guest allocates immutable queue wrappers during device creation,

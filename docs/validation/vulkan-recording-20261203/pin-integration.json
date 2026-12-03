@@ -1,0 +1,55 @@
+{
+  "runtime": "0468a2e2354343dac94cf69094420223d363e273",
+  "products": {
+    "trames-mac": "56e85dbc5fb2ba218f8ca7d27a5a24b3da551bc5",
+    "trames-linux": "8fd296f5a97991679a9ed2fa3737a983bf9635cc",
+    "trames-android": "0ff5787ba55ebb21428dbfbaeedb20c9e0c9ac78"
+  },
+  "pin_binary_sha256": {
+    "apple": "6f890c67e375f0a3cf60a04f4083e8b3eab5c219d5520f59af1ffa613774e795",
+    "linux": "6b021e32265f7da7b23d8a3a9c3a41920b0b7c429c97a7da376262e705bca301"
+  },
+  "apple_version": "Trames Dev 1.5.5 (dev) runtime 0468a2e2354343dac94cf69094420223d363e273",
+  "linux_doctor": {
+    "host": {
+      "arm_ipa_bits": 40,
+      "backend_implemented": true,
+      "cpu": {
+        "architecture": "aarch64",
+        "features": "fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm uscat ilrcpc flagm sb dcpodp flagm2 frint i8mm bf16 afp rpres ebf16 lut",
+        "hwcap": 783546363,
+        "hwcap2": 562954251559297,
+        "kvm_capabilities": {
+          "counter_offset": true,
+          "guest_debug": true,
+          "mte": false,
+          "paca": true,
+          "pacg": true,
+          "sve": false
+        },
+        "registers": {
+          "id_aa64isar0_el1": 153421459058925856,
+          "id_aa64isar1_el1": 4541056039325698,
+          "id_aa64isar2_el1": 72057594037927952,
+          "id_aa64mmfr1_el1": 17592474476576,
+          "id_aa64mmfr2_el1": 1153203052598001681,
+          "id_aa64pfr0_el1": 1225260574444683537
+        }
+      },
+      "host_arch": "aarch64",
+      "host_os": "linux",
+      "host_page_size": 4096,
+      "immediate_exit": true,
+      "issues": [],
+      "kvm_api_version": 12,
+      "max_vcpus": 512,
+      "memory_slots": 32767,
+      "smccc_forwarding": true,
+      "user_memory": true
+    },
+    "runtime": {
+      "commit": "0468a2e2354343dac94cf69094420223d363e273",
+      "repository": "https://github.com/project-trames/trames-runtime"
+    }
+  }
+}

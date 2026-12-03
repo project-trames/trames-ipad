@@ -22,10 +22,17 @@ static void command_batch_free(Dispatch *c) {
     else free(c->batch);
     c->batch=NULL;
 }
-static VkResult command_batch_flush(Dispatch *c) {
+static int command_flush_trace_enabled(void) {
+    static int state;int value=__atomic_load_n(&state,__ATOMIC_RELAXED);
+    if(value)return value>0;
+    value=getenv("TRAMES_VULKAN_FLUSH_TRACE")?1:-1;
+    __atomic_store_n(&state,value,__ATOMIC_RELAXED);return value>0;
+}
+static VkResult command_batch_flush(Dispatch *c,const char *reason) {
     CommandBatch *b=c->batch;
     if(!b || !b->count)return VK_SUCCESS;
     unsigned count=b->count,used=b->used;
+    if(command_flush_trace_enabled())fprintf(stderr,"trames-vulkan-flush reason=%s tape=%u commands=%u bytes=%u\n",reason,b->tape,count,used);
     // A failed publication is never replayed, including a partially accepted
     // invalid application command sequence. The original checks remain host-owned.
     b->count=0;b->used=b->tape?0:8;b->base=0;
@@ -103,7 +110,7 @@ static VkResult command_call(Dispatch *c,unsigned op,const uint64_t *a,unsigned 
     if(!(c->device->capabilities[0]&COMMAND_BATCH_CAPABILITY))return call_sized(op,a,argc*8,name);
     int tape=c->batch?c->batch->tape:((c->device->capabilities[0]&COMMAND_TAPE_CAPABILITY) && vulkan_tape_enabled());
     if(!((tape && op==39) || (op>=41 && op<=47) || (op>=71 && op<=76) || (op>=94 && op<=97) || op==114 || op==123 || op==124 || op==132 || (op>=134 && op<=136) || op==140 || (op>=142 && op<=149) || op==151 || (op>=203 && op<=205) || op==210 || op==211 || op==213 || op==215 || op==218 || op==219 || op==225 || op==226 || op==227 || op==235 || op==236 || (op>=253 && op<=255) || (op>=266 && op<=270))){
-        VkResult r=command_batch_flush(c);return r==VK_SUCCESS?call_sized(op,a,argc*8,name):r;
+        VkResult r=command_batch_flush(c,"immediate");return r==VK_SUCCESS?call_sized(op,a,argc*8,name):r;
     }
     if(!c->batch){
         size_t size=command_batch_size(tape);
@@ -120,7 +127,7 @@ static VkResult command_call(Dispatch *c,unsigned op,const uint64_t *a,unsigned 
         memcpy(owned,a,argc*8);
         if(b->tape){
             b->base=before;
-            if((argc+1)*8>COMMAND_TAPE_BYTES-before){VkResult r=command_batch_flush(c);if(r!=VK_SUCCESS)return r;continue;}
+            if((argc+1)*8>COMMAND_TAPE_BYTES-before){VkResult r=command_batch_flush(c,"header-capacity");if(r!=VK_SUCCESS)return r;continue;}
             b->used=before+(argc+1)*8;
         }else memset(owned+argc,0,(16-argc)*8);
         if(command_copy(b,op,owned)){
@@ -130,13 +137,13 @@ static VkResult command_call(Dispatch *c,unsigned op,const uint64_t *a,unsigned 
                 uint64_t *frame=b->storage+before/8;
                 frame[0]=(uint64_t)op|((uint64_t)argc<<16)|((uint64_t)((end-before)/8)<<32);
                 memcpy(frame+1,owned,argc*8);b->used=end;b->count++;
-                return op==39 || end==COMMAND_TAPE_BYTES?command_batch_flush(c):VK_SUCCESS;
+                return op==39 || end==COMMAND_TAPE_BYTES?command_batch_flush(c,op==39?"end":"byte-capacity"):VK_SUCCESS;
             }
             uint64_t *row=command_records(b)+b->count++*17;row[0]=op;memcpy(row+1,owned,sizeof(owned));
-            return b->count==COMMAND_BATCH_COUNT?command_batch_flush(c):VK_SUCCESS;
+            return b->count==COMMAND_BATCH_COUNT?command_batch_flush(c,"record-capacity"):VK_SUCCESS;
         }
         b->used=before;b->base=0;
-        VkResult r=command_batch_flush(c);if(r!=VK_SUCCESS)return r;
+        VkResult r=command_batch_flush(c,"payload-capacity");if(r!=VK_SUCCESS)return r;
     }
     // Oversized payloads retain their original immediate operation and bounds.
     return call_sized(op,a,argc*8,name);
@@ -157,7 +164,7 @@ static VkResult command_pool_flush(Dispatch *d,uint64_t pool) {
         if(n)last=part[n-1];
         pthread_mutex_unlock(&d->lock);
         if(!n)return VK_SUCCESS;
-        for(unsigned i=0;i<n;i++){VkResult r=command_batch_flush(part[i]);if(r!=VK_SUCCESS)return r;}
+        for(unsigned i=0;i<n;i++){VkResult r=command_batch_flush(part[i],"pool-control");if(r!=VK_SUCCESS)return r;}
         if(n<64)return VK_SUCCESS;
     }
 }

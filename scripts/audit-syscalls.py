@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Refresh the Linux 6.12 number inventory and probe all undispatched entries.
+"""Historical Linux 6.12 audit for the pre-macro syscall dispatchers.
 
 Input numbers are retained from the published 0.4 audit. Matching a dispatch arm
 establishes an implementation entry, not conformance of every argument/flag.
+Current trees must use runtime/scripts/audit-syscall-entries.py instead.
 """
 import argparse
 import collections
@@ -22,6 +23,8 @@ OUT = ROOT / 'docs/validation'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--prefix', default='compatibility-current', help='Output basename; historical reports are kept when explicitly named')
 args = parser.parse_args()
+if 'syscall_dispatch!' in (ROOT / 'runtime/crates/trames-linux/src/state.rs').read_text():
+    parser.error('Legacy dispatcher audit is obsolete. Use python3 runtime/scripts/audit-syscall-entries.py --output /tmp/syscall-entries.json (entry presence only).')
 assert re.fullmatch(r'[a-z0-9][a-z0-9.-]*', args.prefix), 'invalid report prefix'
 found = {}
 for source in ('runtime/crates/trames-session/src/process.rs', 'runtime/crates/trames-linux/src/state.rs'):

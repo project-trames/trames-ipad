@@ -1,5 +1,16 @@
 # Linux ARM64 syscall implementation roadmap
 
+Current entry audit, 2026-12-04: **278/318 AArch64 numbers have handling paths**.
+The independent amd64 research branch has **231/375 ABI entries**. These counts
+include partial support and do not establish full semantics. There are 75
+same-named AArch64 entries still absent from the amd64 adapter. See the
+[current source and gVisor integrity audit](../../runtime/docs/validation/gvisor-integrity-20261204.md)
+for source hashes, missing entries, historical test coverage and the new
+`runtime/scripts/audit-syscall-entries.py` command.
+
+The semantic summaries below are historical; **261/318 is not the current
+entry count**. A complete/partial/fixed-return reclassification is outstanding.
+
 Source snapshot, 2026-11-22. The shared runtime at `d645a8f` has usable paths
 for 261 of the 318 names in its Linux v6.12 AArch64 inventory, including partial
 implementations. Two more entries validate requests without completing the

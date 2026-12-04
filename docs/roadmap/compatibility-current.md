@@ -1,11 +1,17 @@
-# 当前 CPU 指令与 Linux 系统调用缺口（开发分支）
+# CPU 指令与 Linux 系统调用缺口（2026-10 历史快照）
+
+**2026-12-04：本页的实现数量、缺口及架构说明已过时，保留作历史记录。**
+当前 syscall 入口盘点为 AArch64 **278/318**；amd64 独立研究分支 **231/375**。
+入口数包含部分实现，不等于完整兼容数量。最新证据、gVisor 套件边界与刷新命令见
+[Runtime 审计](../../runtime/docs/validation/gvisor-integrity-20261204.md)和
+[syscall 路线图](syscall-implementation.md)。旧探测脚本不适用于当前分发结构。
 
 系统调用审计更新：2026-10-16；CPU 编码清单沿用 2026-10-13 的结果。运行时代码基于已验证的
 [0.8.0/build 9](https://github.com/kb5000/trames/tree/5d6f1076297385a0d120ff68b02a8c759d3a0db2)。
 本页已纳入后续文件接口与系统日志实现，并重新生成清单和探测结果。
 0.9.0/build 10 已通过 Linux / Apple CI 和七项 iPad 模拟器测试，安装包及证据见[发布记录](../validation/release-0.9.md)；具体范围见
 [系统日志记录](../validation/compatibility-log.md)和[共享映射与 ABI 扩展](../validation/mmap-coverage.md)。
-旧版审计保留各自的历史状态；本页作为当前剩余缺口的入口。
+以下保留当时的审计状态。
 
 [Node.js 兼容与内存模型](../architecture/nodejs-memory.md)补充了匿名私有
 PROT_NONE 地址预留、提交计费、argv/env 排布、musl 信号标志和标准流非阻塞行为。
@@ -65,7 +71,7 @@ CSSC、BF16、FHM/复数、SHA512/SHA3/SM3/SM4、MOPS、LOR 和选定 LSE128 操
 完整的编号、名称、状态、当前源码位置和探测返回值见
 [系统调用 CSV](../validation/compatibility-current-syscalls.csv)；
 单后端、统计及源码指纹见 [审计 JSON](../validation/compatibility-current-syscalls.json)。
-可运行 `python3 scripts/audit-syscalls.py` 更新当前报告，历史报告不会被默认覆盖。
+当时使用 `python3 scripts/audit-syscalls.py` 生成报告；当前应使用页首链接中的新审计工具。
 
 以下按用途列出主要缺口；每行列举代表接口，完整 122 项以 CSV 中 `missing` 行为准。
 

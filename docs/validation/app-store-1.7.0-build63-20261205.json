@@ -50,11 +50,27 @@
   "generated_iphone_icon": true,
   "release_acceptance_fixtures_stripped": true,
   "static_rust_linkage": true,
-  "delivery_status": "archive validated; upload pending",
+  "delivery_status": "uploaded; Apple processing confirmed in App Store Connect",
   "reuse": [
     "Runtime atomic-zero-publication-20261205 validation",
     "amd64-main-integration-20261205 validation",
     "Firefox W^X cache device validation from build 62",
     "source-paired native MoltenVK, ARM64 video driver and guest resources"
-  ]
+  ],
+  "source_commit": "54bfdaaca13f37e440838d13190bae289aa43243",
+  "uploaded_at": "2026-12-05T15:50:32+08:00",
+  "xcode_export_exit_code": 0,
+  "upload_elapsed_seconds": 100.37,
+  "apple_delivery_result": "Upload succeeded; Uploaded Trames; EXPORT SUCCEEDED",
+  "backend_status_at_receipt": "\u6b63\u5728\u5904\u7406 / Processing",
+  "app_store_connect_app_id": "6839642990",
+  "existing_app_store_review_preserved": "1.6.1 Waiting for Review",
+  "export_configuration": {
+    "method": "app-store-connect",
+    "destination": "upload",
+    "manageAppVersionAndBuildNumber": false,
+    "testFlightInternalTestingOnly": false,
+    "uploadSymbols": true,
+    "stripSwiftSymbols": true
+  }
 }

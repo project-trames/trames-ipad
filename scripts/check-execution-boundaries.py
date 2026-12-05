@@ -16,4 +16,5 @@ runpy.run_path(str(root / 'runtime/scripts/check-execution-boundaries.py'), run_
 tree = subprocess.check_output(['cargo', 'tree', '--locked', '--all-features', '-p', 'trames-cpu', '--edges', 'normal', '--prefix', 'none'], text=True)
 assert 'trames-interpreter ' in tree
 assert 'trames-jit ' not in tree, 'iPad must not compile/link JIT code'
+assert 'trames-jit-v2 ' not in tree, 'iPad must not compile/link JIT v2 code'
 print('iPad CPU dependency graph verified: shared interpreter, no JIT')

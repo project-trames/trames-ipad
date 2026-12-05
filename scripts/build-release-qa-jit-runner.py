@@ -34,34 +34,14 @@ def main():
     changes = {
         'use trames_core::{Runtime, DEFAULT_INSTRUCTION_LIMIT};':
             'use trames_core::DEFAULT_INSTRUCTION_LIMIT;\n'
-            'type Runtime = trames_session::Runtime<trames_jit::Cpu>;',
+            'type Runtime = trames_session::Runtime<trames_jit_v2::Cpu>;',
         '    let backend = "cached";': '    let backend = "jit";',
         'fn run() -> Result<u8, Box<dyn std::error::Error>> {':
             'fn run() -> Result<u8, Box<dyn std::error::Error>> {\n'
-            '    assert!(trames_jit::NATIVE_COMPILED && trames_jit::host_features().is_some(), "native JIT unavailable");',
+            '    assert!(trames_jit_v2::NATIVE_COMPILED, "native JIT unavailable");',
         '    runtime.linux.trace = trace;': '''    runtime.linux.trace = trace;
-    if env::var_os("TRAMES_QA_JIT_DISABLE").is_some() || env::var_os("TRAMES_QA_JIT_ENABLE_STATS").is_some() {
-        use trames_engine::Cpu as _;
-        let mut options = trames_engine::ExecutionOptions::default();
-        options.statistics = env::var_os("TRAMES_QA_JIT_ENABLE_STATS").is_some();
-        for name in env::var("TRAMES_QA_JIT_DISABLE").unwrap_or_default().split(',') {
-            match name.trim().strip_prefix("jit_").unwrap_or(name.trim()) {
-                "" => (),
-                "cooperative" => options.cooperative = false,
-                "regions" => options.regions = false,
-                "memory_groups" => options.memory_groups = false,
-                "index_spans" => options.index_spans = false,
-                "loop_alignment" => options.loop_alignment = false,
-                "shared_memory" => options.shared_memory = false,
-                "shared_batches" => options.shared_batches = false,
-                "native_stub_fusion" => options.native_stub_fusion = false,
-                "all" => { options.regions=false; options.memory_groups=false; options.index_spans=false;
-                           options.loop_alignment=false; options.shared_memory=false; options.shared_batches=false;
-                           options.native_stub_fusion=false; },
-                other => return Err(format!("unknown QA JIT switch {other}").into()),
-            }
-        }
-        runtime.cpu.set_execution_options(options);
+    if env::var_os("TRAMES_QA_JIT_DISABLE").is_some() {
+        return Err("TRAMES_QA_JIT_DISABLE was removed with the old JIT".into());
     }''',
     }
     for before, after in changes.items():
@@ -75,7 +55,7 @@ def main():
         'trames-core': root / 'crates/trames-core',
         **{name: root / 'runtime/crates' / name for name in (
             'trames-net', 'trames-elf', 'trames-linux', 'trames-vfs',
-            'trames-distro', 'trames-session', 'trames-jit', 'trames-engine')},
+            'trames-distro', 'trames-session', 'trames-jit-v2', 'trames-engine')},
     }
     # The shared frontend package lives below its standalone workspace.
     dependencies['trames-cli-common'] = root / 'cli/crates/trames-cli-common'
@@ -83,7 +63,7 @@ def main():
     manifest = '[workspace]\n[package]\nname="trames-qa-jit-run"\nversion="0.0.0"\nedition="2021"\n[dependencies]\n'
     for name, path in dependencies.items():
         manifest += name + ' = { path = ' + json.dumps(str(path))
-        if name == 'trames-jit':
+        if name == 'trames-jit-v2':
             manifest += ', features = ["native-aarch64"]'
         manifest += ' }\n'
     manifest += 'serde_json = "=' + serde + '"\n[profile.release]\ndebug=0\nlto="thin"\n'

@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "version": "1.7.0",
+  "build": "63",
+  "runtime_revision": "75dade55a17c9a5c811216f036f7e0a1789d098a",
+  "cli_revision": "be4f9a7de05904092ee4284905e57a92b7816307",
+  "rust_library_sha256": "054b527c72e483900e87a301bb8b9a9a647afb7e97e158d21b24528d94f07765",
+  "native_moltenvk_sha256": "5339fe3b98416db5ce17b99efd2ce47766b97c5cc5e660068333bd6679b95a14",
+  "bundles": [
+    {
+      "bundle": "org.trames.Trames",
+      "version": "1.7.0",
+      "build": "63",
+      "device_families": [
+        1,
+        2
+      ],
+      "minimum_os": "17.0",
+      "privacy_manifest": true,
+      "signature_verified": true,
+      "executable_sha256": "e7d39ba62de88f2cd897e824527f45202af73c53c6f8bf87c9bc3c8484cd002c"
+    },
+    {
+      "bundle": "org.trames.Trames.FileProvider",
+      "version": "1.7.0",
+      "build": "63",
+      "device_families": [
+        1,
+        2
+      ],
+      "minimum_os": "17.0",
+      "privacy_manifest": true,
+      "signature_verified": true,
+      "executable_sha256": "5498f687c63a7729ddd9550a85ed8585146f710750b615ff5caed021aeffff55"
+    },
+    {
+      "bundle": "org.trames.Trames.ShareExtension",
+      "version": "1.7.0",
+      "build": "63",
+      "device_families": [
+        1,
+        2
+      ],
+      "minimum_os": "17.0",
+      "privacy_manifest": true,
+      "signature_verified": true,
+      "executable_sha256": "7c07422a103dcef67aa8b90926fc4eb879a6804372ac702f484027ac0468e7d4"
+    }
+  ],
+  "generated_iphone_icon": true,
+  "release_acceptance_fixtures_stripped": true,
+  "static_rust_linkage": true,
+  "delivery_status": "archive validated; upload pending",
+  "reuse": [
+    "Runtime atomic-zero-publication-20261205 validation",
+    "amd64-main-integration-20261205 validation",
+    "Firefox W^X cache device validation from build 62",
+    "source-paired native MoltenVK, ARM64 video driver and guest resources"
+  ]
+}

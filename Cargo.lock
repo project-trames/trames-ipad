@@ -1136,6 +1136,7 @@ dependencies = [
  "smoltcp",
  "socket2",
  "trames-memory",
+ "trames-platform",
  "trames-shared",
 ]
 

@@ -1195,6 +1195,7 @@ dependencies = [
  "trames-graphics",
  "trames-memory",
  "trames-net",
+ "trames-platform",
  "trames-shared",
  "trames-wayland",
 ]

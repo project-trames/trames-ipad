@@ -152,7 +152,11 @@ int main(int argc,char **argv) {
     // to the full allocation. Flush/invalidate must translate both correctly.
     uint32_t saved=values[0];vkUnmapMemory(device,memory);
     VkDeviceSize atom=props.limits.nonCoherentAtomSize;
-    VkDeviceSize offset=atom<req.size?atom:0;
+    // The uint32 oracle needs an integer boundary even when a driver reports
+    // nonCoherentAtomSize=1 (e.g. Intel Windows). Vulkan also accepts byte maps;
+    // the independent offset=3 case below continues to exercise that contract.
+    VkDeviceSize aligned_atom=(atom+3)&~(VkDeviceSize)3;
+    VkDeviceSize offset=aligned_atom<req.size?aligned_atom:0;
     VkDeviceSize length=req.size-offset;uint32_t *partial;
     OK(vkMapMemory(device,memory,offset,VK_WHOLE_SIZE,0,(void **)&partial));
     VkMappedMemoryRange part={.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,.memory=memory,.offset=offset,.size=VK_WHOLE_SIZE};

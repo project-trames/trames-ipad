@@ -138,17 +138,17 @@ static void pools(void){
     reset();Dispatch d,unused;init(&d,&unused,1);
     Dispatch *a=dispatch_with_allocator(8,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT),*b=dispatch_with_allocator(9,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT),*other=dispatch_with_allocator(10,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);
     a->parent=b->parent=99;other->parent=100;d.commands=a;a->next=b;b->next=other;
-    expect(73,2,1);vkCmdDraw((void *)a,1,1,0,0);expect(73,2,2);vkCmdDraw((void *)b,2,1,0,0);
+    vkCmdDraw((void *)a,1,1,0,0);vkCmdDraw((void *)b,2,1,0,0);
     // The unrelated buffer is kept pending and is not touched by pool reset.
-    vkCmdDraw((void *)other,3,1,0,0);expect(53,1,99);assert(vkResetCommandPool((void *)&d,(VkCommandPool)99,0)==0);assert(native_calls==3 && other->batch->count==1);
+    vkCmdDraw((void *)other,3,1,0,0);expect(53,1,99);assert(vkResetCommandPool((void *)&d,(VkCommandPool)99,0)==0);assert(native_calls==1 && !a->batch->count && !b->batch->count && other->batch->count==1);
     expect(37,2,8);VkCommandBuffer cb=(void *)a;vkFreeCommandBuffers((void *)&d,(VkCommandPool)99,1,&cb);
     expect(35,1,99);vkDestroyCommandPool((void *)&d,(VkCommandPool)99,NULL);
-    expect(73,2,3);expect(35,1,100);vkDestroyCommandPool((void *)&d,(VkCommandPool)100,NULL);assert(!d.commands);finish(&d,&unused);
+    expect(35,1,100);vkDestroyCommandPool((void *)&d,(VkCommandPool)100,NULL);assert(!d.commands);finish(&d,&unused);
 }
 static void failed_publication(int fast){
     reset();Dispatch d,c;init(&d,&c,fast);vkCmdDraw((void *)&c,1,1,0,0);fail_batch=1;
     assert(vkEndCommandBuffer((void *)&c)==VK_ERROR_DEVICE_LOST);assert(native_calls==1 && c.batch->count==0);
-    assert(command_batch_flush(&c)==0 && native_calls==1);finish(&d,&c);
+    assert(command_batch_flush(&c,"test")==0 && native_calls==1);finish(&d,&c);
 }
 static void allocators(void){
     for(int fast=1;fast<=2;fast++)for(deny_scratch=0;deny_scratch<2;deny_scratch++){
@@ -164,12 +164,27 @@ static void many_pool_children(void){
         Dispatch *c=dispatch_with_allocator(100+i,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);assert(c);children[i]=c;
         c->parent=i%2?99:100;c->next=d.commands;d.commands=c;vkCmdDraw((void *)c,i+1,1,0,0);
     }
-    for(int i=259;i>=0;i--)if(i%2)expect(73,2,i+1);
     expect(53,1,99);assert(vkResetCommandPool((void *)&d,(VkCommandPool)99,0)==0);
-    assert(native_calls==131);for(unsigned i=0;i<260;i++)assert(children[i]->batch->count==(i%2?0:1));
+    assert(native_calls==1);for(unsigned i=0;i<260;i++)assert(children[i]->batch->count==(i%2?0:1));
     expect(35,1,99);vkDestroyCommandPool((void *)&d,(VkCommandPool)99,NULL);
-    for(int i=258;i>=0;i-=2)expect(73,2,i+1);
     expect(35,1,100);vkDestroyCommandPool((void *)&d,(VkCommandPool)100,NULL);assert(!d.commands);finish(&d,&unused);
+}
+static void discard_invalid_recording(int fast){
+    reset();Dispatch d,unused;init(&d,&unused,fast);
+    Dispatch *c=dispatch_with_allocator(8,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);
+    c->parent=99;d.commands=c;VkCommandBuffer cb=(void *)c;
+    // Match CTS: destroy a referenced event while still recording, then reset.
+    // Host lookup of the buffered SetEvent would access an invalid handle.
+    for(unsigned how=0;how<4;how++){
+        vkCmdSetEvent(cb,(VkEvent)19,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
+        expect(221,1,19);vkDestroyEvent((void *)&d,(VkEvent)19,NULL);
+        if(how==0){expect(40,1,8);assert(vkResetCommandBuffer(cb,0)==VK_SUCCESS);assert(!c->batch->count);}
+        if(how==1){expect(53,1,99);assert(vkResetCommandPool((void *)&d,(VkCommandPool)99,VK_COMMAND_POOL_RESET_RELEASE_RESOURCES_BIT)==VK_SUCCESS);assert(!c->batch->count);}
+        if(how==2){expect(37,2,8);vkFreeCommandBuffers((void *)&d,(VkCommandPool)99,1,&cb);
+            c=dispatch_with_allocator(8,&d,NULL,VK_SYSTEM_ALLOCATION_SCOPE_OBJECT);c->parent=99;d.commands=c;cb=(void *)c;}
+        if(how==3){expect(35,1,99);vkDestroyCommandPool((void *)&d,(VkCommandPool)99,NULL);}
+    }
+    assert(native_calls==8 && !batches && !d.commands);finish(&d,&unused);
 }
 static void tape_capacity_and_reuse(void){
     reset();Dispatch d,c;init(&d,&c,2);
@@ -185,4 +200,4 @@ static void tape_capacity_and_reuse(void){
     expect(213,2,21);vkCmdUpdateBuffer((void *)&c,(VkBuffer)21,0,sizeof(data),data);assert(native_calls==2);
     expect(39,1,8);assert(vkEndCommandBuffer((void *)&c)==0);finish(&d,&c);
 }
-int main(void){draws(0);draws(1);draws(2);payloads(0);payloads(1);payloads(2);boundaries();migration(1);migration(2);pools();failed_publication(1);failed_publication(2);allocators();many_pool_children();tape_capacity_and_reuse();puts("legacy batches and compact tapes: owned nested payloads, compact arity, 2500 draws in 3 publications including End, reset reuse, capacity/oversized bounds, thread handoff, pool isolation, allocator fallback and failed replay passed");}
+int main(void){draws(0);draws(1);draws(2);payloads(0);payloads(1);payloads(2);boundaries();migration(1);migration(2);pools();failed_publication(1);failed_publication(2);allocators();many_pool_children();discard_invalid_recording(1);discard_invalid_recording(2);tape_capacity_and_reuse();puts("legacy batches and compact tapes: owned nested payloads, compact arity, 2500 draws in 3 publications including End, reset reuse, capacity/oversized bounds, thread handoff, pool isolation, allocator fallback and failed replay passed");}

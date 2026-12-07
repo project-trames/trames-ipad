@@ -454,7 +454,7 @@ static void unlink_commands(Dispatch *d,uint64_t pool,Dispatch *specific) {
     pthread_mutex_unlock(&d->lock);
     while(released){Dispatch *next=released->next;free_dispatch(released);released=next;}
 }
-VKAPI_ATTR void VKAPI_CALL vkDestroyCommandPool(VkDevice d,VkCommandPool pool,const VkAllocationCallbacks *allocator) {if(pool){checked(command_pool_flush(D(d),(uint64_t)pool));checked(CALL(35,KEY(d),(uint64_t)pool));unlink_commands(D(d),(uint64_t)pool,NULL);}if(allocator || D(d)->custom_allocator)allocation_release(D(d),(uint64_t)pool);}
+VKAPI_ATTR void VKAPI_CALL vkDestroyCommandPool(VkDevice d,VkCommandPool pool,const VkAllocationCallbacks *allocator) {if(pool){checked(CALL(35,KEY(d),(uint64_t)pool));unlink_commands(D(d),(uint64_t)pool,NULL);}if(allocator || D(d)->custom_allocator)allocation_release(D(d),(uint64_t)pool);}
 VKAPI_ATTR VkResult VKAPI_CALL vkAllocateCommandBuffers(VkDevice device,const VkCommandBufferAllocateInfo *info,VkCommandBuffer *out) {
     CHECK(info,VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO);if(info->level>VK_COMMAND_BUFFER_LEVEL_SECONDARY)return VK_ERROR_FEATURE_NOT_PRESENT;
     Dispatch *d=D(device);VkAllocationCallbacks callbacks;int custom=pool_allocator(d,(uint64_t)info->commandPool,&callbacks);
@@ -464,7 +464,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkAllocateCommandBuffers(VkDevice device,const Vk
         c->parent=(uint64_t)info->commandPool;c->level=info->level;pthread_mutex_lock(&d->lock);c->next=d->commands;d->commands=c;pthread_mutex_unlock(&d->lock);out[i]=(VkCommandBuffer)c;
     }return VK_SUCCESS;
 }
-VKAPI_ATTR void VKAPI_CALL vkFreeCommandBuffers(VkDevice d,VkCommandPool pool,uint32_t count,const VkCommandBuffer *commands) {for(uint32_t i=0;i<count;i++){checked(command_batch_flush(D(commands[i]),"free"));checked(CALL(37,KEY(d),(uint64_t)pool,KEY(commands[i])));unlink_commands(D(d),0,D(commands[i]));}}
+VKAPI_ATTR void VKAPI_CALL vkFreeCommandBuffers(VkDevice d,VkCommandPool pool,uint32_t count,const VkCommandBuffer *commands) {for(uint32_t i=0;i<count;i++){checked(CALL(37,KEY(d),(uint64_t)pool,KEY(commands[i])));unlink_commands(D(d),0,D(commands[i]));}}
 VKAPI_ATTR VkResult VKAPI_CALL vkBeginCommandBuffer(VkCommandBuffer c,const VkCommandBufferBeginInfo *info) {
     if(!info || info->sType!=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO)return VK_ERROR_FEATURE_NOT_PRESENT;
     const VkDeviceGroupCommandBufferBeginInfo *group=(void *)find_next(info->pNext,VK_STRUCTURE_TYPE_DEVICE_GROUP_COMMAND_BUFFER_BEGIN_INFO);
@@ -482,8 +482,8 @@ VKAPI_ATTR void VKAPI_CALL vkCmdExecuteCommands(VkCommandBuffer c,uint32_t count
     for(uint32_t i=0;i<count;i++)keys[i]=KEY(commands[i]);VkResult r=COMMAND(219,c,PTR(keys),count);free(keys);checked(r);
 }
 VKAPI_ATTR VkResult VKAPI_CALL vkEndCommandBuffer(VkCommandBuffer c) {return COMMAND(39,c);}
-VKAPI_ATTR VkResult VKAPI_CALL vkResetCommandBuffer(VkCommandBuffer c,VkCommandBufferResetFlags flags) {return COMMAND(40,c,flags);}
-VKAPI_ATTR VkResult VKAPI_CALL vkResetCommandPool(VkDevice d,VkCommandPool pool,VkCommandPoolResetFlags flags) {VkResult r=command_pool_flush(D(d),(uint64_t)pool);return r==VK_SUCCESS?CALL(53,KEY(d),(uint64_t)pool,flags):r;}
+VKAPI_ATTR VkResult VKAPI_CALL vkResetCommandBuffer(VkCommandBuffer c,VkCommandBufferResetFlags flags) {VkResult r=CALL(40,DEVKEY(c),KEY(c),flags);if(r==VK_SUCCESS)command_batch_discard(D(c));return r;}
+VKAPI_ATTR VkResult VKAPI_CALL vkResetCommandPool(VkDevice d,VkCommandPool pool,VkCommandPoolResetFlags flags) {VkResult r=CALL(53,KEY(d),(uint64_t)pool,flags);if(r==VK_SUCCESS)command_pool_discard(D(d),(uint64_t)pool);return r;}
 VKAPI_ATTR void VKAPI_CALL vkCmdBindPipeline(VkCommandBuffer c,VkPipelineBindPoint point,VkPipeline p) {if(point!=VK_PIPELINE_BIND_POINT_COMPUTE && point!=VK_PIPELINE_BIND_POINT_GRAPHICS)checked(VK_ERROR_FEATURE_NOT_PRESENT);checked(COMMAND(41,c,(uint64_t)p,point));}
 VKAPI_ATTR void VKAPI_CALL vkCmdBindDescriptorSets(VkCommandBuffer c,VkPipelineBindPoint point,VkPipelineLayout layout,uint32_t first,uint32_t count,const VkDescriptorSet *sets,uint32_t offsets,const uint32_t *offset) {if((point!=VK_PIPELINE_BIND_POINT_COMPUTE && point!=VK_PIPELINE_BIND_POINT_GRAPHICS) || offsets>64)checked(VK_ERROR_FEATURE_NOT_PRESENT);checked(COMMAND(42,c,(uint64_t)layout,first,PTR(sets),count,point==VK_PIPELINE_BIND_POINT_GRAPHICS,PTR(offset),offsets));}
 VKAPI_ATTR void VKAPI_CALL vkCmdDispatch(VkCommandBuffer c,uint32_t x,uint32_t y,uint32_t z) {checked(COMMAND(43,c,x,y,z));}

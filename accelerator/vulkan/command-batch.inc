@@ -28,6 +28,10 @@ static int command_flush_trace_enabled(void) {
     value=getenv("TRAMES_VULKAN_FLUSH_TRACE")?1:-1;
     __atomic_store_n(&state,value,__ATOMIC_RELAXED);return value>0;
 }
+static void command_batch_discard(Dispatch *c) {
+    CommandBatch *b=c->batch;
+    if(b){b->count=0;b->used=b->tape?0:8;b->base=0;}
+}
 static VkResult command_batch_flush(Dispatch *c,const char *reason) {
     CommandBatch *b=c->batch;
     if(!b || !b->count)return VK_SUCCESS;
@@ -35,7 +39,7 @@ static VkResult command_batch_flush(Dispatch *c,const char *reason) {
     if(command_flush_trace_enabled())fprintf(stderr,"trames-vulkan-flush reason=%s tape=%u commands=%u bytes=%u\n",reason,b->tape,count,used);
     // A failed publication is never replayed, including a partially accepted
     // invalid application command sequence. The original checks remain host-owned.
-    b->count=0;b->used=b->tape?0:8;b->base=0;
+    command_batch_discard(c);
     if(b->tape)return CALL(COMMAND_TAPE_OPERATION,DEVKEY(c),c->key,PTR(b->storage),used/8);
     return CALL(COMMAND_BATCH_OPERATION,DEVKEY(c),c->key,PTR(command_records(b)),count,PTR(command_payload(b)),used);
 }
@@ -148,24 +152,14 @@ static VkResult command_call(Dispatch *c,unsigned op,const uint64_t *a,unsigned 
     // Oversized payloads retain their original immediate operation and bounds.
     return call_sized(op,a,argc*8,name);
 }
-static VkResult command_pool_flush(Dispatch *d,uint64_t pool) {
-    Dispatch *last=NULL;
-    for(;;){
-        Dispatch *part[64];unsigned n=0;
-        // The pool is externally synchronized. Other pools may change the
-        // device list; retain only this pool's stable pointers under its
-        // existing list lock, then release it before every host invocation.
-        pthread_mutex_lock(&d->lock);
-        // The last matching child is stable under this pool's external sync.
-        // Resume from its next link under the existing list lock; never retain
-        // an unrelated pool's pointer across a host invocation or rescan prefixes.
-        for(Dispatch *c=last?last->next:d->commands;c && n<64;c=c->next)
-            if(c->parent==pool)part[n++]=c;
-        if(n)last=part[n-1];
-        pthread_mutex_unlock(&d->lock);
-        if(!n)return VK_SUCCESS;
-        for(unsigned i=0;i<n;i++){VkResult r=command_batch_flush(part[i],"pool-control");if(r!=VK_SUCCESS)return r;}
-        if(n<64)return VK_SUCCESS;
-    }
+static void command_pool_discard(Dispatch *d,uint64_t pool) {
+    // Reset discards recording, including commands invalidated by destruction
+    // of their resources. Publishing them first would look up dead handles.
+    // Pool recording remains externally synchronized; this existing lock only
+    // protects traversal against changes to unrelated pools' list links.
+    pthread_mutex_lock(&d->lock);
+    for(Dispatch *c=d->commands;c;c=c->next)
+        if(c->parent==pool)command_batch_discard(c);
+    pthread_mutex_unlock(&d->lock);
 }
 #define COMMAND(op,c,...) ((void)sizeof(char[VULKAN_ARG_BYTES(DEVKEY(c),KEY(c),##__VA_ARGS__)<=128?1:-1]),command_call(D(c),op,(const uint64_t[]){DEVKEY(c),KEY(c),##__VA_ARGS__},VULKAN_ARG_BYTES(DEVKEY(c),KEY(c),##__VA_ARGS__)/8,__func__))

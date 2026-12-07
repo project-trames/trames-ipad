@@ -68,6 +68,12 @@ retired physical slots from being zeroed/reused under an older reader/writer.
 Normal joined runtime mapping paths reuse their existing windows. Remap/protect/
 truncate/discard and persistence still use joined checkpoints.
 
+Joined anonymous-page pruning removes matching entries under each existing
+shard lock, then releases the retired owners in guest address order outside
+those locks. The 64-shard layout must not turn contiguous RAM retirement into
+strided native unmap/reclaim calls. This changes allocator teardown order only;
+retained Views keep their original byte owners and guest races gain no ordering.
+
 Anonymous zeros remain unpaid and physically sparse in mapped storage. If the
 optional MMU arena is unavailable, a shared zero page's software allocation is
 also lazy: reads borrow immutable zeros, and the first guarded write publishes

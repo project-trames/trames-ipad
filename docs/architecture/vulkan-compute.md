@@ -271,8 +271,11 @@ return NULL. Unsupported creation parameters return Vulkan failures. Recording
 functions have void signatures; invalid/unsupported recording parameters abort
 the experimental guest ICD with a diagnostic rather than fake success.
 
-Limits include 16,384 retained native objects per context and 64 in-flight
-submissions. Explicitly memory-capped sessions use the selected guest memory
+Memory-capped contexts bound their inline object metadata by the selected byte
+ceiling, replacing the fixed 16,384-object total that rejected valid workloads
+with thousands of views plus their backing resources or long semaphore/fence
+chains. The native driver still owns actual host-heap failures. The separate
+64 in-flight submission limit remains. Explicitly memory-capped sessions use the selected guest memory
 limit for the shared native allocation / coherent-baseline quota and maximum
 individual allocation. The former one-eighth partition, 1 GiB aggregate ceiling
 and 64 MiB individual ceiling are removed: Android's ANGLE/HWUI allocations

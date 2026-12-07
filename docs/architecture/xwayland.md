@@ -75,8 +75,10 @@ actual Zink renderer plus real fence/wait extensions. Initialization/presentatio
 failure is reported; it does not silently select SHM. The launcher keeps the
 original `-shm` route for an explicit software override or disabled Vulkan.
 
-The Vulkan context now permits 16,384 retained objects, rather than the initial
-256-object smoke-test limit. Original glamor's descriptors and pixmap/shader
+The Vulkan context no longer has the initial fixed smoke-test object ceiling.
+Memory-capped sessions bound inline object metadata by their configured byte
+ceiling, and the native driver owns actual host-heap allocation failures.
+Original glamor's descriptors and pixmap/shader
 caches exceed 256 even with xterm/xclock. Allocation bytes still use the existing
 GPU budget, and other bounds remain. Sampler descriptor updates preserve known
 native attachment/transfer layout enums used by Zink for unaccessed slots;

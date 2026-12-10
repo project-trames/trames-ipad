@@ -76,7 +76,7 @@ Trames separates **Linux OS semantics**, **instruction execution**, and **host p
 | :--- | :--- | :--- |
 | **iPadOS App & Extensions** | [`apps/ios/`](apps/ios/) | SwiftUI workspace, SwiftTerm terminal, built-in localhost browser, Metal Wayland presenter, `TramesFileProvider`, and `TramesShareExtension`. |
 | **iPad Runtime Facade & FFI** | [`crates/`](crates/) | Thin composition crates (`trames-core`, `trames-cpu`, `trames-compute`, `trames-ffi`, `trames-cli`) binding the shared runtime without linking JIT. |
-| **Shared Userspace Kernel** | [`runtime/`](runtime/) ([`trames-runtime`](https://github.com/project-trames/trames-runtime)) | Platform-neutral Linux kernel semantics shared by `trames-ipad`, `trames-mac` (HVF), and `trames-linux` (KVM). |
+| **Shared Userspace Kernel** | [`runtime/`](runtime/) ([`trames-runtime`](https://github.com/project-trames/trames-runtime)) | Platform-neutral Linux kernel semantics shared by `trames-ipad`, `trames-mac` (HVF), `trames-linux` (KVM), `trames-windows` (WHPX), `trames-android` (JIT), and `trames-run` (OCI/KVM). |
 | **Shared Host CLI Engine** | [`cli/`](cli/) ([`trames-cli`](https://github.com/project-trames/trames-cli)) | Argument parsing, raw PTY lifecycle, signal forwarding, and `TRMEXEC1`/`TRAMES02` wire protocols. |
 | **Guest Accelerators** | [`accelerator/`](accelerator/) | Hybrid musl/glibc/Vulkan/Xwayland/Android guest adapters bridging selected hot paths and graphics calls. |
 

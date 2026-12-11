@@ -1387,6 +1387,9 @@ fn run(
             "DISPLAY=:0".into(),
             "XMODIFIERS=@im=trames".into(),
         ]);
+        if !android {
+            environment.push(trames_wayland::NATIVE_DECORATION_ENV.into());
+        }
     }
     #[cfg(feature = "android")]
     let android_argv = android.then(trames_distro::android::command);
@@ -1400,7 +1403,7 @@ fn run(
             "NOTIFY_SOCKET=/run/host/notify".into(),
         ]);
         if options.wayland {
-            trames_distro::systemd::file(&mut vfs, b"/run/systemd/system/console-getty.service.d/70-wayland.conf", b"[Service]\nEnvironment=XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland GDK_BACKEND=wayland DISPLAY=:0\n").map_err(|e|e.to_string())?;
+            trames_distro::systemd::file(&mut vfs, b"/run/systemd/system/console-getty.service.d/70-wayland.conf", format!("[Service]\nEnvironment=XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=wayland-0 XDG_SESSION_TYPE=wayland GDK_BACKEND=wayland DISPLAY=:0 {}\n", if android { "" } else { trames_wayland::NATIVE_DECORATION_ENV }).as_bytes()).map_err(|e|e.to_string())?;
         }
         if bundled_video {
             trames_distro::systemd::file(&mut vfs, b"/run/systemd/system/console-getty.service.d/70-video.conf", b"[Service]\nEnvironment=LIBVA_DRIVER_NAME=trames LIBVA_DRIVERS_PATH=/usr/local/lib/dri TRAMES_VIDEO_BITSTREAM_V1=1\n").map_err(|e|e.to_string())?;

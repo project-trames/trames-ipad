@@ -1361,6 +1361,10 @@ fn run(
         let server = vfs
             .enable_wayland(directory.as_bytes())
             .map_err(|e| e.to_string())?;
+        // Native app windows supply chrome; embedded Android keeps its own UI.
+        server
+            .server_side_decorations(!android)
+            .map_err(|e| e.to_string())?;
         #[cfg(feature = "android")]
         if android {
             trames_distro::android::display(&mut vfs, directory.as_bytes())

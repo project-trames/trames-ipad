@@ -49,10 +49,23 @@ For GTK3 apps (such as `mousepad` or `imv`), install them normally via `apk add 
 When Vulkan is enabled on supported Alpine/musl builds, Trames configures Mesa's Zink driver automatically. Install the standard Mesa packages:
 
 ```sh
-apk add mesa-dri-gallium mesa-egl mesa-gles wayland-libs-egl
+apk add mesa-dri-gallium mesa-egl mesa-gles vulkan-loader wayland-libs-egl
 ```
 
 *(Note: Bundled musl graphics adapters target Alpine/musl environments. Debian and glibc-based custom environments use their own libraries and loaders.)*
+
+### Firefox on Alpine
+
+Install the packages above even if Firefox already opens. For Chinese text,
+also run `apk add font-noto-cjk`. Quit all Firefox processes normally and
+reopen the browser. In `about:support`, check **Graphics → Compositing** for
+`WebRender` and **WebGL 1 Driver Renderer** for Zink and the Apple GPU.
+`WebRender (Software)` indicates CPU fallback.
+
+Firefox 142 can report `FEATURE_FAILURE_EGL_LOAD_3` when EGL is present but
+neither GL nor GLES loads. On Alpine, check `ldd /usr/lib/libGL.so.1` for
+unresolved symbols and verify that `/usr/lib/libGLESv2.so.2` exists.
+The `mesa-gles` package provides the GLES entry point.
 
 ---
 

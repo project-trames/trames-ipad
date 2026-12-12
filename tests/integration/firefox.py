@@ -42,7 +42,7 @@ p.add_argument('--pref', action='append', default=[], metavar='NAME=JSON', help=
 p.add_argument('--env', action='append', default=[], metavar='NAME=VALUE', help='diagnosis only: additional browser environment; repeatable')
 p.add_argument('--capture-shm', action='store_true', help='save software-composited PNG and require the offline canvas green rectangle; requires Pillow')
 p.add_argument('--native-capture', type=Path, help='diagnosis only: BGRA/JSON prefix from a private native GPU readback oracle; never dereference opaque GPU handles')
-p.add_argument('--require-gpu-frame', action='store_true', help='require a native GPU image on the JS-marked Wayland window; transport gate only, not canvas pixel validation')
+p.add_argument('--require-gpu-frame', action='store_true', help='require a native GPU image on the JS-marked Wayland window and reject logged software WebRender fallback')
 p.add_argument('--interact', action='store_true', help='after the page loads, verify pointer focus, native Unicode text, navigation keys, resize and close; requires Wayland and --capture-shm')
 p.add_argument('--close-only', action='store_true', help='close after the pixel/title gate; reuse passed input/resize checks; requires --interact')
 p.add_argument('--resize-before-close', action='store_true', help='target resize/close teardown without repeating input checks; requires --close-only')
@@ -393,7 +393,10 @@ try:
     if a.gpu:
         # Firefox's normal APK dependencies omit dynamically loaded Gallium
         # and the Vulkan loader. Do not mislabel that setup as a GPU test.
-        send("test -r /usr/local/lib/libEGL.so.1 && test -r /usr/lib/libvulkan.so.1 && test -r /usr/lib/libGLESv2.so.2 && ls /usr/lib/libgallium-*.so >/dev/null 2>&1; printf '\\nFIREFOX_GPU_INPUTS:%d\\n' $?\n")
+        send('test "$GALLIUM_DRIVER" = zink && test -r /usr/local/lib/libEGL.so.1 && '
+             'test -r /usr/lib/libvulkan.so.1 && test -r /usr/lib/libGLESv2.so.2 && '
+             'ls /usr/local/lib/libgallium-*.so >/dev/null 2>&1; '
+             "printf '\\nFIREFOX_GPU_INPUTS:%d\\n' $?\n")
         assert wait(b'\r\nFIREFOX_GPU_INPUTS:', 20), 'GPU dependency check did not complete'
         assert wait(b'\r\nFIREFOX_GPU_INPUTS:0\r\n', 2), 'Prepare original GPU dependencies with firefox-prepare.py --gpu'
         report['gpu_inputs_verified'] = True
@@ -561,8 +564,8 @@ window.addEventListener('resize',acknowledge);
                 assert 0 < image.width <= 4096 and 0 < image.height <= 4096
                 report['canvas_green_pixels'] = green_pixels(image)
                 report['canvas_green_seen'] = report['canvas_green_pixels'] >= 45000
+    log = bytes(output).split(b'\r\nFIREFOX_LOG_BEGIN\r\n')[-1].split(b'\r\nFIREFOX_DMESG_BEGIN\r\n')[0]
     if a.stage == 'graphics':
-        log = bytes(output).split(b'\r\nFIREFOX_LOG_BEGIN\r\n')[-1].split(b'\r\nFIREFOX_DMESG_BEGIN\r\n')[0]
         for key in ('RENDERER', 'VENDOR', 'VERSION'):
             match = re.search(rb'(?:^|\r?\n)'+key.encode()+rb'\r?\n([^\r\n]+)', log)
             if match: report['graphics_'+key.lower()] = match[1].decode(errors='replace')
@@ -570,7 +573,10 @@ window.addEventListener('resize',acknowledge);
     else:
         report['passed'] = (report['firefox_exit'] == 0 and report.get('screenshot_exported',False) and (not a.capture_shm or report.get('canvas_green_seen'))) if a.stage=='headless' else bool(report['frames'] and report['js_title_seen'] and (not capture_pixels or report.get('canvas_green_seen')))
         if a.interact: report['passed'] = report['passed'] and report.get('interaction_passed', False)
-        if a.require_gpu_frame: report['passed'] = report['passed'] and report['js_window_gpu_frame_seen']
+        if a.require_gpu_frame:
+            report['software_webrender_fallback'] = b'Fallback to SW-WR' in log
+            report['passed'] = (report['passed'] and report['js_window_gpu_frame_seen']
+                                and report['diagnostics_complete'] and not report['software_webrender_fallback'])
 finally:
     report['seconds'] = time.monotonic()-began
     (a.output/'guest.log').write_bytes(output)

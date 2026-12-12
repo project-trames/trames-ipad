@@ -326,6 +326,14 @@ struct EnvironmentDetailView:View {
             Section(L10n.text("原生组件")) {
                 Toggle(L10n.text("应用窗口"),isOn:editor.bool("display.windows"))
                 component("Vulkan 图形与计算","components.vulkan")
+                if profile.distro == "alpine" {
+                    DisclosureGroup(L10n.text("Firefox 图形加速与中文字体")) {
+                        Text(L10n.text("在 Alpine 终端运行以下命令，然后完全退出并重新打开 Firefox。"))
+                            .font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: "apk add mesa-dri-gallium mesa-egl mesa-gles vulkan-loader wayland-libs-egl font-noto-cjk")
+                            .font(.caption.monospaced()).textSelection(.enabled)
+                    }
+                }
                 component("视频加速（VA-API）","components.vaapi")
                 component("原生函数加速","components.thunking")
                 Toggle(L10n.text("音频输出"),isOn:editor.bool("components.audio"))

@@ -201,6 +201,8 @@
 "原生函数加速" = "Native Function Acceleration";
 "音频输出" = "Audio Output";
 "麦克风输入" = "Microphone Input";
+"Firefox 图形加速与中文字体" = "Firefox graphics acceleration and Chinese fonts";
+"在 Alpine 终端运行以下命令，然后完全退出并重新打开 Firefox。" = "Run this command in the Alpine terminal, then quit Firefox completely and reopen it.";
 "原生组件仍需环境内对应的加载器。麦克风还受 iPadOS 权限控制。" = "Native components require their guest loaders. Microphone access also requires iPadOS permission.";
 "网络连接" = "Network Connection";
 "网络模式" = "Network Mode";

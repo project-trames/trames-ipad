@@ -182,7 +182,7 @@ def contract(target, request):
         # PowerShell's parser receives only quoted literal arguments, no shell interpolations.
         quote = lambda x: "'" + x.replace("'", "''") + "'"
         argv = ['powershell','-NoProfile','-Command', '. '+quote(setup)+'; & '+ ' '.join(quote(x) for x in argv)+'; exit $LASTEXITCODE']
-    p = subprocess.run(argv, capture_output=True, timeout=request['timeout'])
+    p = subprocess.run(argv, cwd=target['runtime'], capture_output=True, timeout=request['timeout'])
     passed = p.returncode == 0 and b'1 passed; 0 failed' in p.stdout
     return dict(id=request['id'], token=request['token'], status='completed' if passed else 'failed',
                 assertions={key:passed for key in ['legacy_unknown_fields','invalid_known_values_rejected','host_grants_strict']},

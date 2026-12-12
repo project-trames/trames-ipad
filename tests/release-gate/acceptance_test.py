@@ -51,6 +51,27 @@ class AcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(QA['verify'](case,record,Path(d))['status'],'failed')
 
+    def test_profiled_native_markers_are_checked_in_srgb(self):
+        from PIL import Image, ImageCms
+        image=Image.new('RGB',(64,32),(22,163,74))
+        image.paste((213,57,169),(0,0,16,16));image.paste((38,139,210),(48,0,64,16))
+        buffer=io.BytesIO()
+        image.save(buffer,format='PNG',icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
+        case=next(c for c in QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')['cases'] if c['id']=='gui.firefox')
+        record=dict(id=case['id'],status='completed',assertions={'dom_loaded':True,'title':True,'clean_exit':True},native_png=base64.b64encode(buffer.getvalue()).decode())
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(QA['verify'](case,record,Path(d))['status'],'passed')
+
+    @unittest.skipUnless(os.name=='posix','synthetic shell fixture is POSIX')
+    def test_contract_uses_repository_toolchain_directory(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            request={'id':'config.legacy-model','token':'test','timeout':3}
+            with patch('subprocess.run',return_value=subprocess.CompletedProcess([],0,b'1 passed; 0 failed',b'')) as run:
+                result=WORKER['contract']({'runtime':d},request)
+                self.assertEqual(run.call_args.kwargs['cwd'],d)
+                self.assertEqual(result['status'],'completed')
+
     @unittest.skipUnless(os.name=='posix','synthetic shell fixture is POSIX')
     def test_real_transport_keeps_literal_script_and_checks_guest_results(self):
         with tempfile.TemporaryDirectory() as d:

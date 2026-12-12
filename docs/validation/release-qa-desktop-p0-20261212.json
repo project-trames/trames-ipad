@@ -1,0 +1,309 @@
+{
+  "scope": "complete implemented P0 on Windows and Mac, not full Phase 2/3 release matrix",
+  "runs": [
+    {
+      "report": "target/release-qa-windows-complete-20261212/summary.json",
+      "sha256": "5ef4f264eb5803be7f5159f4e2e5b60bdb574c1443279b26b6548865cab7a65a",
+      "run_id": "20261212T052600Z-906de8ed",
+      "counts": {
+        "passed": 13,
+        "failed": 1
+      },
+      "evidence_sha256": "e306f738161357bb01d72bf6e0d48957ae6b8b86d2c0de87a0134ebf88afde30",
+      "inputs": {
+        "/Users/main/dev/trames/runtime/tests/acceptance/release-matrix.toml": "27ebfd752ff33bb9e9fbe2fae700e9758fd22b466eaa0decebf2df9f7904f98b",
+        "/Users/main/dev/trames/runtime/tests/acceptance/cli.json": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/guest.py": "140b3c9156c4d883ca287286c668b524a78bb2874a11789c8242aac2d8e3f8e1",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/firefox.html": "b0b8fef4243d0e35f2fafb3ce8e7a3b38b11fbca7abf268602741d3334589912",
+        "/Users/main/dev/trames/scripts/release_acceptance.py": "423938069d3b92e99b2a014aa6018b6b17aa3db3c173e05c1c590addb7e10483",
+        "/Users/main/dev/trames/scripts/run-release-gate.py": "8ea658aeb6e356ae3560eade3860f484e6409e6bc743d1d59aec42130c7d3d3d",
+        "/Users/main/dev/trames/runtime/crates/trames-distro/src/environment.rs": "f272fd228d02dd1b92f3aecf2fd7b045c4801193f704499578082114ade43f4a",
+        "/Users/main/dev/trames/runtime/tests/acceptance/fixtures/legacy-profile.toml": "4d56897cd64c1caa464358920f16b4d117fc18c23011a2da9a1fa046b29898ec",
+        "/Users/main/dev/trames/scripts/release_qa/adapter.py": "fd5f0462cb0d3bd5f8b9e544d56c1eb2a6899f02979143027a2452769badbf33",
+        "/Users/main/dev/trames/scripts/release_qa/capture-macos.swift": "5a27dcde8ae878ef7715411b81be91ab18e2b89198d1674a120fe310b77975cf",
+        "/Users/main/dev/trames/scripts/release_qa/capture-windows.ps1": "6d6ee03d393357f0c1d7683bebc2b5ad613a1e53a38bff407545c6ee7ea5afe4",
+        "/Users/main/dev/trames/scripts/release_qa/desktop_worker.py": "a87c7343fca04b2c1515a2ebae38ba5d824301e536429399c61c61f8338fba55",
+        "/Users/main/dev/trames/scripts/release_qa/windows-gui.ps1": "ad4f30953eb334f738b03c4e0b2776a0c0cc0bfbf0b94ad1e3fe7d7760125619"
+      }
+    },
+    {
+      "report": "target/release-qa-macos-complete-20261212/summary.json",
+      "sha256": "10d262121661d6b9d39eb25d13f048709480f730a8feb17c11ee53bd9e0484cf",
+      "run_id": "20261212T052637Z-f57058a2",
+      "counts": {
+        "passed": 13,
+        "failed": 1
+      },
+      "evidence_sha256": "baff282c602432b6abb5715334f345b5f556a36f880a359cfed1b3a55dd1e9b8",
+      "inputs": {
+        "/Users/main/dev/trames/runtime/tests/acceptance/release-matrix.toml": "27ebfd752ff33bb9e9fbe2fae700e9758fd22b466eaa0decebf2df9f7904f98b",
+        "/Users/main/dev/trames/runtime/tests/acceptance/cli.json": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/guest.py": "140b3c9156c4d883ca287286c668b524a78bb2874a11789c8242aac2d8e3f8e1",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/firefox.html": "b0b8fef4243d0e35f2fafb3ce8e7a3b38b11fbca7abf268602741d3334589912",
+        "/Users/main/dev/trames/scripts/release_acceptance.py": "423938069d3b92e99b2a014aa6018b6b17aa3db3c173e05c1c590addb7e10483",
+        "/Users/main/dev/trames/scripts/run-release-gate.py": "8ea658aeb6e356ae3560eade3860f484e6409e6bc743d1d59aec42130c7d3d3d",
+        "/Users/main/dev/trames/runtime/crates/trames-distro/src/environment.rs": "f272fd228d02dd1b92f3aecf2fd7b045c4801193f704499578082114ade43f4a",
+        "/Users/main/dev/trames/runtime/tests/acceptance/fixtures/legacy-profile.toml": "4d56897cd64c1caa464358920f16b4d117fc18c23011a2da9a1fa046b29898ec",
+        "/Users/main/dev/trames/scripts/release_qa/adapter.py": "fd5f0462cb0d3bd5f8b9e544d56c1eb2a6899f02979143027a2452769badbf33",
+        "/Users/main/dev/trames/scripts/release_qa/capture-macos.swift": "5a27dcde8ae878ef7715411b81be91ab18e2b89198d1674a120fe310b77975cf",
+        "/Users/main/dev/trames/scripts/release_qa/capture-windows.ps1": "6d6ee03d393357f0c1d7683bebc2b5ad613a1e53a38bff407545c6ee7ea5afe4",
+        "/Users/main/dev/trames/scripts/release_qa/desktop_worker.py": "a87c7343fca04b2c1515a2ebae38ba5d824301e536429399c61c61f8338fba55",
+        "/Users/main/dev/trames/scripts/release_qa/windows-gui.ps1": "ad4f30953eb334f738b03c4e0b2776a0c0cc0bfbf0b94ad1e3fe7d7760125619"
+      }
+    },
+    {
+      "report": "target/release-qa-macos-firefox-icc-20261212/summary.json",
+      "sha256": "7a74609f5a98d05283a1c802e9dbc4a3107e7bbe90645c77bbd486d2d8115549",
+      "run_id": "20261212T052748Z-c90a8fd3",
+      "counts": {
+        "passed": 1
+      },
+      "evidence_sha256": "5bed58c24c66268848ffc717d8d95543652982d611b0c234d5e1be688f87cb66",
+      "inputs": {
+        "/Users/main/dev/trames/runtime/tests/acceptance/release-matrix.toml": "27ebfd752ff33bb9e9fbe2fae700e9758fd22b466eaa0decebf2df9f7904f98b",
+        "/Users/main/dev/trames/runtime/tests/acceptance/cli.json": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/guest.py": "140b3c9156c4d883ca287286c668b524a78bb2874a11789c8242aac2d8e3f8e1",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/firefox.html": "b0b8fef4243d0e35f2fafb3ce8e7a3b38b11fbca7abf268602741d3334589912",
+        "/Users/main/dev/trames/scripts/release_acceptance.py": "e28a25a97c007c3f02d67298780967b4ab487c15e5269cc06919d66e92a911b2",
+        "/Users/main/dev/trames/scripts/run-release-gate.py": "8ea658aeb6e356ae3560eade3860f484e6409e6bc743d1d59aec42130c7d3d3d",
+        "/Users/main/dev/trames/runtime/crates/trames-distro/src/environment.rs": "f272fd228d02dd1b92f3aecf2fd7b045c4801193f704499578082114ade43f4a",
+        "/Users/main/dev/trames/runtime/tests/acceptance/fixtures/legacy-profile.toml": "4d56897cd64c1caa464358920f16b4d117fc18c23011a2da9a1fa046b29898ec",
+        "/Users/main/dev/trames/scripts/release_qa/adapter.py": "fd5f0462cb0d3bd5f8b9e544d56c1eb2a6899f02979143027a2452769badbf33",
+        "/Users/main/dev/trames/scripts/release_qa/capture-macos.swift": "5a27dcde8ae878ef7715411b81be91ab18e2b89198d1674a120fe310b77975cf",
+        "/Users/main/dev/trames/scripts/release_qa/capture-windows.ps1": "6d6ee03d393357f0c1d7683bebc2b5ad613a1e53a38bff407545c6ee7ea5afe4",
+        "/Users/main/dev/trames/scripts/release_qa/desktop_worker.py": "144ec79682229cb32d3088cf23612a29520ccffb9d6d3b23d40f2396389e34f5",
+        "/Users/main/dev/trames/scripts/release_qa/windows-gui.ps1": "ad4f30953eb334f738b03c4e0b2776a0c0cc0bfbf0b94ad1e3fe7d7760125619"
+      }
+    },
+    {
+      "report": "target/release-qa-windows-config-cwd-20261212/summary.json",
+      "sha256": "959c4f0cd831229ef8c4e18dfe971d67c66fc6bed635fa815f21153c6f140b60",
+      "run_id": "20261212T052745Z-c5975d28",
+      "counts": {
+        "passed": 1
+      },
+      "evidence_sha256": "b38f33c7a40111e24686251ce64fd857111e28c302f87938c893b20d67f153a6",
+      "inputs": {
+        "/Users/main/dev/trames/runtime/tests/acceptance/release-matrix.toml": "27ebfd752ff33bb9e9fbe2fae700e9758fd22b466eaa0decebf2df9f7904f98b",
+        "/Users/main/dev/trames/runtime/tests/acceptance/cli.json": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/guest.py": "140b3c9156c4d883ca287286c668b524a78bb2874a11789c8242aac2d8e3f8e1",
+        "/Users/main/dev/trames/runtime/tests/acceptance/release/firefox.html": "b0b8fef4243d0e35f2fafb3ce8e7a3b38b11fbca7abf268602741d3334589912",
+        "/Users/main/dev/trames/scripts/release_acceptance.py": "e28a25a97c007c3f02d67298780967b4ab487c15e5269cc06919d66e92a911b2",
+        "/Users/main/dev/trames/scripts/run-release-gate.py": "8ea658aeb6e356ae3560eade3860f484e6409e6bc743d1d59aec42130c7d3d3d",
+        "/Users/main/dev/trames/runtime/crates/trames-distro/src/environment.rs": "f272fd228d02dd1b92f3aecf2fd7b045c4801193f704499578082114ade43f4a",
+        "/Users/main/dev/trames/runtime/tests/acceptance/fixtures/legacy-profile.toml": "4d56897cd64c1caa464358920f16b4d117fc18c23011a2da9a1fa046b29898ec",
+        "/Users/main/dev/trames/scripts/release_qa/adapter.py": "fd5f0462cb0d3bd5f8b9e544d56c1eb2a6899f02979143027a2452769badbf33",
+        "/Users/main/dev/trames/scripts/release_qa/capture-macos.swift": "5a27dcde8ae878ef7715411b81be91ab18e2b89198d1674a120fe310b77975cf",
+        "/Users/main/dev/trames/scripts/release_qa/capture-windows.ps1": "6d6ee03d393357f0c1d7683bebc2b5ad613a1e53a38bff407545c6ee7ea5afe4",
+        "/Users/main/dev/trames/scripts/release_qa/desktop_worker.py": "144ec79682229cb32d3088cf23612a29520ccffb9d6d3b23d40f2396389e34f5",
+        "/Users/main/dev/trames/scripts/release_qa/windows-gui.ps1": "ad4f30953eb334f738b03c4e0b2776a0c0cc0bfbf0b94ad1e3fe7d7760125619"
+      }
+    }
+  ],
+  "effective_results": [
+    {
+      "id": "shell.pipeline.windev",
+      "platform": "windows",
+      "case": "shell.pipeline",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/shell.pipeline"
+    },
+    {
+      "id": "coreutils.files.windev",
+      "platform": "windows",
+      "case": "coreutils.files",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/coreutils.files"
+    },
+    {
+      "id": "text.filters.windev",
+      "platform": "windows",
+      "case": "text.filters",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/text.filters"
+    },
+    {
+      "id": "archive.roundtrip.windev",
+      "platform": "windows",
+      "case": "archive.roundtrip",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/archive.roundtrip"
+    },
+    {
+      "id": "hash.base64.windev",
+      "platform": "windows",
+      "case": "hash.base64",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/hash.base64"
+    },
+    {
+      "id": "python.stdlib.windev",
+      "platform": "windows",
+      "case": "python.stdlib",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/python.stdlib"
+    },
+    {
+      "id": "python.process-threads.windev",
+      "platform": "windows",
+      "case": "python.process-threads",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/python.process-threads"
+    },
+    {
+      "id": "git.local-workflow.windev",
+      "platform": "windows",
+      "case": "git.local-workflow",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/git.local-workflow"
+    },
+    {
+      "id": "curl.file-transfer.windev",
+      "platform": "windows",
+      "case": "curl.file-transfer",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/curl.file-transfer"
+    },
+    {
+      "id": "ssh.key-roundtrip.windev",
+      "platform": "windows",
+      "case": "ssh.key-roundtrip",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/ssh.key-roundtrip"
+    },
+    {
+      "id": "node.workers.windev",
+      "platform": "windows",
+      "case": "node.workers",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/node.workers"
+    },
+    {
+      "id": "build.gcc-make.windev",
+      "platform": "windows",
+      "case": "build.gcc-make",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/build.gcc-make"
+    },
+    {
+      "id": "gui.firefox.windev",
+      "platform": "windows",
+      "case": "gui.firefox",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-complete-20261212/runs/20261212T052600Z-906de8ed/windev/gui.firefox"
+    },
+    {
+      "id": "config.legacy-model.windev",
+      "platform": "windows",
+      "case": "config.legacy-model",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-windows-config-cwd-20261212/runs/20261212T052745Z-c5975d28/windev/config.legacy-model"
+    },
+    {
+      "id": "shell.pipeline.macdev",
+      "platform": "macos",
+      "case": "shell.pipeline",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/shell.pipeline"
+    },
+    {
+      "id": "coreutils.files.macdev",
+      "platform": "macos",
+      "case": "coreutils.files",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/coreutils.files"
+    },
+    {
+      "id": "text.filters.macdev",
+      "platform": "macos",
+      "case": "text.filters",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/text.filters"
+    },
+    {
+      "id": "archive.roundtrip.macdev",
+      "platform": "macos",
+      "case": "archive.roundtrip",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/archive.roundtrip"
+    },
+    {
+      "id": "hash.base64.macdev",
+      "platform": "macos",
+      "case": "hash.base64",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/hash.base64"
+    },
+    {
+      "id": "python.stdlib.macdev",
+      "platform": "macos",
+      "case": "python.stdlib",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/python.stdlib"
+    },
+    {
+      "id": "python.process-threads.macdev",
+      "platform": "macos",
+      "case": "python.process-threads",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/python.process-threads"
+    },
+    {
+      "id": "git.local-workflow.macdev",
+      "platform": "macos",
+      "case": "git.local-workflow",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/git.local-workflow"
+    },
+    {
+      "id": "curl.file-transfer.macdev",
+      "platform": "macos",
+      "case": "curl.file-transfer",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/curl.file-transfer"
+    },
+    {
+      "id": "ssh.key-roundtrip.macdev",
+      "platform": "macos",
+      "case": "ssh.key-roundtrip",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/ssh.key-roundtrip"
+    },
+    {
+      "id": "node.workers.macdev",
+      "platform": "macos",
+      "case": "node.workers",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/node.workers"
+    },
+    {
+      "id": "build.gcc-make.macdev",
+      "platform": "macos",
+      "case": "build.gcc-make",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/build.gcc-make"
+    },
+    {
+      "id": "gui.firefox.macdev",
+      "platform": "macos",
+      "case": "gui.firefox",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-firefox-icc-20261212/runs/20261212T052748Z-c90a8fd3/macdev/gui.firefox"
+    },
+    {
+      "id": "config.legacy-model.macdev",
+      "platform": "macos",
+      "case": "config.legacy-model",
+      "status": "passed",
+      "output": "/Users/main/dev/trames/target/release-qa-macos-complete-20261212/runs/20261212T052637Z-f57058a2/macdev/config.legacy-model"
+    }
+  ],
+  "all_p0_passed": true,
+  "cleanup": {
+    "mac_debian_running": false,
+    "windows_alpine_native_running": false,
+    "windows_cts_running": false,
+    "windows_qa_tasks": 0
+  },
+  "mobile": "deferred by owner"
+}

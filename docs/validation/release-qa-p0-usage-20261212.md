@@ -90,3 +90,7 @@ Guest 应预先准备 Python 3 和各 CLI 用例所需工具；Firefox 用例还
 2026-12-12 后续复验：Windows SID 授权已修复，使用当前登录身份 SID，不再拼接 WORKGROUP 账户名。v4 桌面传输及生命周期成功，CLI 7 passed、5 blocked（缺 fixture 工具）。v5 单独复验 Firefox 全部通过：本地 DOM/title、原生窗口三色像素、正常退出均通过；将 Marionette 请求等待上限从 5 秒调整为 30 秒后完成。失败进程采样不再因权限拒绝中断清理。
 
 证据：`target/release-qa-windows-p0-v4/`、`target/release-qa-windows-firefox-v5/`。新增框架自测 7/7、旧框架 14/14 通过。以上替代进度表中的 Windows 历史阻塞；不代表缺工具项目或其他平台已验收。Android/iPad 仍暂停。
+
+## 最新完整 P0 结果
+
+后续已补齐两端 fixture 并完成 Windows/Mac 全部已接入 P0：各 14/14 通过。首次全轮发现的 Mac ICC 像素校验、Windows Cargo 工作目录问题已修复并定向复验；历史失败保留。详见 [完整实测记录及证据索引](release-qa-desktop-p0-20261212.md)。移动端继续暂停，后续阶段不计入此通过结论。

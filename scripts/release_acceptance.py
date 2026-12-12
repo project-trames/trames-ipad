@@ -90,9 +90,13 @@ def verify(case, result, folder):
         if png:
             data = base64.b64decode(png, validate=True)
             (folder/'native.png').write_bytes(data)
-            from PIL import Image
+            from PIL import Image, ImageCms
             import io
-            image = Image.open(io.BytesIO(data)).convert('RGB')
+            image = Image.open(io.BytesIO(data))
+            profile = image.info.get('icc_profile')
+            image = image.convert('RGB')
+            if profile:
+                image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile('sRGB'), outputMode='RGB')
             if image.width*image.height > 32*1024*1024:
                 raise ValueError('oversized screenshot')
             # Color markers prove the local canvas reached actual presented pixels.

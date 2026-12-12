@@ -21,6 +21,44 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_original_receipts_require_exact_inventory_and_keep_failures(self):
+        original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
+        rows=[{'suite':'signal','case':'a','status':'passed'},{'suite':'signal','case':'b','status':'failed'}]
+        inventory=[['signal','a'],['signal','b']]
+        normalized=original['normalize']('gvisor',json.dumps(rows).encode(),inventory)
+        self.assertEqual([r['status'] for r in normalized],['passed','failed'])
+        for bad in [[],[rows[0]],[rows[0],rows[0]],[dict(rows[0],status='mystery'),rows[1]]]:
+            with self.assertRaises(ValueError):original['normalize']('gvisor',json.dumps(bad).encode(),inventory)
+        with self.assertRaises(ValueError):original['normalize']('gvisor',b'[]',[])
+
+    def test_reused_original_receipt_rejects_other_product_and_changed_bytes(self):
+        original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);raw=json.dumps([{'suite':'s','case':'a','status':'passed'}]).encode();inventory=b'[["s","a"]]'
+            (p/'result').write_bytes(raw);(p/'inventory').write_bytes(inventory)
+            binding=dict(kind='gvisor',reuse=True,result=str(p/'result'),result_sha256=hashlib.sha256(raw).hexdigest(),inventory=str(p/'inventory'),inventory_sha256=hashlib.sha256(inventory).hexdigest(),cli_sha256='tested-cli')
+            target={'standards':{'standards.gvisor':binding}};request=dict(id='standards.gvisor',token='nonce',timeout=1)
+            result=original['run'](target,request,'tested-cli')
+            self.assertTrue(result['assertions']['tests_passed'])
+            self.assertEqual(result['execution'],'explicit immutable evidence reuse')
+            with self.assertRaises(ValueError):original['run'](target,request,'another-cli')
+            (p/'result').write_bytes(raw+b' ')
+            with self.assertRaises(ValueError):original['run'](target,request,'tested-cli')
+
+    def test_original_harness_zero_exit_cannot_hide_failed_tests(self):
+        original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);inventory=b'[["s","a"]]';(p/'inventory').write_bytes(inventory)
+            script="import json;from pathlib import Path;Path('result').write_text(json.dumps([dict(suite='s',case='a',status='failed')]))"
+            binding=dict(kind='gvisor',argv=[sys.executable,'-c',script],cwd=d,log_directory=str(p/'logs'),result=str(p/'result'),inventory=str(p/'inventory'),inventory_sha256=hashlib.sha256(inventory).hexdigest(),cli_sha256='tested-cli')
+            result=original['run']({'standards':{'standards.gvisor':binding}},dict(id='standards.gvisor',token='nonce',timeout=5,inventory_size=1),'tested-cli')
+            self.assertEqual(result['harness_exit_code'],0)
+            self.assertFalse(result['assertions']['tests_passed'])
+            self.assertEqual(result['counts'],{'failed':1})
+            with self.assertRaises(ValueError):original['run']({'standards':{'standards.gvisor':binding}},dict(id='standards.gvisor',token='nonce',timeout=5,inventory_size=2),'tested-cli')
+
     def test_busy_mac_environment_is_never_claimed_as_owned_start(self):
         self.assertTrue(WORKER['is_running']({'state':'running / busy'}))
         self.assertFalse(WORKER['is_running']({'state':'stopped'}))
@@ -44,6 +82,30 @@ class AcceptanceTests(unittest.TestCase):
             result=WORKER['restart_cycles'](target,request)
             self.assertEqual(result['status'],'blocked')
             self.assertEqual(run.call_count,1)
+
+    def test_first_launch_timeout_restores_real_directory_identity_and_bytes(self):
+        from unittest.mock import patch
+        module=runpy.run_path(str(ROOT/'scripts/release_qa/onboarding.py'))
+        import plistlib
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);data=root/'Library/Application Support/Trames Dev';data.mkdir(parents=True)
+            (data/'config.toml').write_bytes(b'original user bytes')
+            inode=data.stat().st_ino
+            app=root/'Trames Dev.app';cli=app/'Contents/MacOS/trames-mac-run';cli.parent.mkdir(parents=True);cli.write_text('binary')
+            (app/'Contents/Info.plist').write_bytes(plistlib.dumps({'TramesChannel':'dev'}))
+            target=dict(platform='macos',cli=str(cli),data_root=str(data),recovery_directory=str(root/'recovery'),inspect_argv=['inspect'])
+            request=dict(id='ux.first-install',token='0123456789abcdef',native_onboarding_source='synthetic')
+            def execute(argv,**kwargs):
+                if len(argv)==3 and argv[1].endswith('configuration.json'):raise subprocess.TimeoutExpired(argv,360)
+                return subprocess.CompletedProcess(argv,0,b'',b'')
+            with patch.object(Path,'home',return_value=root),patch('subprocess.check_output',side_effect=[b'[{"name":"existing","state":"stopped"}]',b'[]']),patch('subprocess.run',side_effect=execute):
+                result=module['run'](target,request)
+            self.assertEqual(result['status'],'timed_out')
+            self.assertTrue(result['restored_original_data'])
+            self.assertEqual(data.stat().st_ino,inode)
+            self.assertEqual((data/'config.toml').read_bytes(),b'original user bytes')
+            self.assertFalse(list(data.parent.glob('Trames Dev.release-qa-*')))
+            self.assertEqual(result['restoration_checkpoint']['phase'],'restored')
 
     def test_matrix_has_exact_cli_contracts_and_no_duplicate_workloads(self):
         m=QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')

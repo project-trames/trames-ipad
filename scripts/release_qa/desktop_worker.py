@@ -46,7 +46,7 @@ def capture(target, request, directory):
         source.write_text(request['native_source'])
         binary = directory / 'capture'
         run_checked(['xcrun', 'swiftc', str(source), '-o', str(binary)])
-        run_checked([str(binary), request['token'], str(image), *(['--close'] if request.get('native_close') else []), *(['--title='+request['native_title']] if request.get('native_title') else []), *(['--expect-absent'] if request.get('expect_absent') else [])])
+        run_checked([str(binary), request['token'], str(image), *(['--close'] if request.get('native_close') else []), *(['--title='+request['native_title']] if request.get('native_title') else []), *(['--expect-absent'] if request.get('expect_absent') else []), *(['--input='+base64.b64encode(request['native_input'].encode()).decode()] if request.get('native_input') else []), *(['--resize'] if request.get('native_resize') else [])])
     elif target['platform'] == 'windows':
         source = directory / 'capture.ps1'
         source.write_text(request['native_source'], encoding='utf-8-sig')
@@ -59,7 +59,7 @@ $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Second
 Register-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Action $action -Principal $principal -Settings $settings -Force|Out-Null
 try {Start-ScheduledTask -TaskName $env:TRAMES_QA_TASK;Start-Sleep -Seconds 1;while((Get-ScheduledTask -TaskName $env:TRAMES_QA_TASK).State -eq 'Running'){Start-Sleep -Milliseconds 200};if((Get-ScheduledTaskInfo -TaskName $env:TRAMES_QA_TASK).LastTaskResult -ne 0){throw 'Interactive capture failed'}} finally {Unregister-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Confirm:$false}
 '''
-        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image)+(' -Close' if request.get('native_close') else '')+(' -Title \"'+request['native_title'].replace('\"','`\"')+'\"' if request.get('native_title') else '')+(' -ExpectAbsent' if request.get('expect_absent') else ''))
+        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image)+(' -Close' if request.get('native_close') else '')+(' -Title \"'+request['native_title'].replace('\"','`\"')+'\"' if request.get('native_title') else '')+(' -ExpectAbsent' if request.get('expect_absent') else '')+(' -InputBase64 '+base64.b64encode(request['native_input'].encode()).decode() if request.get('native_input') else '')+(' -Resize' if request.get('native_resize') else ''))
         run_checked(['powershell', '-NoProfile', '-Command', task], env=env)
     else:
         argv = target.get('capture_argv')
@@ -104,6 +104,7 @@ def one(target, request):
         png = None
         capture_error = None
         host_web = None
+        resized_window = None
         closed = set()
         deadline = time.monotonic() + request['timeout'] + 90
         try:
@@ -127,7 +128,9 @@ def one(target, request):
                     if ready.get('token') != request['token']:
                         raise ValueError('wrong browser readiness token')
                     try:
-                        if ready.get('kind') == 'diagnostic':
+                        if ready.get('kind')=='close':
+                            png=capture(target,dict(request,native_close=True,native_input=None,native_resize=False),directory)
+                        elif ready.get('kind') == 'diagnostic':
                             png=capture(target,dict(request,native_close=False),directory)
                         elif ready.get('kind') == 'web':
                             port=ready['port']
@@ -140,7 +143,11 @@ def one(target, request):
                             exec(compile(request['pixel_probe_source'],'shared-native-pixels','exec'),probe)
                             until=time.monotonic()+20
                             while True:
+                                resizing=request.get('native_resize')
                                 candidate=capture(target, dict(request,native_close=False), directory)
+                                if resizing:
+                                    resized_window=json.loads((directory/'native.png.metadata.json').read_text(encoding='utf-8-sig'))
+                                request['native_input']=None;request['native_resize']=False
                                 if probe['content_pixels' if request.get('pixel_oracle')=='content' else 'marker_pixels'](base64.b64decode(candidate))['passed']:break
                                 if time.monotonic()>=until:raise TimeoutError('native frame did not reach color markers')
                                 time.sleep(.2)
@@ -162,8 +169,13 @@ def one(target, request):
                 result.setdefault('assertions',{}).update(host_http=host_web['http'],host_websocket=host_web['websocket'])
             if png is not None:
                 result['native_png'] = png
+            meta=directory/'native.png.metadata.json'
+            if resized_window is not None:result['native_resize_window']=resized_window
+            if meta.exists():result['native_window']=json.loads(meta.read_text(encoding='utf-8-sig'))
             if capture_error:
-                result.update(status='failed', reason='native capture: ' + capture_error)
+                result['native_capture_error']=capture_error
+                if result.get('status')=='completed':
+                    result.update(status='failed',reason='native capture: '+capture_error)
             return result
         except Exception as error:
             result = dict(id=request['id'], token=request['token'], status='timed_out' if isinstance(error, TimeoutError) else 'infrastructure_error', reason=repr(error))
@@ -334,6 +346,9 @@ def main(plan):
         if os.environ.get('TRAMES_HOME'):
             raise ValueError('Do not override the installed Dev registry')
     metadata = dict(platform=target['platform'], cli_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), machine=__import__('platform').machine())
+    gui_binary=binary.parent/'Trames.WinUI.dll'
+    if target['platform']=='windows' and gui_binary.is_file():
+        metadata['gui_sha256']=hashlib.sha256(gui_binary.read_bytes()).hexdigest()
     owned_start = False
     gui = None
     results = []
@@ -351,15 +366,25 @@ def main(plan):
                 run_checked(target['start_argv'])
                 owned_start = True
         python_ready = not workloads or subprocess.run(command(target, ['/bin/sh','-c','command -v python3']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
-        ordered=sorted(plan['requests'],key=lambda r:r['driver']=='lifecycle')
+        ordered=sorted(plan['requests'],key=lambda r:0 if r['driver'] not in ['lifecycle','onboarding'] else 1 if r['driver']=='lifecycle' else 2)
         for request in ordered:
             try:
-                if request['driver']=='lifecycle' and owned_start:
+                if request['driver'] in ['lifecycle','onboarding'] and owned_start:
                     run_checked(target['stop_argv']);owned_start=False
-                if request['driver'] not in ['contract','lifecycle','clipboard'] and not python_ready:
+                if request['driver'] not in ['contract','lifecycle','clipboard','onboarding','original-suite'] and not python_ready:
                     result = dict(id=request['id'], token=request['token'], status='blocked', reason='offline guest fixture requires python3')
                 else:
-                    result = clipboard_roundtrip(target,request) if request['driver']=='clipboard' else restart_cycles(target,request) if request['driver']=='lifecycle' else contract(target, request) if request['driver'] == 'contract' else one(target, request)
+                    if request['driver']=='original-suite':
+                        module={'__name__':'qa_original_suite'}
+                        exec(compile(request['host_module_source'],'qa_original_suite.py','exec'),module)
+                        result=module['run'](target,request,metadata['cli_sha256'])
+                    elif request['driver']=='onboarding':
+                        if gui is not None:close_windows_gui(gui);gui=None
+                        module={'__name__':'qa_onboarding'}
+                        exec(compile(request['host_module_source'],'qa_onboarding.py','exec'),module)
+                        result=module['run'](target,request)
+                    else:
+                        result = clipboard_roundtrip(target,request) if request['driver']=='clipboard' else restart_cycles(target,request) if request['driver']=='lifecycle' else contract(target, request) if request['driver'] == 'contract' else one(target, request)
             except KeyboardInterrupt:
                 raise
             except Exception as error:
@@ -375,6 +400,8 @@ def main(plan):
                 close_windows_gui(gui)
     if hashlib.sha256(binary.read_bytes()).hexdigest() != metadata['cli_sha256']:
         raise ValueError('product binary changed during the run; results invalidated')
+    if metadata.get('gui_sha256') and hashlib.sha256(gui_binary.read_bytes()).hexdigest()!=metadata['gui_sha256']:
+        raise ValueError('product GUI changed during the run; results invalidated')
     print('TRAMES_HOST_META:' + json.dumps(dict(metadata, restored_running_state=True)), flush=True)
 
 

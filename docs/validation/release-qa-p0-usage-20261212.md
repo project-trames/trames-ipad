@@ -1,6 +1,6 @@
 # Release QA P0：运行说明与进度
 
-更新：2026-12-12。当前为开发中的按需验收机制，尚未完成全平台验收；自动化脚本仍在工作区，配置兼容修复已推送 Runtime main（eed1ec7d）。
+更新：2026-12-12。Windows/Mac P0 已各 14/14 通过，继续全矩阵验收。脚本已分阶段推送主线；最新结果见 [桌面全矩阵记录](release-qa-full-desktop-20261212-progress.md)。Android/iPad 实测仍暂停。
 
 ## 如何运行
 
@@ -94,3 +94,28 @@ Guest 应预先准备 Python 3 和各 CLI 用例所需工具；Firefox 用例还
 ## 最新完整 P0 结果
 
 后续已补齐两端 fixture 并完成 Windows/Mac 全部已接入 P0：各 14/14 通过。首次全轮发现的 Mac ICC 像素校验、Windows Cargo 工作目录问题已修复并定向复验；历史失败保留。详见 [完整实测记录及证据索引](release-qa-desktop-p0-20261212.md)。移动端继续暂停，后续阶段不计入此通过结论。
+
+## 全矩阵与原始套件
+
+用 `--release --list` 查看完整 suite 名称；实际全量执行加 `--release --platform macos,windows --targets ... --execute`。未绑定项目返回 blocked，不能当作已执行。标准 suite 包括 `gvisor,ltp,libc,glibc,wayland,vulkan-cts`；其他已接入项目包括图形、Cargo、数据库、Docker、Web、code-server、首启、键盘、剪贴板、生命周期与微基准。按 `--suite` 定向复验失败项，不重复已通过且源码未变的测试。
+
+首启绑定另需真实 Dev 的 `data_root` 和 QA 产物 `recovery_directory`。所有原环境须已停止，Windows 原管理器须关闭。runner 原子备份原数据，在正常 Dev 路径验空数据 GUI，finally 恢复原配置哈希与目录身份；生成数据仅在所有权 nonce 匹配后归档清理。Windows Terminal 使用新的原生窗口，不往用户窗口加标签；Mac Terminal 自动化受电脑控制工具策略禁止，保持 blocked。此用例测试已安装应用的空数据首启，不包含安装器操作。
+
+原始套件使用目标下的显式绑定，例如：
+
+```toml
+[targets.macdev.standards."standards.wayland"]
+kind = "wayland"
+cli_sha256 = "<installed CLI SHA-256>"
+inventory = "/absolute/qa/wayland-inventory.json"
+inventory_sha256 = "<original inventory SHA-256>"
+result = "/absolute/qa/meson-logs/testlog.json"
+reuse = true
+result_sha256 = "<sealed result SHA-256>"
+```
+
+库存为原始 case key 数组：Wayland `[["test name"]]`，gVisor `[["suite","case"]]`。从固定上游清单保存，不删失败项；共享矩阵另核验固定选择数量。`reuse=true` 只复用明确绑定、哈希不变、产品 CLI 相同的已执行回执，报告明确注明 evidence reuse，所有失败/超时/未构建仍保留，原始 JSON 收入证据包。
+
+新执行设 `reuse=false`，提供运行主机上的完整 `argv` 数组、`cwd`、`log_directory`、`result`，不需要预先知道新结果的 `result_sha256`。原始 harness 必须负责现有 Dev 的启停与清理；不使用旧的 registry 克隆脚本。桌面 gVisor 入口为 `scripts/release_qa/gvisor-desktop.py`；LTP/libc-test 收集器为 `scripts/release_qa/standards_run.py`。结果依据原始断言：libc-test runtest 退出码、glibc 新生成的 `.test-result`、CTS QPA、Wayland Meson JSON；命令退出零不保证子项通过。
+
+微基准保留工具版本/ELF 哈希、固定工作量与 CPU/内存 stdout。没有同 cohort 历史或宿主对照时，只记录新基线，不宣称没有性能回退。

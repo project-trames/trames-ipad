@@ -41,7 +41,7 @@ def matrix(path):
         if name in seen or not name or set(case['platforms']) - set(PLATFORMS):
             raise ValueError('duplicate/invalid matrix case: ' + name)
         seen.add(name)
-        if case['driver'] not in ['cli', 'firefox', 'web', 'graphics', 'code-server', 'micro', 'clipboard', 'lifecycle', 'contract', 'manual', 'blocked']:
+        if case['driver'] not in ['cli', 'firefox', 'web', 'graphics', 'code-server', 'micro', 'clipboard', 'onboarding', 'original-suite', 'lifecycle', 'contract', 'manual', 'blocked']:
             raise ValueError('unknown workload driver: ' + name)
         if case['driver'] == 'cli':
             if name not in workflows:
@@ -95,11 +95,14 @@ def verify(case, result, folder):
             metrics=runpy.run_path(str(ROOT/'scripts/release_qa/pixels.py'))['content_pixels' if case.get('pixel_oracle')=='content' else 'marker_pixels'](data)
             assertions['native_pixels']=metrics.pop('passed')
             result['image']=metrics
+            if case.get('native_resize'):
+                window=result.get('native_resize_window',{})
+                assertions['native_resize']=window.get('resize_requested') is True and (window.get('width'),window.get('height')) != (window.get('before_width'),window.get('before_height')) and abs(window.get('width',0)-900)<=16 and abs(window.get('height',0)-600)<=16
         else:
             assertions['native_pixels'] = False
         if result['status'] == 'completed':
             result['status'] = 'passed' if all(assertions.get(k) is True for k in case['assertions']) else 'failed'
-    if case['driver'] in ['contract','web','lifecycle','micro','clipboard'] and result['status'] == 'completed':
+    if case['driver'] in ['contract','web','lifecycle','micro','clipboard','onboarding','original-suite'] and result['status'] == 'completed':
         result['status'] = 'passed' if all(result.get('assertions', {}).get(k) is True for k in case['assertions']) else 'failed'
     return result
 
@@ -188,8 +191,16 @@ def main(argv, core):
                     request['pixel_probe_source']=(ROOT/'scripts/release_qa/pixels.py').read_text()
                 if case['driver'] == 'graphics':
                     request['native_close']=True
+                    if case.get('native_resize'):request.update(native_resize=True,native_close=False,native_input='tramesqa'+request['token'])
                     for key in ['native_title','pixel_oracle']:
                         if key in case:request[key]=case[key]
+                if case['driver']=='onboarding':
+                    request['host_module_source']=(ROOT/'scripts/release_qa/onboarding.py').read_text()
+                    if group['target']['platform'] in ['macos','windows']:request['native_onboarding_source']=(ROOT/'scripts/release_qa'/('onboarding-macos.swift' if group['target']['platform']=='macos' else 'onboarding-windows.ps1')).read_text()
+                    if group['target']['platform']=='windows':request['native_terminal_source']=(ROOT/'scripts/release_qa/capture-windows.ps1').read_text()
+                if case['driver']=='original-suite':
+                    request['host_module_source']=(ROOT/'scripts/release_qa/original_suite.py').read_text()
+                    request['inventory_size']=case.get('inventory_size',case.get('inventory_size_by_platform',{}).get(group['target']['platform']))
                 if case['driver']=='clipboard' and group['target']['platform'] in ['macos','windows']:
                     request['native_clipboard_source']=(ROOT/'scripts/release_qa'/('clipboard-macos.swift' if group['target']['platform']=='macos' else 'clipboard-windows.ps1')).read_text()
                 if case['driver'] in ['code-server','micro']:request['module_source']=(ACCEPTANCE/('release/'+case['driver'].replace('-','_')+'.py')).read_text()

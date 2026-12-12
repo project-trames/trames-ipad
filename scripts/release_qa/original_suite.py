@@ -21,7 +21,7 @@ REVISIONS={'ltp':'d2550ffbbcfe163212cd7e9c132db65ae0fa06ed',
            'libc-test':'63e36e934e8f2bedf645303a90b64098e2af6c8f',
            'glibc':'d2097651cc57834dbfcaa102ddfacae0d86cfb66'}
 STATUSES={'passed','failed','skipped','build_failed','no_result','timeout','timed_out',
-          'not_applicable_guest_abi','expected_failure','unexpected_pass','quality_warning','compatibility_warning'}
+          'not_applicable_guest_abi','expected_failure','unexpected_pass','quality_warning','compatibility_warning','broken','warning'}
 
 
 def normalize(kind,raw,inventory):
@@ -33,8 +33,11 @@ def normalize(kind,raw,inventory):
     rows=data if isinstance(data,list) else data['cases']
     normalized=[]
     for row in rows:
-        key=(row['suite'],row['case']) if kind=='gvisor' else (row['name'],) if kind=='wayland' else (row['case'],)
+        key=(row['suite'],row['case']) if kind=='gvisor' else (row['name'],) if kind=='wayland' else (row['device'],row['case']) if kind=='vulkan-cts' and 'device' in row else (row['case'],)
         status={'OK':'passed','SKIP':'skipped','FAIL':'failed','TIMEOUT':'timeout','ERROR':'failed'}.get(row.get('result')) if kind=='wayland' else row['status']
+        if kind=='ltp' and row.get('exit_code',-1)>=0:
+            code=row['exit_code']
+            status='passed' if code==0 else next((name for bit,name in [(1,'failed'),(2,'broken'),(4,'warning'),(32,'skipped')] if code&bit),'failed')
         if kind=='vulkan-cts':
             status={'Pass':'passed','NotSupported':'skipped','Fail':'failed','ResourceError':'failed',
                     'InternalError':'failed','Crash':'failed','Timeout':'timeout','QualityWarning':'quality_warning',

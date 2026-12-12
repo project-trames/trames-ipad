@@ -38,6 +38,58 @@ def interactive_access(directory):
         user = '*' + run_checked(['whoami', '/user', '/fo', 'csv', '/nh']).decode().strip().split(',')[-1].strip('"')
         run_checked(['icacls', str(directory), '/grant', user+':(OI)(CI)M'])
 
+
+def host_browser(target,port,token,directory,Marionette):
+    """Real host browser DOM from guest HTTP; separate temporary browser profile."""
+    profile=directory/'host-browser-profile';profile.mkdir()
+    firefox=Path('/Applications/Firefox.app/Contents/MacOS/firefox')
+    edge=Path(os.environ.get('PROGRAMFILES(X86)',r'C:\Program Files (x86)'))/'Microsoft/Edge/Application/msedge.exe'
+    url='http://127.0.0.1:%d/qa'%port
+    executable=firefox if target['platform']=='macos' else edge
+    if not executable.is_file():raise RuntimeError('native host Firefox/Edge is not installed')
+    options={'start_new_session':True} if os.name=='posix' else {'creationflags':subprocess.CREATE_NEW_PROCESS_GROUP}
+    process=None;client=None
+    with (directory/'host-browser.stdout.log').open('wb') as stdout,(directory/'host-browser.stderr.log').open('wb') as stderr:
+        try:
+            if target['platform']=='macos':
+                import socket
+                with socket.socket() as sock:sock.bind(('127.0.0.1',0));debug_port=sock.getsockname()[1]
+                (profile/'user.js').write_text('user_pref("marionette.port", %d);\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.startup.homepage_override.mstone", "ignore");\nuser_pref("browser.newtabpage.enabled", false);\n'%debug_port)
+                process=subprocess.Popen([str(executable),'--headless','--no-remote','--profile',str(profile),'--marionette',url],stdout=stdout,stderr=stderr,**options)
+                until=time.monotonic()+25
+                while time.monotonic()<until:
+                    try:client=Marionette(debug_port);break
+                    except (OSError,EOFError):time.sleep(.1)
+                if client is None:raise TimeoutError('native host Firefox did not expose Marionette')
+                client.command('WebDriver:NewSession',{})
+                reply=client.command('WebDriver:ExecuteScript',dict(script='return {text:document.body.innerText,agent:navigator.userAgent};',args=[],newSandbox=True))
+                value=reply.get('value',reply);assert value['text'].strip()==token,'host browser DOM bytes differ'
+                agent=value['agent'];client.command('Marionette:Quit',{'flags':['eAttemptQuit']});client.socket.close();client=None
+                code=process.wait(timeout=15)
+            else:
+                argv=[str(executable),'--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--user-data-dir='+str(profile),'--dump-dom',url]
+                process=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=stderr,**options)
+                raw,_=process.communicate(timeout=40);stdout.write(raw)
+                from html.parser import HTMLParser
+                class Body(HTMLParser):
+                    def __init__(self):super().__init__();self.inside=False;self.parts=[]
+                    def handle_starttag(self,name,attrs):
+                        if name=='body':self.inside=True
+                    def handle_endtag(self,name):
+                        if name=='body':self.inside=False
+                    def handle_data(self,text):
+                        if self.inside:self.parts.append(text)
+                dom=Body();dom.feed(raw.decode());assert ''.join(dom.parts).strip()==token,'host Edge DOM bytes differ'
+                agent='Microsoft Edge native headless; original DOM retained';code=process.returncode
+            assert code==0,'native host browser did not exit cleanly'
+            return dict(host_browser_dom=True,browser_clean_exit=True,path=str(executable),sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),agent=agent,scope='real native host browser HTTP/DOM with temporary profile; no visible-window/pixel claim')
+        finally:
+            if client is not None:client.socket.close()
+            if process is not None and process.poll() is None:
+                if os.name=='posix':os.killpg(process.pid,signal.SIGKILL)
+                else:subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True,timeout=10)
+                process.wait(timeout=10)
+
 def capture(target, request, directory):
     interactive_access(directory)
     image = directory / 'native.png'
@@ -86,6 +138,7 @@ def script_for(request):
 def one(target, request):
     with tempfile.TemporaryDirectory(prefix='trames-release-host-') as scratch:
         directory = Path(scratch)
+        sampler=None
         if request.get('native_title'):
             capture(target,dict(request,expect_absent=True,native_close=False),directory)
         p = subprocess.Popen(command(target, ['/bin/sh', '-s']), stdin=subprocess.PIPE,
@@ -104,10 +157,15 @@ def one(target, request):
         png = None
         capture_error = None
         host_web = None
+        browser=None
         resized_window = None
         closed = set()
         deadline = time.monotonic() + request['timeout'] + 90
         try:
+            if request.get('memory_recovery'):
+                module={'__name__':'qa_memory_sample'}
+                exec(compile(request['memory_source'],'qa_memory_sample.py','exec'),module)
+                sampler=module['Sampler'](target)
             p.stdin.write(script_for(request))
             p.stdin.flush()
             while len(closed) != 2:
@@ -138,6 +196,7 @@ def one(target, request):
                             namespace={'__name__':'shared_qa_probe'}
                             exec(compile(request['guest_source'],'shared-guest-probe','exec'),namespace)
                             host_web=namespace['probe_web'](port,request['token'])
+                            if request.get('host_browser'):browser=host_browser(target,port,request['token'],directory,namespace['Marionette'])
                         else:
                             probe={}
                             exec(compile(request['pixel_probe_source'],'shared-native-pixels','exec'),probe)
@@ -167,6 +226,11 @@ def one(target, request):
             result['transport_exit_code'] = code
             if host_web:
                 result.setdefault('assertions',{}).update(host_http=host_web['http'],host_websocket=host_web['websocket'])
+            if browser:
+                result.setdefault('assertions',{}).update(host_browser_dom=browser['host_browser_dom'],browser_clean_exit=browser['browser_clean_exit'])
+                result['host_browser']=browser
+            for log in directory.glob('host-browser.*.log'):
+                result.setdefault('diagnostics',{})[log.name]=base64.b64encode(log.read_bytes()[-262144:]).decode()
             if png is not None:
                 result['native_png'] = png
             meta=directory/'native.png.metadata.json'
@@ -176,11 +240,15 @@ def one(target, request):
                 result['native_capture_error']=capture_error
                 if result.get('status')=='completed':
                     result.update(status='failed',reason='native capture: '+capture_error)
+            if sampler is not None and result.get('assertions',{}).get('clean_exit') is True:
+                memory=sampler.finish();result['host_memory']=memory
+                result.setdefault('assertions',{}).update(memory['assertions'])
             return result
         except Exception as error:
             result = dict(id=request['id'], token=request['token'], status='timed_out' if isinstance(error, TimeoutError) else 'infrastructure_error', reason=repr(error))
             return result
         finally:
+            if sampler is not None:sampler.close()
             if result is not None and result.get('status') not in ['completed','blocked']:
                 snapshot = dict(transport_pid=p.pid, returncode=p.poll(), host=sys.platform)
                 if os.name == 'posix':
@@ -336,6 +404,25 @@ def restart_cycles(target,request):
     finally:
         if owned:run_checked(target['stop_argv'])
 
+def check_runtime(target, binary, cli_hash):
+    import re
+    expected = target['expected_runtime']
+    if not re.fullmatch('[0-9a-f]{40}', expected):
+        raise ValueError('expected_runtime requires a full commit ID')
+    if target['platform'] == 'windows':
+        receipt = json.loads((binary.parent / 'installation.json').read_text(encoding='utf-8-sig'))
+        if receipt['sha256'][binary.name] != cli_hash:
+            raise ValueError('installed CLI differs from installation receipt')
+        actual = receipt['build']['runtime_revision']
+    elif target['platform'] == 'macos':
+        actual = run_checked([str(binary), '--version']).decode().strip().split(' runtime ')[-1]
+    else:
+        raise ValueError('unsupported Runtime identity source')
+    if actual != expected:
+        raise ValueError(f'installed Runtime {actual} differs from expected {expected}')
+    return actual
+
+
 def main(plan):
     target = plan['target']
     if target.get('python_extra_path'):sys.path.insert(0,target['python_extra_path'])
@@ -346,6 +433,8 @@ def main(plan):
         if os.environ.get('TRAMES_HOME'):
             raise ValueError('Do not override the installed Dev registry')
     metadata = dict(platform=target['platform'], cli_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), machine=__import__('platform').machine())
+    if 'expected_runtime' in target:
+        metadata['runtime_revision'] = check_runtime(target, binary, metadata['cli_sha256'])
     gui_binary=binary.parent/'Trames.WinUI.dll'
     if target['platform']=='windows' and gui_binary.is_file():
         metadata['gui_sha256']=hashlib.sha256(gui_binary.read_bytes()).hexdigest()
@@ -366,15 +455,21 @@ def main(plan):
                 run_checked(target['start_argv'])
                 owned_start = True
         python_ready = not workloads or subprocess.run(command(target, ['/bin/sh','-c','command -v python3']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
-        ordered=sorted(plan['requests'],key=lambda r:0 if r['driver'] not in ['lifecycle','onboarding'] else 1 if r['driver']=='lifecycle' else 2)
+        ordered=sorted(plan['requests'],key=lambda r:0 if r['driver'] not in ['host-check','lifecycle','onboarding'] else 1 if r['driver'] in ['host-check','lifecycle'] else 2)
         for request in ordered:
             try:
-                if request['driver'] in ['lifecycle','onboarding'] and owned_start:
+                if request['driver'] in ['host-check','lifecycle','onboarding'] and owned_start:
                     run_checked(target['stop_argv']);owned_start=False
-                if request['driver'] not in ['contract','lifecycle','clipboard','onboarding','original-suite'] and not python_ready:
+                if request['driver'] not in ['contract','lifecycle','clipboard','onboarding','host-check','original-suite'] and not python_ready:
                     result = dict(id=request['id'], token=request['token'], status='blocked', reason='offline guest fixture requires python3')
+                elif request.get('memory_recovery') and not owned_start:
+                    result=dict(id=request['id'],token=request['token'],status='blocked',reason='memory baseline requires the Dev guest started by this QA run, without user-owned workloads')
                 else:
-                    if request['driver']=='original-suite':
+                    if request['driver']=='host-check':
+                        module={'__name__':'qa_host_files'}
+                        exec(compile(request['host_module_source'],'qa_host_checks.py','exec'),module)
+                        result=module['run'](target,request)
+                    elif request['driver']=='original-suite':
                         module={'__name__':'qa_original_suite'}
                         exec(compile(request['host_module_source'],'qa_original_suite.py','exec'),module)
                         result=module['run'](target,request,metadata['cli_sha256'])

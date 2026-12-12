@@ -13,7 +13,7 @@ public static class FirstLaunchWindow {
 '@
 [FirstLaunchWindow]::SetProcessDPIAware()|Out-Null
 $c=Get-Content -Raw -Encoding UTF8 -LiteralPath $Configuration | ConvertFrom-Json
-$output=$c.output;$gui=$null;$stage='initial';$result=@{status='failed';name=$c.name};$terminalOwned=$false
+$output=$c.output;$gui=$null;$stage='initial';$result=@{status='failed';name=$c.name};$terminalOwned=$false;$upgrading=$c.mode -eq 'upgrade'
 function Invoke-QACommand {
  param([string[]]$arguments)
  foreach($arg in $arguments){if($arg -notmatch '^[A-Za-z0-9_./-]+$'){throw ('Unexpected QA command argument: '+($arguments|ConvertTo-Json -Compress))}}
@@ -39,7 +39,7 @@ function Primary {Invoke (WaitFor {$item=FindId 'PrimaryButton';if($null -ne $it
 function Stage([string]$value){$script:stage=$value;[IO.File]::WriteAllText((Join-Path $output 'stage.log'),$value)}
 function Capture([string]$name){$null=[FirstLaunchWindow]::SetForegroundWindow($gui.MainWindowHandle);Start-Sleep -Milliseconds 300;$r=[FirstLaunchWindow+Rect]::new();if(-not [FirstLaunchWindow]::GetWindowRect($gui.MainWindowHandle,[ref]$r)){throw 'No native manager geometry'};$b=[Drawing.Bitmap]::new($r.Right-$r.Left,$r.Bottom-$r.Top);$g=[Drawing.Graphics]::FromImage($b);try{$g.CopyFromScreen($r.Left,$r.Top,0,0,$b.Size);$b.Save((Join-Path $output ($name+'.png')),[Drawing.Imaging.ImageFormat]::Png)}finally{$g.Dispose();$b.Dispose()}}
 try {
- if(@(Snapshot).Count -ne 0){throw 'Fresh Dev registry is not empty'}
+ if(-not $upgrading -and @(Snapshot).Count -ne 0){throw 'Fresh Dev registry is not empty'}
  # Match launching from the desktop: Task Scheduler's job can reject the
  # resident's CREATE_BREAKAWAY_FROM_JOB, so the UI must be Explorer's child.
  $launched=[DateTime]::UtcNow
@@ -49,6 +49,11 @@ try {
  $null=WaitFor {$gui.Refresh();if($gui.MainWindowHandle -ne [IntPtr]::Zero){return $true}}
  $root=[Windows.Automation.AutomationElement]::FromHandle($gui.MainWindowHandle)
  Stage 'first-launch';Capture 'first-launch'
+ if($upgrading){
+  Stage 'legacy-fields';$rows=@(Snapshot)
+  [IO.File]::WriteAllText((Join-Path $output 'upgrade-list.json'),($rows|ConvertTo-Json -Depth 12),[Text.UTF8Encoding]::new($false))
+  if($rows.Count -ne 1 -or $null -ne $rows[0].error -or $rows[0].config.environment.name -ne $c.name){throw 'Current Dev rejected Stable-created data with retired/unknown fields'}
+ }else{
  Invoke (WaitFor {FindButton @('新建环境…','New Environment…','新建环境...','New Environment...')})
  Stage 'source';$source=WaitFor {FindId 'environment.create.source.alpine'};Invoke $source;Primary
  Stage 'configuration';$name=WaitFor {FindId 'environment.create.name'}
@@ -61,6 +66,7 @@ try {
  Stage 'creating-environment'
  $null=WaitFor {@(Snapshot | Where-Object {$_.config.environment.name -eq $c.name -and $null -eq $_.error}).Count -eq 1} 240
  Capture 'environment-created'
+ }
  Stage 'finding-start';Invoke (WaitFor {$script:root=[Windows.Automation.AutomationElement]::FromHandle($gui.MainWindowHandle);FindButton @('启动环境','Start Environment')})
  Stage 'waiting-for-running'
  $null=WaitFor {@(Snapshot | Where-Object {$_.config.environment.name -eq $c.name -and $_.running}).Count -eq 1} 60
@@ -69,7 +75,9 @@ try {
  if((Invoke-QACommand -arguments @('env','exec',$c.name,'--no-pty','--','/bin/echo',$nonce)).TrimEnd("`r","`n") -cne $nonce){throw 'Fresh guest CLI command bytes differ'}
  $result=@{status='blocked';name=$c.name;reason='Native Windows Terminal UI input is not bound in this runner; GUI first launch/create/start and the CLI first command were verified.';assertions=@{empty_first_launch=$true;gui_create=$true;gui_start=$true;cli_first_command=$true;native_terminal_command=$false};scope='actual installed Dev data path with denied host grants; no package-installer or native Terminal typing claim'}
  $wt=Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
- if(Test-Path -LiteralPath $wt){
+ if($upgrading){
+  $result=@{status='completed';name=$c.name;assertions=@{native_ui_visible=$true;legacy_fields_accepted=$true;old_environment_started=$true;command_output=$true};scope='Actual Stable-created data and retired fields loaded by current Dev GUI, native GUI start and exact CLI nonce; no package-installer claim'}
+ }elseif(Test-Path -LiteralPath $wt){
   Stage 'native-terminal-command'
   $terminalTitle='TramesQA:'+$c.token
   $terminalImage=Join-Path $output 'native-terminal.png'

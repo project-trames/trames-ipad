@@ -2,7 +2,23 @@
 
 所有者要求在 P0 之外执行全部 Windows/Mac 矩阵；Android/iPad 真机仍暂停。本文件不是完整发版通过报告。仅使用现有 Dev 安装与数据；Stable 未升级，未创建第三套 registry 或部署。
 
-## 已执行结果
+## 第一批问题复验
+
+旧 Mac Dev 使用 a9f6bafb，Windows Dev 使用 d67ea637。两者都拒绝了由真实 Stable CLI 创建、再注入废弃字段的 effective.toml，报错位置为 resources.retired_scheduler_hint。两个安装包均未包含 eed1ec7d 的配置解析修复。
+
+两端 Dev 已对齐 Runtime 279af143，Mac 产品提交 b037c02，Windows 产品提交 c035528。仅复验以下项目，后文其他结果仍是旧版本基线。
+
+| 验收 | Mac | Windows |
+|---|---|---|
+| CLI | 12/12 | 12/12 |
+| Stable 数据升级 | 通过 | 通过 |
+| 原 Dev 目录身份和配置恢复、Stable 配置未变 | 通过 | 通过 |
+
+升级覆盖原生 GUI 加载、启动和 CLI 精确回显。未测试安装包覆盖升级。Mac 首次预检未能关闭旧管理器，正常退出后仅重跑升级。原始结果目录为 target/qa-pin-mac-upgrade、target/qa-pin-mac-upgrade2 和 target/qa-pin-win-upgrade。两端 adapter.json 都记录了实际 Runtime 版本。
+
+Wayland CTS 新构建在 642/1488 时因内存限流停滞，已停止并保留中间产物。此前双显卡数据仅适用于无 Wayland WSI 的测试集。
+
+## 已执行结果（更新前基线）
 
 | 项目 | Mac | Windows |
 |---|---|---|
@@ -45,13 +61,22 @@ Mac 历史 ARM64 ELF 已清理，因此从固定原始源码重建。GCC 首轮�
 - Windows 有 9 个 native-pass/Windows-nonpass，8 个 Windows-pass/native-nonpass。后者不改。不同发行版 musl 构建不是相同 libc 二进制 cohort，不能仅比较总数。
 - 上游 make 会吞失败退出码，非空 .err 也可能只是 setrlimit 提示；先前按空日志分类的错误收集轮已弃用。
 
-原始 LTP 固定 `d2550ffbbcfe163212cd7e9c132db65ae0fa06ed`，10 个 syscall 二进制：两端修正 fixture 后均为 7 passed / 3 failed。初轮错误地把测试 supervisor 放在 PID 1，导致 10 项全错；已改为 namespace shell PID 1、LTP PID 2。正确轮输出为 `ltp-pid2-results-20261212`，旧的 `ltp-original-results.json` 仍是初轮历史，不能当最终结果。Mac 正确 PID2 轮已归档为 `target/release-qa-full-macos-ltp-pid2-results.json`；Windows 正确轮归档与原生比较待完成。
+原始 LTP 固定 `d2550ffbbcfe163212cd7e9c132db65ae0fa06ed`，10 个 syscall 二进制：两端均为 7 passed / 1 failed / 2 broken。
+原先“7 passed / 3 failed”把 TBROK 也当作断言失败，已按上游 `include/tst_res_flags.h` 的原始退出位更正。
+初轮错误地把 supervisor 放在 PID 1，导致 10 项全错；正确 fixture 为 namespace shell PID 1、LTP PID 2。
+正确回执为 `target/release-qa-full-{macos,windows}-ltp-pid2-results.json`，旧 `ltp-original-results.json` 不能当最终结果。
+Linux 原生采用相同 10 个 Windows ELF 和 musl loader，逐项 SHA-256 一致，在映射 UID/私有根/PID/net namespace 与内存限额下执行：1 passed / 7 warning / 2 broken。
+7 个 warning 来自 user namespace 无法调整宿主 OOM 分数，实际功能断言通过；保留 TWARN，不改成纯 PASS。
+fsync01/rename01 为测试设备准备失败的 TBROK，不能称为 fsync/rename 断言失败。
+mprotect01 在原生正确返回 EACCES、Trames 却成功，是明确语义差异。原始源码、断言、退出码和日志未改。
 
 原始 Wayland 1.23.1：Debian 官方 orig 归档 SHA-256 `158ec49af498f2558c7fbf7e8b070d010d4e270cc6076003a18a6c813f87e244`，与官方 .dsc 一致。Mac 与 Windows 各 26 项原始 Meson 测试全部 OK；Windows 原始 Meson JSON 也已导出（初轮缺依赖的 JSON 不作为最终结果）；其自带测试合成器的协议/库检查不能替代 Trames 原生合成器呈现，后者由 SHM/GTK/foot 独立覆盖。
 
 原始 glibc 2.42 固定 `d2097651cc57834dbfcaa102ddfacae0d86cfb66`，只在 QA 私有目录构建、不覆盖系统 libc。Mac configure 的 `gcc -O3 -S ... -o - | grep ...` 探测中，grep 实际报 EAGAIN，导致 symbol redirection 探测失败。未预填 configure 结果绕过，也未声称 26 项已执行。普通延迟写端管道另测通过，触发条件仍需定位。后续在 Linux 映射用户/私有根隔离构建了 native 与 ARM64 同 ISA 产物，native 精选 26 项是 25 PASS / 1 FAIL（posix/tst-regex），不是全部依赖回执 37 项的分母。ARM64 仅交叉编译，未在 AMD64 执行。导出快照剔除所有旧 `.test-result` 与对应 `.out`。Mac 解包首次碰到 inode 用尽，保留 7 GiB 空间不代表有 inode；仅清理本轮重复 glibc configure 源码后继续。原始 Makefile 的 TEST_CC/绝对 AR 保留了构建主机路径，第一轮因此构建受阻；只改用匹配 ISA 的 TEST_CC/TEST_CXX/AR 绑定，不改原测试断言。
 
-Vulkan CTS 精选 API / WSI / synchronization 尚未完成；既有 23 项 info/smoke 结果不能冒充这三个子集。Windows 原始 binary SHA-256 `5c1b468821a69dbb172043189553aaf7f77e2618e331a5e9e3ffdb50a1242f9c`，资产 `/opt/cts/data`，用现有 Dev cts，不运行旧脚本的克隆 registry 路径。
+Vulkan CTS 原始固定 1,601 项已在两块 GPU 完成，含 API 生命周期、29 项基础 synchronization、info、descriptor indexing、multiview；WSI 仍未完成。
+原始 binary SHA-256 `5c1b468821a69dbb172043189553aaf7f77e2618e331a5e9e3ffdb50a1242f9c`，资产 `/opt/cts/data`，只使用现有 Dev cts。
+该 binary 是 headless 构建，不能证明 Wayland WSI；带 Wayland 的同源码构建另在隔离 Linux 环境进行。
 
 Linux 参考采取私有根、只读输入、可写结果目录与 user/mount/PID/net/UTS/IPC namespace；guest uid 0 映射 host uid 1000000。自动审批曾拒绝不隔离的 root 原生测试，已改为上述方案并通过预检、完成 libc-test 参考。
 
@@ -72,7 +97,7 @@ Mac 微基准是新固定工作基线：sysbench CPU 10,000 events，全核心�
 
 共享 Runtime QA 定义提交 `c3adc2f4`；这只是已验证阶段的主线提交，不是全矩阵通过或产品更新。原生桌面适配负责截图/关闭/剪贴板/生命周期；共享 guest 负责应用工作负载，最终报告独立核验像素和字节。
 
-- 17 项框架回归通过（含首启超时后原数据目录身份与字节恢复）；真实产品结果与合成测试分开。
+- 19 项框架回归通过（含首启恢复、回执排序、LTP 原始退出位）；真实产品结果与合成测试分开。
 - Mac 支持 `running / busy`，已有运行 guest 不会被误认作自己启动并停止。
 - Windows SSH worker 使用临时文件 SCP，避免超过 Windows 命令行长度；只清理本轮创建的临时目录。
 - SHM/GTK 使用精确标题且启动前要求没有同名窗口，避免关闭用户窗口。原始 GTK 本轮 title 为 `Application Class`。
@@ -97,11 +122,11 @@ Mac 微基准是新固定工作基线：sysbench CPU 10,000 events，全核心�
 
 以下仍须继续，不以缺适配器的 blocked 行冒充全量执行：
 
-- Windows code-server、glibc、微基准与原始 CTS 子集；Mac glibc、Vulkan ICD/CTS。旧 Windows CTS binary 为 headless 构建，不能拿它声称 Wayland WSI 通过。
-- 逐项排查完整 gVisor 原生对照的 Windows 差异，归档 Windows 正确 LTP PID2 轮及原生比较。
+- Wayland WSI 新 CTS 构建/执行；Mac Vulkan ICD/CTS。Windows code-server/fio 与 glibc 个别失败留待诊断，不能因已执行而称为通过。
+- 逐项排查完整 gVisor 原生对照的 Windows 差异；LTP 原始回执与原生比较已归档，mprotect 语义差异保留。
 - Docker 容器访问 guest/host 及宿主访问容器发布端口。
-- 首启的包安装器与原生 Terminal 键入仍未验收；已验证的真实 Dev 空数据 GUI 创建/启动和 CLI 命令不冒充完整首启通过。上一稳定版数据升级与 App UI 待做，必须备份/恢复原 Dev 数据。
-- 150% HiDPI 尚未测；200%/拉伸/逐键输入已通过。文件共享与权限、托盘后台保活、音频设备打开、应用内存回收、断网/唤醒恢复待完成。
+- 上一稳定版数据升级已复验，配置错误恢复 UI、包安装器仍待做。Windows 原生 Terminal 首命令已通过，Mac 受工具策略限制。
+- 150% HiDPI、托盘、宿主切网/唤醒恢复待测。200%/拉伸/逐键输入、离线启动、宿主浏览器与短窗口内存回落已测；Mac 文件挂载/音频已过，Windows 对应功能缺失。
 - 将外部长时标准套件结果接入统一按需入口，保留准确库存、输入身份、子项结果与现场。
 - IME 与音频听感保留人工 checklist，不自动判通过。
 
@@ -119,8 +144,45 @@ Windows 统一图标按钮没有 UI Automation Name，是实际可访问性问�
 
 CPU sysbench 固定 10,000 events：Windows 20 线程 10088.67 events/s，Mac 12 线程 12470.40 events/s；内存固定每线程 128 MiB：Windows 2560 MiB / 63370.72 MiB/s，Mac 1536 MiB / 121914.84 MiB/s。Windows 原版 fio `--version` 和同一固定负载均 exit -6（SIGABRT），尚未进入测量；Mac fio 32 MiB 固定 I/O 成功。Mac 综合微基准有一次 iperf3 控制连接 Broken pipe；随后原参数单独复现 3 次均通过，未声称已修复。Windows iperf3 同参数 3 次均通过。
 
-微基准 now 保留 CPU/内存完整 stdout、每阶段 argv/退出码/用时，并在失败时保留 iperf3 双侧日志。首次缺服务端日志的失败轮仍保留，不覆盖为成功。
+微基准现在保留 CPU/内存完整 stdout、每阶段 argv/退出码/用时，并在失败时保留 iperf3 双侧日志。首次缺服务端日志的失败轮仍保留，不覆盖为成功。
 
 标准套件 driver 支持显式原始 harness argv 和密封证据复用；要求匹配 installed CLI SHA-256、库存与回执哈希、非空且不重复的精确 case key、已知状态和固定源码 revision；不会把命令退出零或汇总标签当作通过。Mac 五套结果已通过统一入口汇总：gVisor/LTP/libc/glibc 保持失败，Wayland 26/26 通过。执行来源明确写为 immutable evidence reuse，不冒充新测试执行。证据 `target/release-qa-full-macos-original-suites-integrated-20261212/`。
 
 Windows code-server 实际在现有 Dev cts 中启用 GPU/显示运行。code-server health 通过，Firefox Marionette 已监听，但原始 WebDriver:NewSession 30 秒超时，工作台未验收。诊断截图找不到带 QA nonce 的窗口标题也失败，先前收集器把该错误盖过原始错误；已改为分别保留。原 `env.toml`/`effective.toml` 已逐字节恢复。
+
+## 宿主体验与完整 CTS 选择的后续结果
+
+两端离线启动通过：仅临时设置本轮 guest 的 `network.mode=none`，已有镜像仍能 start 并执行精确 nonce；AF_INET 创建正确返回 EACCES。
+初轮 fixture 只接受 connect 阶段失败，现接受明确的创建阶段拒绝。宿主网卡未改，原冷配置/授权均恢复。
+
+Mac 原生 ALSA default playback 打开、配置双声道 S16_LE/48 kHz、写入并 drain 4,800 帧静音、关闭通过；不代表听感或输入设备验收。
+Mac 真实共享目录的双向字节、只读拒绝及宿主无新文件均通过，原 config/grants 恢复。
+Windows 实测返回 `unsupported manager field: mounts`，guest 也没有原生音频 `/etc/asound.conf`；保留为功能缺口。
+
+Mac 原生宿主 Firefox、Windows 原生 Edge 均通过 guest HTTP 的精确 DOM nonce 与干净退出，并保留双侧 HTTP/WebSocket 回执。
+使用独立临时浏览器 profile；这是 headless 的真实宿主浏览器网络/DOM 验收，不是可见窗口像素验收。
+依赖 cold config 的项目在工作负载后执行，收集器现按矩阵排序回执，同时继续拒绝丢失/重复/未知 ID。
+
+CTS：NVIDIA RTX 4070 SUPER 1,400 Pass / 201 NotSupported；Intel UHD 770 1,125 Pass / 462 NotSupported / 14 Fail。
+失败名称与既有 14 项完全相同。同源码 Win32/MSVC CTS 本轮定向复验这 14 项加 device 身份：Intel 14 Fail + 1 Pass，NVIDIA 15 Pass。
+原生 EXE SHA-256 为 `110cdc022110487ab6c2b7f06548bda60e817c8a0f4bc77cb5aa214076756043`；QPA 确认 vendor 0x8086/0x10de。
+本轮全选择关闭了图像日志，不把历史 ErrorMask 逐字节一致声称为本轮新取证。
+
+新 `cts-desktop.py` 核验 CLI/ELF/选择身份，使用现有 Dev guest，按原始 QPA 收集并有界执行，最后停止自己启动的 resident。
+启用配置由带 revision/hash 检查的外层回执逐字节恢复，没有 registry 克隆。
+Wayland CTS 隔离构建使用只读 `/usr`、私有根、映射 host UID 1000000、无网络与内存限额，保护共享构建宿主；测试仍全部核心。
+
+内存验收采用只读原生 API、1 Hz、关闭后观察 20 秒，没有内存修剪/清缓存。
+Mac RSS 基线 365 MiB，峰值约 2,636 MiB，关闭后约 2,430 MiB；采样线程累计 CPU 3.1 ms。
+Windows 基线约 171 MiB，峰值约 1,853 MiB，关闭后约 1,340 MiB；线程 CPU 计数未到可见刻度，不代表零开销。
+该用例只确认至少 16 MiB 的实际增长和回落，属于首轮短窗口测量；残留仍明显高于基线，不能据此宣称完全回收或没有长期泄漏。
+
+新增证据：
+
+- `target/release-qa-full-{macos,windows}-host-files-audio-collected-20261212/`
+- `target/release-qa-full-desktop-offline-permission-20261212/`
+- `target/release-qa-full-desktop-host-browser-20261212/`
+- `target/release-qa-full-desktop-firefox-memory-20261212/`
+- `target/release-qa-full-windows-cts-original-{NVIDIA,Intel}-results.json`
+- `target/release-qa-full-windows-native-cts-current-14-results.json`
+- `target/release-qa-full-native-ltp-exact-original-results.json`

@@ -119,3 +119,12 @@ result_sha256 = "<sealed result SHA-256>"
 新执行设 `reuse=false`，提供运行主机上的完整 `argv` 数组、`cwd`、`log_directory`、`result`，不需要预先知道新结果的 `result_sha256`。原始 harness 必须负责现有 Dev 的启停与清理；不使用旧的 registry 克隆脚本。桌面 gVisor 入口为 `scripts/release_qa/gvisor-desktop.py`；LTP/libc-test 收集器为 `scripts/release_qa/standards_run.py`。结果依据原始断言：libc-test runtest 退出码、glibc 新生成的 `.test-result`、CTS QPA、Wayland Meson JSON；命令退出零不保证子项通过。
 
 微基准保留工具版本/ELF 哈希、固定工作量与 CPU/内存 stdout。没有同 cohort 历史或宿主对照时，只记录新基线，不宣称没有性能回退。
+## 桌面版本核对与升级复验
+
+在 Mac 和 Windows 各自的目标表内设置 `expected_runtime` 为对应产品 runtime-version.json 的完整 40 位提交号。Mac 使用 CLI 版本输出，Windows 校验安装收据内的 CLI SHA-256 和构建版本。不匹配会在启动环境前中止。省略此项的旧绑定不会检查版本。
+
+升级目标另需 `stable_cli`、`data_root` 和 `recovery_directory`。仅在 Dev 全部环境已停止且无人操作时运行。关闭 Windows Dev 管理器。测试会暂时移走原 Dev 目录，使用真实 Stable CLI 在同一路径创建测试数据，原生界面启动验证后恢复并核对原目录。若执行意外中断，先检查 recovery_directory 中 restore-*.json 的恢复阶段和备份路径。
+
+```sh
+target/release-qa-tools/bin/python scripts/run-release-gate.py --acceptance --platform macos,windows --suite cli,upgrade --targets target/qa-pinned.toml --execute --output target/qa-upgrade-check
+```

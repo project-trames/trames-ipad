@@ -11,6 +11,15 @@ import sys
 import time
 
 
+def ltp_status(code):
+    # Upstream LTP exit values are bit flags, including warnings and TBROK.
+    if code==0:return 'passed'
+    if code>0:
+        for bit,status in [(1,'failed'),(2,'broken'),(4,'warning'),(32,'skipped')]:
+            if code&bit:return status
+    return 'failed'
+
+
 def libc(root, output):
     root=Path(root).resolve();output=Path(output).resolve();output.mkdir(exist_ok=True)
     p=subprocess.run(['make','-s','debug','B=build','CC=gcc'],cwd=root,capture_output=True,text=True,timeout=30)
@@ -67,7 +76,7 @@ def ltp(root, output):
                 try:
                     try:
                         stdout,_=p.communicate(timeout=60)
-                        row.update(exit_code=p.returncode,status='passed' if p.returncode==0 else 'skipped' if p.returncode==32 else 'failed')
+                        row.update(exit_code=p.returncode,status=ltp_status(p.returncode))
                     except subprocess.TimeoutExpired:
                         os.killpg(p.pid,signal.SIGKILL);stdout,_=p.communicate();row.update(exit_code=p.returncode,status='timed_out')
                 finally:

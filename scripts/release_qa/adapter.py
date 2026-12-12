@@ -17,6 +17,14 @@ sys.path.insert(0, str(HERE))
 from desktop_worker import script_for
 
 
+def ordered_receipts(rows,expected):
+    ids=[r['id'] for r in rows]
+    if len(ids)!=len(set(ids)) or len(expected)!=len(set(expected)) or set(ids)!=set(expected):
+        raise ValueError('missing/duplicate/unexpected case receipts')
+    by_id={r['id']:r for r in rows}
+    return [by_id[name] for name in expected]
+
+
 def desktop(plan, output):
     target = plan['target']
     if target['platform'] == 'windows':plan['windows_gui_source']=(HERE/'windows-gui.ps1').read_text()
@@ -151,8 +159,8 @@ def main():
         kind=plan['target']['kind']
         data={'desktop':desktop,'android':android,'ipad':ipad}[kind](plan,a.output)
         expected=[r['id'] for r in plan['requests']]
-        if [r['id'] for r in data['cases']]!=expected:
-            raise ValueError('missing/duplicate/out-of-order case receipts')
+        # Workers may execute cold configuration/lifecycle actions after workloads.
+        data['cases']=ordered_receipts(data['cases'],expected)
         (a.output/'adapter.json').write_text(json.dumps(data,indent=2)+'\n')
         return 0
     except BaseException as e:

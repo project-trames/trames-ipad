@@ -41,7 +41,7 @@ def matrix(path):
         if name in seen or not name or set(case['platforms']) - set(PLATFORMS):
             raise ValueError('duplicate/invalid matrix case: ' + name)
         seen.add(name)
-        if case['driver'] not in ['cli', 'firefox', 'web', 'graphics', 'code-server', 'micro', 'clipboard', 'onboarding', 'original-suite', 'lifecycle', 'contract', 'manual', 'blocked']:
+        if case['driver'] not in ['cli', 'firefox', 'web', 'graphics', 'code-server', 'micro', 'clipboard', 'onboarding', 'host-check', 'original-suite', 'lifecycle', 'contract', 'manual', 'blocked']:
             raise ValueError('unknown workload driver: ' + name)
         if case['driver'] == 'cli':
             if name not in workflows:
@@ -102,7 +102,7 @@ def verify(case, result, folder):
             assertions['native_pixels'] = False
         if result['status'] == 'completed':
             result['status'] = 'passed' if all(assertions.get(k) is True for k in case['assertions']) else 'failed'
-    if case['driver'] in ['contract','web','lifecycle','micro','clipboard','onboarding','original-suite'] and result['status'] == 'completed':
+    if case['driver'] in ['contract','web','lifecycle','micro','clipboard','onboarding','host-check','original-suite'] and result['status'] == 'completed':
         result['status'] = 'passed' if all(result.get('assertions', {}).get(k) is True for k in case['assertions']) else 'failed'
     return result
 
@@ -185,6 +185,8 @@ def main(argv, core):
                                guest_source=(ACCEPTANCE/'release/guest.py').read_text(), page=(ACCEPTANCE/'release/firefox.html').read_text())
                 if case['driver'] == 'cli':
                     request['case'] = case['workflow']
+                if case.get('host_browser'):request['host_browser']=True
+                if case.get('memory_recovery'):request.update(memory_recovery=True,memory_source=(ROOT/'scripts/release_qa/memory_sample.py').read_text())
                 if case['driver'] in ['firefox','graphics','code-server'] and group['target']['platform'] in ['macos','windows']:
                     suffix = 'macos.swift' if group['target']['platform'] == 'macos' else 'windows.ps1'
                     request['native_source'] = (ROOT/'scripts/release_qa'/('capture-'+suffix)).read_text()
@@ -198,9 +200,11 @@ def main(argv, core):
                     request['host_module_source']=(ROOT/'scripts/release_qa/onboarding.py').read_text()
                     if group['target']['platform'] in ['macos','windows']:request['native_onboarding_source']=(ROOT/'scripts/release_qa'/('onboarding-macos.swift' if group['target']['platform']=='macos' else 'onboarding-windows.ps1')).read_text()
                     if group['target']['platform']=='windows':request['native_terminal_source']=(ROOT/'scripts/release_qa/capture-windows.ps1').read_text()
+                    if case['id']=='ux.previous-stable-upgrade':request['legacy_profile_source']=(ACCEPTANCE/'fixtures/legacy-profile.toml').read_text()
                 if case['driver']=='original-suite':
                     request['host_module_source']=(ROOT/'scripts/release_qa/original_suite.py').read_text()
                     request['inventory_size']=case.get('inventory_size',case.get('inventory_size_by_platform',{}).get(group['target']['platform']))
+                if case['driver']=='host-check':request['host_module_source']=(ROOT/'scripts/release_qa/host_checks.py').read_text()
                 if case['driver']=='clipboard' and group['target']['platform'] in ['macos','windows']:
                     request['native_clipboard_source']=(ROOT/'scripts/release_qa'/('clipboard-macos.swift' if group['target']['platform']=='macos' else 'clipboard-windows.ps1')).read_text()
                 if case['driver'] in ['code-server','micro']:request['module_source']=(ACCEPTANCE/('release/'+case['driver'].replace('-','_')+'.py')).read_text()

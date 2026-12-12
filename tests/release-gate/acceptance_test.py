@@ -21,6 +21,42 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_runtime_pin_requires_matching_binary_and_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'trames.exe'
+            receipt = dict(sha256={binary.name:'hash'}, build=dict(runtime_revision='a'*40))
+            (binary.parent / 'installation.json').write_text(json.dumps(receipt), encoding='utf-8-sig')
+            target = dict(platform='windows', expected_runtime='a'*40)
+            check = WORKER['check_runtime']
+            self.assertEqual(check(target, binary, 'hash'), 'a'*40)
+            with self.assertRaises(ValueError): check(target, binary, 'stale')
+            target['expected_runtime'] = 'b'*40
+            with self.assertRaises(ValueError): check(target, binary, 'hash')
+
+    def test_cts_device_cohorts_keep_failures_and_do_not_merge_equal_case_names(self):
+        original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
+        rows=[dict(device='NVIDIA',case='dEQP-VK.case',status='Pass'),dict(device='Intel',case='dEQP-VK.case',status='Fail')]
+        inventory=[['NVIDIA','dEQP-VK.case'],['Intel','dEQP-VK.case']]
+        result=original['normalize']('vulkan-cts',json.dumps(dict(selected=2,cases=rows)).encode(),inventory)
+        self.assertEqual([r['status'] for r in result],['passed','failed'])
+        rows[1]['device']='NVIDIA'
+        with self.assertRaises(ValueError):original['normalize']('vulkan-cts',json.dumps(dict(selected=2,cases=rows)).encode(),inventory)
+
+    def test_ltp_warning_and_broken_flags_do_not_become_assertion_failures(self):
+        collector=runpy.run_path(str(ROOT/'scripts/release_qa/standards_run.py'))
+        original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
+        for code,status in [(0,'passed'),(1,'failed'),(2,'broken'),(4,'warning'),(6,'broken'),(32,'skipped'),(-6,'failed')]:
+            self.assertEqual(collector['ltp_status'](code),status)
+            data=dict(revision=original['REVISIONS']['ltp'],selected=1,cases=[dict(case='test',status='failed',exit_code=code)])
+            self.assertEqual(original['normalize']('ltp',json.dumps(data).encode(),[['test']])[0]['status'],status)
+
+    def test_dependency_ordered_execution_keeps_one_receipt_per_matrix_case(self):
+        adapter=runpy.run_path(str(ROOT/'scripts/release_qa/adapter.py'))
+        rows=[dict(id='audio',token='a'),dict(id='files',token='b')]
+        self.assertEqual(adapter['ordered_receipts'](rows,['files','audio']),list(reversed(rows)))
+        for bad in [rows[:1],rows+[rows[0]],[dict(id='other'),rows[0]]]:
+            with self.assertRaises(ValueError):adapter['ordered_receipts'](bad,['files','audio'])
+
     def test_original_receipts_require_exact_inventory_and_keep_failures(self):
         original=runpy.run_path(str(ROOT/'scripts/release_qa/original_suite.py'))
         rows=[{'suite':'signal','case':'a','status':'passed'},{'suite':'signal','case':'b','status':'failed'}]

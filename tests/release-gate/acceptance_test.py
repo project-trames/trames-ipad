@@ -21,6 +21,58 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_bootstrap_keeps_shell_tail_out_of_guest_receipts(self):
+        import select
+        import uuid
+        for exit_shell in (True, False):
+            token = uuid.uuid4().hex
+            request = dict(token=token, guest_source=(
+                'import sys\nprint("ready",flush=True)\n'
+                'print(sys.stdin.readline().strip(),flush=True)\nsys.exit(7)\n'))
+            script = WORKER['script_for'](request, exit_shell=exit_shell)
+            # Split the stream right after the interpreter invocation. The
+            # shell must parse the trailing commands before starting Python.
+            split = script.rindex(b'/request.json') + len(b'/request.json')
+            with subprocess.Popen(['/bin/sh','-s'], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE) as process:
+                try:
+                    process.stdin.write(script[:split])
+                    process.stdin.flush()
+                    process.stdin.write(script[split:])
+                    process.stdin.flush()
+                    self.assertTrue(select.select([process.stdout], [], [], 5)[0])
+                    self.assertEqual(process.stdout.readline(), b'ready\n')
+                    process.stdin.write(b'CAPTURED:test\n')
+                    process.stdin.flush()
+                    if not exit_shell:
+                        self.assertTrue(select.select([process.stdout], [], [], 5)[0])
+                        self.assertEqual(process.stdout.readline(), b'CAPTURED:test\n')
+                        process.stdin.write(b'exit "$?"\n')
+                        process.stdin.flush()
+                    self.assertEqual(process.wait(timeout=5), 7 if exit_shell else 1)
+                    if exit_shell:
+                        self.assertEqual(process.stdout.read(), b'CAPTURED:test\n')
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+            self.assertFalse(Path('/tmp/trames-qa-bootstrap-'+token).exists())
+
+    def test_firefox_timeout_preserves_only_reached_milestones(self):
+        from unittest.mock import patch
+        guest = runpy.run_path(str(ROOT/'runtime/tests/acceptance/release/guest.py'))
+        results = []
+        def timeout(request, directory, *, timings):
+            timings.update(first_get=2.1, page_ready=2.3)
+            raise TimeoutError('no session')
+        def collect(kind, result):
+            results.append((kind, result))
+        with patch.dict(guest['main'].__globals__, firefox=timeout, emit=collect):
+            guest['main'](dict(driver='firefox', id='gui.firefox', token='test-token'))
+        kind, result = results[0]
+        self.assertEqual(kind, 'RESULT')
+        self.assertEqual(result['status'], 'timed_out')
+        self.assertEqual(result['browser_elapsed_seconds'], dict(first_get=2.1, page_ready=2.3))
+
     def test_docker_success_requires_native_callback(self):
         from unittest.mock import patch
         run = WORKER['docker_roundtrip']
@@ -241,12 +293,8 @@ class AcceptanceTests(unittest.TestCase):
     def test_node_web_transport_requires_real_host_and_guest_roundtrips(self):
         with tempfile.TemporaryDirectory() as d:
             fake=Path(d)/'fake-cli'
-            fake.write_text('#!'+sys.executable+'\n'+"""import os,sys,pathlib
- data=b""
- while not data.endswith(bytes([101,120,105,116,32,34,36,114,101,115,117,108,116,34,10])):data+=os.read(0,1)
- p=pathlib.Path(__file__).with_name("bootstrap.sh");p.write_bytes(data)
- os.execv("/bin/sh",["sh",str(p)])
- """.replace('\n ', '\n'));fake.chmod(0o755)
+            fake.write_text('#!/bin/sh\nexec /bin/sh -s\n')
+            fake.chmod(0o755)
             request=dict(id='apps.web',token='abcdef0123456789',driver='web',timeout=20,
                          guest_source=(ROOT/'runtime/tests/acceptance/release/guest.py').read_text())
             result=WORKER['one']({'platform':'macos','cli':str(fake),'environment':'synthetic'},request)

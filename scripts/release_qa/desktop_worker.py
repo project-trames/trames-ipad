@@ -125,14 +125,17 @@ try {Start-ScheduledTask -TaskName $env:TRAMES_QA_TASK;Start-Sleep -Seconds 1;wh
     return base64.b64encode(data).decode()
 
 
-def script_for(request):
+def script_for(request, *, exit_shell=True):
     root = '/tmp/trames-qa-bootstrap-' + request['token']
     source = '\n'.join(textwrap.wrap(base64.b64encode(request['guest_source'].encode()).decode(), 76))
     data = {k: v for k, v in request.items() if k not in ['guest_source', 'native_source']}
     payload = '\n'.join(textwrap.wrap(base64.b64encode(json.dumps(data).encode()).decode(), 76))
+    # The bootstrap shell and guest protocol share stdin. Parse the complete
+    # cleanup and exit path before Python can read the first host receipt.
+    finish = 'exit "$result"' if exit_shell else 'test "$result" = 0'
     return ('umask 077\nmkdir ' + root + '\nbase64 -d > ' + root + "/guest.py <<'TRAMES_CODE'\n" + source + '\nTRAMES_CODE\n'
             + 'base64 -d > ' + root + "/request.json <<'TRAMES_REQUEST'\n" + payload + '\nTRAMES_REQUEST\n'
-            + 'python3 ' + root + '/guest.py ' + root + '/request.json\nresult=$?\nrm -rf ' + root + '\nexit "$result"\n').encode()
+            + '{ python3 ' + root + '/guest.py ' + root + '/request.json; result=$?; rm -rf ' + root + '; ' + finish + '; }\n').encode()
 
 
 def docker_roundtrip(target, request):

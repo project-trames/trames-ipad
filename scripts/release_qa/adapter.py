@@ -71,7 +71,7 @@ def android(plan, output):
     rows = []
     cli = [r for r in plan['requests'] if r['driver'] == 'cli']
     if cli:
-        commands = [script_for(r).decode().rsplit('exit "$result"',1)[0]+'test "$result" = 0' for r in cli]
+        commands = [script_for(r, exit_shell=False).decode() for r in cli]
         args = ['am','instrument','-w','-r','-e','suite','command','-e','id',target['environment'],
                 '-e','timeout_seconds',str(max(r['timeout'] for r in cli)+60),'-e','commands',json.dumps(commands),
                 package+'.test/org.trames.android.CpuAcceptance']

@@ -1,5 +1,7 @@
 # Windows / Mac 全矩阵验收进行记录
 
+最新定向复验见[桌面验收问题复验](desktop-regression-fixes-20261212.md)。下文保留各阶段原始状态。
+
 所有者要求在 P0 之外执行全部 Windows/Mac 矩阵；Android/iPad 真机仍暂停。本文件不是完整发版通过报告。仅使用现有 Dev 安装与数据；Stable 未升级，未创建第三套 registry 或部署。
 
 ## 第一批问题复验

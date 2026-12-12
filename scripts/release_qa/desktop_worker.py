@@ -267,7 +267,14 @@ def one(target, request):
             for thread in readers:
                 thread.join(timeout=2)
             for stream in [p.stdin, p.stdout, p.stderr]:
-                stream.close()
+                try:
+                    stream.close()
+                except OSError as error:
+                    # A broken Windows stdin pipe can fail again on flush.
+                    # Keep the original failure and its transport evidence.
+                    if result is None or result.get('status') == 'completed':
+                        raise
+                    result.setdefault('close_errors', []).append(repr(error))
             # Logs are bounded and returned even when the browser/case fails.
             if result is not None:
                 result['transport_logs'] = {n: base64.b64encode(bytes(b)).decode() for n, b in logs.items()}

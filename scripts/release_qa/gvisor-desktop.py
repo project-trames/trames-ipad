@@ -20,6 +20,18 @@ import sys
 import time
 
 
+FAULT_CASE = 'FaultTest.InRange'
+
+
+def fault_exit_receipt(code, stdout, stderr):
+    # fault.cc exits from the SIGSEGV handler before GoogleTest writes XML.
+    # Match the entire tail so nonfatal EXPECT failures cannot pass via exit(0).
+    lines = stdout.splitlines()
+    return (code == 0 and not stderr.strip()
+            and lines[-2:] == ['[ RUN      ] ' + FAULT_CASE, 'TRAMES_FAULT_HANDLER_EXIT']
+            and not any('Failure' in line or '[  FAILED  ]' in line for line in lines))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('exe', 'inputs', 'rootfs', 'output'):
@@ -31,6 +43,8 @@ def main():
     parser.add_argument('--memory-mib', type=int, default=4096)
     parser.add_argument('--chunk-size', type=int, default=50)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--native-mounts', action='store_true',
+                        help='Use private tmpfs, sysfs and devpts as in the Linux reference')
     parser.add_argument('--test-on-gvisor', action='store_true', help='Use upstream TEST_ON_GVISOR mode; recorded separately')
     parser.add_argument('--reuse', type=Path, help='Reuse completed matching input/fixture results from a prior run')
     args = parser.parse_args()
@@ -73,6 +87,7 @@ def main():
                 upstream=integrity['upstream'], suites=suites, cpus='all', memory_mib='auto',
                 chunk_size=args.chunk_size, timeout=args.timeout, test_on_gvisor=args.test_on_gvisor,
                 windows_wait_timeouts=windows_waits,
+                native_mounts=args.native_mounts,
                 isolation='existing Dev guest; private PID/mount/net namespaces per attempt; serial attempts',
                 network_fixture='external UDP suites: guest-only bridge eth0, 192.0.2.1/24 and 2001:db8::1/64, default routes via eth0',
                 host_pty_fixture='explicit product guest PTY; inherited fd 3',
@@ -87,7 +102,7 @@ def main():
     if args.reuse and not args.resume:
         previous = json.loads((args.reuse / 'plan.json').read_text())
         for field in ('runner_sha256', 'rootfs_sha256', 'harness_sha256', 'original_harness_sha256',
-                      'isolation', 'cpus', 'memory_mib', 'timeout', 'chunk_size', 'test_on_gvisor',
+                      'isolation', 'native_mounts', 'cpus', 'memory_mib', 'timeout', 'chunk_size', 'test_on_gvisor',
                       'windows_wait_timeouts', 'network_fixture', 'host_pty_fixture'):
             if previous[field] != plan[field]: raise ValueError('reuse differs: ' + field)
         identities = {s['name']: s['sha256'] for s in previous['suites']}
@@ -145,6 +160,10 @@ def main():
         nonlocal serial
         if not cases:
             return
+        if suite == 'fault' and len(cases) > 1 and FAULT_CASE in cases:
+            at = cases.index(FAULT_CASE)
+            attempt(suite, cases[:at]); attempt(suite, [FAULT_CASE]); attempt(suite, cases[at + 1:])
+            return
         if len(cases) > 1 and TRACEE_WAIT in cases:
             at = cases.index(TRACEE_WAIT)
             attempt(suite, cases[:at]); attempt(suite, [TRACEE_WAIT]); attempt(suite, cases[at + 1:])
@@ -155,7 +174,23 @@ def main():
         if shutil.disk_usage(args.output).free < 4 * 1024**3:
             raise RuntimeError('less than 4 GiB free disk')
         # Existing Dev only; wrapper resets the task-owned scratch directory.
-        wrapper = ('mount --make-rprivate /; rm -rf /tmp/gvisor; ip link set lo up; export GVISOR_PLATFORM_SUPPORT='
+        # The reference uses a fresh tmpfs for scratch and dedicated sysfs
+        # and devpts mounts. Keep XML outside the disposable scratch mount.
+        import uuid
+        export_dir = '/var/tmp/qa-' + uuid.uuid4().hex if args.native_mounts else '/tmp/gvisor'
+        result_path = export_dir + '/result.xml'
+        scratch = '/tmp/gvisor'
+        setup = 'mount --make-rprivate /; rm -rf /tmp/gvisor; '
+        if args.native_mounts:
+            # Upstream GetShortTestTmpdir() uses /tmp even with TEST_TMPDIR.
+            setup = ('mount --make-rprivate /; export LIBMOUNT_FORCE_MOUNT2=always; '
+                     f'mkdir -m 755 {export_dir}; mkdir {export_dir}/bin; '
+                     f'mount --bind /opt/gvisor {export_dir}/bin; '
+                     'mount -t tmpfs -o mode=1777,size=256m tmpfs /tmp; mkdir -p "$1"; '
+                      'mount -t sysfs sysfs /sys; '
+                      'mount -t devpts -o newinstance,ptmxmode=0666,mode=0620 devpts /dev/pts; '
+                      'unset LIBMOUNT_FORCE_MOUNT2; ')
+        wrapper = (setup + 'ip link set lo up; export GVISOR_PLATFORM_SUPPORT='
                    '32BIT:FALSE,ALIGNMENT_CHECK:FALSE,INT3:TRUE,VSYSCALL:FALSE,MULTIPROCESS:TRUE; '
                    + guest_wrapper(suite, pid2=True, test_on_gvisor=args.test_on_gvisor, mount_fusectl=True).replace('mount -t fusectl', 'LIBMOUNT_FORCE_MOUNT2=always mount -t fusectl'))
         if suite in ('socket_ipv4_udp_unbound_external_networking',
@@ -165,11 +200,29 @@ def main():
                        'ip -6 addr add 2001:db8::1/64 dev eth0; '
                        'ip link set eth0 up; ip route add default dev eth0; '
                        'ip -6 route add default dev eth0; ' + wrapper)
+        # Match native-sandbox.sh inside the new network namespace only.
+        if suite == 'ping_socket':
+            wrapper = "echo '0 65535' > /proc/sys/net/ipv4/ping_group_range; " + wrapper
+        fault = suite == 'fault' and cases == [FAULT_CASE]
+        if fault:
+            # The upstream signal handler explicitly unlinks this marker.
+            before, shift, run = wrapper.partition('shift; ')
+            if not shift:
+                raise ValueError('missing upstream guest command boundary')
+            wrapper = (before + shift + 'export TEST_PREMATURE_EXIT_FILE=/tmp/gvisor/premature; '
+                       ': > "$TEST_PREMATURE_EXIT_FILE"; test -f "$TEST_PREMATURE_EXIT_FILE"; '
+                       + run + '; test ! -e "$TEST_PREMATURE_EXIT_FILE"; echo TRAMES_FAULT_HANDLER_EXIT')
         terminal, wrapper = guest_terminal(suite, wrapper)
-        argv = ['env', 'exec', 'cts', terminal, '--', '/usr/bin/unshare', '--mount', '--net', '--pid', '--fork', '--mount-proc', '/bin/sh', '-ec',
-                wrapper, 'trames-gvisor', '/tmp/gvisor', *guest_binary(suite), *suite_flags(suite),
+        # Like native-init, give PID 1 a visible process group. A real host
+        # PTY must retain its controlling session.
+        session = [] if terminal == '--pty' else ['/usr/bin/setsid']
+        argv = ['env', 'exec', 'cts', terminal, '--', '/usr/bin/unshare', '--mount', '--net', '--pid', '--fork', '--mount-proc', *session, '/bin/sh', '-ec',
+                wrapper, 'trames-gvisor', scratch, *guest_binary(suite), *suite_flags(suite),
                 '--gtest_color=no', '--gtest_filter=' + ':'.join(cases),
-                '--gtest_output=xml:/tmp/gvisor/result.xml']
+                '--gtest_output=xml:' + result_path]
+        if args.native_mounts:
+            # Mac inputs can be a symlink into /tmp. Keep the tested binaries visible.
+            argv = [a.replace('/opt/gvisor/', export_dir + '/bin/') for a in argv]
         progress = Progress(stdout, cases, lambda case: allowance(suite, case) if case else 60)
         started = time.monotonic()
         timed = False
@@ -189,14 +242,17 @@ def main():
             code = process.returncode
             progress.remaining()
             exported = call(work, ['env', 'exec', 'cts', '--', '/bin/cat',
-                                  '/tmp/gvisor/result.xml'], check=False)
+                                  result_path], check=False)
             if exported.returncode == 0:
                 xml.write_bytes(exported.stdout)
             else:
                 xml.with_suffix('.export-error').write_bytes(exported.stderr)
             parsed = xml_rows(xml, code, cases, stderr) if not timed else None
         finally:
-            pass  # no private registry exists
+            if args.native_mounts:
+                call(work, ['env', 'exec', 'cts', '--', '/bin/sh', '-ec',
+                            'if test -d "$1"; then rm -f "$1/result.xml"; rmdir "$1/bin" "$1"; fi',
+                            'qa', export_dir])
         if parsed is not None:
             if suite == '32bit':
                 for row in parsed:
@@ -208,6 +264,10 @@ def main():
             print(len(rows), suite, len(cases), dict(Counter(r['status'] for r in parsed)), flush=True)
         elif len(cases) == 1:
             status, messages = classify(xml, code, timed, cases[0])
+            if fault and status == 'no_result' and fault_exit_receipt(
+                    code, stdout.read_text(errors='replace'), stderr.read_text(errors='replace')):
+                status = 'passed'
+                messages = ['fault.cc signal handler removed TEST_PREMATURE_EXIT_FILE and exited 0 before XML']
             rows.append(dict(suite=suite, case=cases[0], status=status, messages=messages,
                              code=code, seconds=time.monotonic() - started, log_stem=stem))
             checkpoint(); print(len(rows), suite, cases[0], status, flush=True)
@@ -225,9 +285,9 @@ def main():
                 attempt(suite, cases[:mid]); attempt(suite, cases[mid:])
 
     call(None, ['env','start','cts'])
-    call(None, ['env','exec','cts','--no-pty','--','/bin/sh','-ec',
-                'for tool in ip mount unshare sha256sum; do command -v "$tool" >/dev/null || exit 127; done'])
     try:
+        call(None, ['env','exec','cts','--no-pty','--','/bin/sh','-ec',
+                    'for tool in ip mount unshare /usr/bin/setsid sha256sum; do command -v "$tool" >/dev/null || exit 127; done'])
         for suite in suites:
             guest = '/opt/gvisor/' + suite['name'] + '_test'
             existing = call(None, ['env','exec','cts','--no-pty','--','/usr/bin/sha256sum',guest], check=False)

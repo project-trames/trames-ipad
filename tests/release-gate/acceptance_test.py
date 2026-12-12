@@ -21,6 +21,17 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_fault_handler_receipt_requires_unlink_exit_and_clean_assertions(self):
+        check = runpy.run_path(str(ROOT/'scripts/release_qa/gvisor-desktop.py'))['fault_exit_receipt']
+        start = '[ RUN      ] FaultTest.InRange\n'
+        receipt = 'TRAMES_FAULT_HANDLER_EXIT\n'
+        self.assertTrue(check(0, start+receipt, ''))
+        self.assertFalse(check(0, start, ''))
+        self.assertFalse(check(1, start+receipt, ''))
+        self.assertFalse(check(0, start+'Failure\n'+receipt, ''))
+        self.assertFalse(check(0, start+receipt, 'assertion failure'))
+
+
     def test_runtime_pin_requires_matching_binary_and_revision(self):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'trames.exe'

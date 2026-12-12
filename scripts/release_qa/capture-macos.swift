@@ -18,6 +18,14 @@ repeat {
 if absent { exit(matches.isEmpty ? 0 : 6) }
 if matches.count != 1 { fputs("Expected one actual on-screen QA window; check Screen Recording permission.\n",stderr);exit(2) }
 let ownerPID=(matches[0][kCGWindowOwnerPID as String] as! NSNumber).int32Value
+// AppKit suspends Metal presentation while every window is occluded.
+// Activate only the Dev renderer that owns the unique QA window.
+if let owner=NSRunningApplication(processIdentifier:ownerPID),
+   owner.executableURL?.standardizedFileURL == FileManager.default.homeDirectoryForCurrentUser
+       .appendingPathComponent("Applications/Trames Dev.app/Contents/MacOS/trames-mac-run"),
+   !owner.isActive {
+    owner.activate(options:[.activateAllWindows])
+}
 let input=CommandLine.arguments.first(where: { $0.hasPrefix("--input=") }).flatMap { Data(base64Encoded:String($0.dropFirst(8))) }.flatMap { String(data:$0,encoding:.utf8) }
 let resize=CommandLine.arguments.contains("--resize")
 if input != nil || resize {

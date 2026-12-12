@@ -27,6 +27,24 @@ class AcceptanceTests(unittest.TestCase):
         self.assertTrue(WORKER['is_running']({'running':True}))
         with self.assertRaises(ValueError):WORKER['is_running']({'state':'unknown'})
 
+    def test_content_oracle_rejects_blank_client_even_with_window_chrome(self):
+        from PIL import Image
+        pixels=runpy.run_path(str(ROOT/'scripts/release_qa/pixels.py'))
+        for color in ['black','white','#eeeeee']:
+            image=Image.new('RGB',(800,600),color)
+            image.paste('blue',(0,0,800,40))
+            buffer=io.BytesIO();image.save(buffer,format='PNG')
+            self.assertFalse(pixels['content_pixels'](buffer.getvalue())['passed'])
+
+    def test_restart_probe_never_stops_an_already_running_environment(self):
+        from unittest.mock import patch
+        request=dict(id='ux.restart-cycles',token='test',timeout=3)
+        target=dict(environment='existing',inspect_argv=['inspect'])
+        with patch('subprocess.run',return_value=subprocess.CompletedProcess([],0,b'[ {"name":"existing","state":"running / busy"} ]',b'')) as run:
+            result=WORKER['restart_cycles'](target,request)
+            self.assertEqual(result['status'],'blocked')
+            self.assertEqual(run.call_count,1)
+
     def test_matrix_has_exact_cli_contracts_and_no_duplicate_workloads(self):
         m=QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')
         cases=[c for c in m['cases'] if c['suite']=='cli']

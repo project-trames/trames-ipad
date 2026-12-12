@@ -62,7 +62,7 @@ def ltp(root, output):
             row['binary_sha256']=hashlib.sha256(binary.read_bytes()).hexdigest()
             with tempfile.TemporaryDirectory(prefix='tqa-ltp-') as scratch:
                 env=dict(os.environ,TMPDIR=scratch)
-                argv=['unshare','--mount','--net','--pid','--fork','--mount-proc','/bin/sh','-ec','mount --make-rprivate /; ip link set lo up; exec "$@"','ltp',str(binary)]
+                argv=['unshare','--mount','--net','--pid','--fork','--mount-proc','/bin/sh','-ec','mount --make-rprivate /; ip link set lo up; "$@" & child=$!; wait "$child"','ltp',str(binary)]
                 p=subprocess.Popen(argv,cwd=scratch,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
                 try:
                     try:

@@ -3,15 +3,19 @@ import ApplicationServices
 import AppKit
 import CoreGraphics
 let token = CommandLine.arguments[1], output = CommandLine.arguments[2]
-let deadline = Date().addingTimeInterval(25)
+let exactTitle = CommandLine.arguments.first(where: { $0.hasPrefix("--title=") }).map { String($0.dropFirst(8)) }
+let absent = CommandLine.arguments.contains("--expect-absent")
+func matchesTitle(_ value:String) -> Bool { exactTitle.map { value == $0 } ?? value.contains("TramesQA:"+token) }
+let deadline = Date().addingTimeInterval(absent ? 0 : 25)
 var matches: [[String:Any]] = []
 repeat {
     matches = (CGWindowListCopyWindowInfo([.optionOnScreenOnly,.excludeDesktopElements], kCGNullWindowID) as? [[String:Any]] ?? []).filter {
-        ($0[kCGWindowName as String] as? String ?? "").contains("TramesQA:" + token) && ($0[kCGWindowLayer as String] as? Int) == 0
+        matchesTitle($0[kCGWindowName as String] as? String ?? "") && ($0[kCGWindowLayer as String] as? Int) == 0
     }
     if !matches.isEmpty { break }
     Thread.sleep(forTimeInterval:0.1)
 } while Date() < deadline
+if absent { exit(matches.isEmpty ? 0 : 6) }
 if matches.count != 1 { fputs("Expected one actual on-screen QA window; check Screen Recording permission.\n",stderr);exit(2) }
 let id = (matches[0][kCGWindowNumber as String] as! NSNumber).stringValue
 let process = Process();process.executableURL=URL(fileURLWithPath:"/usr/sbin/screencapture");process.arguments=["-x","-o","-l",id,output]
@@ -28,7 +32,7 @@ if CommandLine.arguments.contains("--close") {
     for window in windows {
         var title:CFTypeRef?
         if AXUIElementCopyAttributeValue(window,kAXTitleAttribute as CFString,&title) == .success,
-           (title as? String ?? "").contains("TramesQA:"+token) {
+           matchesTitle(title as? String ?? "") {
             var button:CFTypeRef?
             if AXUIElementCopyAttributeValue(window,kAXCloseButtonAttribute as CFString,&button) == .success,let button=button {
                 closed=AXUIElementPerformAction(button as! AXUIElement,kAXPressAction as CFString) == .success

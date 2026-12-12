@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-param([string]$Token,[string]$Output,[switch]$Close)
+param([string]$Token,[string]$Output,[switch]$Close,[string]$Title,[switch]$ExpectAbsent)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
@@ -21,9 +21,9 @@ $deadline=[DateTime]::UtcNow.AddSeconds(25)
 $found=[System.Collections.Generic.List[IntPtr]]::new()
 do {
  $found.Clear()
- $callback=[QAWindow+EnumProc]{param($h,$p);$text=[Text.StringBuilder]::new(1024);[QAWindow]::GetWindowTextW($h,$text,1024)|Out-Null;if([QAWindow]::IsWindowVisible($h) -and $text.ToString().Contains('TramesQA:'+$Token)){$found.Add($h)};return $true}
+ $callback=[QAWindow+EnumProc]{param($h,$p);$text=[Text.StringBuilder]::new(1024);[QAWindow]::GetWindowTextW($h,$text,1024)|Out-Null;if([QAWindow]::IsWindowVisible($h) -and (($Title -and $text.ToString() -ceq $Title) -or (-not $Title -and $text.ToString().Contains('TramesQA:'+$Token)))){$found.Add($h)};return $true}
  [QAWindow]::EnumWindows($callback,[IntPtr]::Zero)|Out-Null
- if($found.Count -gt 0){break};Start-Sleep -Milliseconds 100
+ if($ExpectAbsent){if($found.Count -ne 0){throw 'An existing matching window prevents safe QA ownership'};exit 0};if($found.Count -gt 0){break};Start-Sleep -Milliseconds 100
 } while([DateTime]::UtcNow -lt $deadline)
 if($found.Count -ne 1){throw 'Expected exactly one visible native QA window'}
 $h=$found[0];[QAWindow]::SetForegroundWindow($h)|Out-Null;Start-Sleep -Milliseconds 300

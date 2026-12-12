@@ -11,7 +11,6 @@ import re
 import shlex
 import subprocess
 import sys
-import zlib
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -22,19 +21,33 @@ def desktop(plan, output):
     target = plan['target']
     if target['platform'] == 'windows':plan['windows_gui_source']=(HERE/'windows-gui.ps1').read_text()
     worker = (HERE/'desktop_worker.py').read_bytes()
-    if target.get('ssh'):
-        payload = base64.b64encode(zlib.compress(worker)).decode()
-        code = "import base64,zlib;exec(zlib.decompress(base64.b64decode('%s')))" % payload
-        python = target.get('python', 'python3')
-        remote = '"%s" -c "%s"' % (python, code) if target['platform'] == 'windows' else shlex.join([python,'-c',code])
-        if target['platform'] == 'windows' and len(remote) > 8000:
-            raise ValueError('Windows remote launcher exceeds cmd.exe bound')
-        argv = ['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=10',target['ssh'],remote]
-    else:
-        argv = [sys.executable,str(HERE/'desktop_worker.py')]
-    with (output/'worker.stdout').open('wb') as stdout, (output/'worker.stderr').open('wb') as stderr:
-        p = subprocess.run(argv,input=json.dumps(plan).encode(),stdout=stdout,stderr=stderr,
-                           timeout=sum(r['timeout']+90 for r in plan['requests'])+30)
+    remote_directory=None
+    ssh=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=10',target.get('ssh','')]
+    def remote_python(arguments):
+        python=target.get('python','python3')
+        if target['platform']=='windows':
+            # These are generated test paths/code, never shell fragments from a guest.
+            return '"'+python+'" '+' '.join('"'+arg+'"' for arg in arguments)
+        return shlex.join([python,*arguments])
+    try:
+        if target.get('ssh'):
+            create="import json,tempfile;print(json.dumps(tempfile.mkdtemp(prefix='trames-qa-worker-')))"
+            created=subprocess.run([*ssh,remote_python(['-c',create])],capture_output=True,check=True,timeout=30)
+            remote_directory=json.loads(created.stdout)
+            if not isinstance(remote_directory,str) or not remote_directory.replace('\\','/').split('/')[-1].startswith('trames-qa-worker-'):
+                raise ValueError('invalid owned remote QA directory')
+            remote_file=remote_directory.replace('\\','/')+'/worker.py'
+            subprocess.run(['scp','-q','-o','BatchMode=yes',str(HERE/'desktop_worker.py'),target['ssh']+':'+remote_file],check=True,timeout=30)
+            argv=[*ssh,remote_python([remote_file])]
+        else:
+            argv=[sys.executable,str(HERE/'desktop_worker.py')]
+        with (output/'worker.stdout').open('wb') as stdout, (output/'worker.stderr').open('wb') as stderr:
+            p=subprocess.run(argv,input=json.dumps(plan).encode(),stdout=stdout,stderr=stderr,
+                             timeout=sum(r['timeout']+90 for r in plan['requests'])+30)
+    finally:
+        if remote_directory is not None:
+            cleanup='import shutil;shutil.rmtree('+repr(remote_directory)+')'
+            subprocess.run([*ssh,remote_python(['-c',cleanup])],capture_output=True,check=True,timeout=30)
     text = (output/'worker.stdout').read_text(errors='replace')
     rows = [json.loads(line.split(':',1)[1]) for line in text.splitlines() if line.startswith('TRAMES_HOST_RESULT:')]
     metadata = [json.loads(line.split(':',1)[1]) for line in text.splitlines() if line.startswith('TRAMES_HOST_META:')]

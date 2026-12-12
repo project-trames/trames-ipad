@@ -46,7 +46,7 @@ def capture(target, request, directory):
         source.write_text(request['native_source'])
         binary = directory / 'capture'
         run_checked(['xcrun', 'swiftc', str(source), '-o', str(binary)])
-        run_checked([str(binary), request['token'], str(image), *(['--close'] if request.get('native_close') else [])])
+        run_checked([str(binary), request['token'], str(image), *(['--close'] if request.get('native_close') else []), *(['--title='+request['native_title']] if request.get('native_title') else []), *(['--expect-absent'] if request.get('expect_absent') else [])])
     elif target['platform'] == 'windows':
         source = directory / 'capture.ps1'
         source.write_text(request['native_source'], encoding='utf-8-sig')
@@ -59,13 +59,14 @@ $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Second
 Register-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Action $action -Principal $principal -Settings $settings -Force|Out-Null
 try {Start-ScheduledTask -TaskName $env:TRAMES_QA_TASK;Start-Sleep -Seconds 1;while((Get-ScheduledTask -TaskName $env:TRAMES_QA_TASK).State -eq 'Running'){Start-Sleep -Milliseconds 200};if((Get-ScheduledTaskInfo -TaskName $env:TRAMES_QA_TASK).LastTaskResult -ne 0){throw 'Interactive capture failed'}} finally {Unregister-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Confirm:$false}
 '''
-        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image)+(' -Close' if request.get('native_close') else ''))
+        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image)+(' -Close' if request.get('native_close') else '')+(' -Title \"'+request['native_title'].replace('\"','`\"')+'\"' if request.get('native_title') else '')+(' -ExpectAbsent' if request.get('expect_absent') else ''))
         run_checked(['powershell', '-NoProfile', '-Command', task], env=env)
     else:
         argv = target.get('capture_argv')
         if not argv:
             raise RuntimeError('Linux GUI capture requires an explicit compositor capture_argv')
         run_checked([s.replace('{token}', request['token']).replace('{output}', str(image)) for s in argv])
+    if request.get('expect_absent'):return None
     data = image.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or len(data) > 32 * 1024 * 1024:
         raise ValueError('native capture is not a bounded PNG')
@@ -85,6 +86,8 @@ def script_for(request):
 def one(target, request):
     with tempfile.TemporaryDirectory(prefix='trames-release-host-') as scratch:
         directory = Path(scratch)
+        if request.get('native_title'):
+            capture(target,dict(request,expect_absent=True,native_close=False),directory)
         p = subprocess.Popen(command(target, ['/bin/sh', '-s']), stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=os.name == 'posix')
         events = queue.Queue()
@@ -124,7 +127,9 @@ def one(target, request):
                     if ready.get('token') != request['token']:
                         raise ValueError('wrong browser readiness token')
                     try:
-                        if ready.get('kind') == 'web':
+                        if ready.get('kind') == 'diagnostic':
+                            png=capture(target,dict(request,native_close=False),directory)
+                        elif ready.get('kind') == 'web':
                             port=ready['port']
                             if not isinstance(port,int) or not 0<port<65536:raise ValueError('invalid loopback port')
                             namespace={'__name__':'shared_qa_probe'}
@@ -136,7 +141,7 @@ def one(target, request):
                             until=time.monotonic()+20
                             while True:
                                 candidate=capture(target, dict(request,native_close=False), directory)
-                                if probe['marker_pixels'](base64.b64decode(candidate))['passed']:break
+                                if probe['content_pixels' if request.get('pixel_oracle')=='content' else 'marker_pixels'](base64.b64decode(candidate))['passed']:break
                                 if time.monotonic()>=until:raise TimeoutError('native frame did not reach color markers')
                                 time.sleep(.2)
                             png=capture(target,request,directory) if request.get('native_close') else candidate
@@ -258,6 +263,67 @@ def is_running(row):
     raise ValueError('unrecognized environment lifecycle state: ' + repr(state))
 
 
+
+
+def clipboard_roundtrip(target,request):
+    available=subprocess.run(command(target,['/bin/sh','-c','command -v trames']),capture_output=True,timeout=20)
+    if available.returncode:return dict(id=request['id'],token=request['token'],status='blocked',reason='missing injected guest trames control command')
+    with tempfile.TemporaryDirectory(prefix='trames-qa-clipboard-') as scratch:
+        directory=Path(scratch);interactive_access(directory)
+        host='TramesQA '+request['token']+' 中文\nsecond line\n'
+        guest='Guest '+request['token']+' 简体／繁體\nthird line\n'
+        get=command(target,['/bin/sh','-c','exec trames --timeout 15s clipboard get'])
+        put=command(target,['/bin/sh','-c','exec trames --timeout 15s clipboard set'])
+        config=directory/'configuration.json'
+        data=dict(host_text=host,guest_text=guest,get_argv=get,set_argv=put,cli=target['cli'],get_arguments=subprocess.list2cmdline(get[1:]),set_arguments=subprocess.list2cmdline(put[1:]))
+        config.write_text(json.dumps(data),encoding='utf-8')
+        if target['platform']=='macos':
+            source=directory/'clipboard.swift';source.write_text(request['native_clipboard_source'])
+            executable=directory/'clipboard';run_checked(['xcrun','swiftc',str(source),'-o',str(executable)])
+            p=subprocess.run([str(executable),str(config)],capture_output=True,timeout=75)
+        elif target['platform']=='windows':
+            source=directory/'clipboard.ps1';source.write_text(request['native_clipboard_source'],encoding='utf-8-sig')
+            name='Trames-ReleaseQA-Clipboard-'+request['token']
+            action='-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Configuration "%s"'%(source,config)
+            env=dict(os.environ,TRAMES_QA_TASK=name,TRAMES_QA_ACTION=action)
+            task=r'''$ErrorActionPreference='Stop'
+$a=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $env:TRAMES_QA_ACTION
+$p=New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+$s=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Seconds 90) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Action $a -Principal $p -Settings $s -Force|Out-Null
+try {Start-ScheduledTask -TaskName $env:TRAMES_QA_TASK;Start-Sleep -Seconds 1;while((Get-ScheduledTask -TaskName $env:TRAMES_QA_TASK).State -eq 'Running'){Start-Sleep -Milliseconds 200}} finally {Unregister-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Confirm:$false}
+'''
+            run_checked(['powershell','-NoProfile','-Command',task],env=env)
+            result=Path(str(config)+'.result');error=Path(str(config)+'.error.log')
+            p=subprocess.CompletedProcess([],int(result.read_text()) if result.exists() else 2,b'',error.read_bytes() if error.exists() else b'')
+        else:return dict(id=request['id'],token=request['token'],status='blocked',reason='native clipboard adapter is not bound for this platform')
+        return dict(id=request['id'],token=request['token'],status='completed' if p.returncode==0 else 'failed',assertions=dict(host_to_guest=p.returncode==0,guest_to_host=p.returncode==0,clipboard_restored=p.returncode==0),diagnostics={'native-clipboard.log':base64.b64encode(p.stdout+p.stderr).decode()},scope='native clipboard and real guest CLI UTF-8/multiline exchange; original clipboard formats preserved')
+
+def restart_cycles(target,request):
+    def state():
+        value=json.loads(run_checked(target['inspect_argv']))
+        rows=value.get('environments',value) if isinstance(value,dict) else value
+        selected=[r for r in rows if r.get('config',{}).get('environment',{}).get('name',r.get('name'))==target['environment']]
+        if len(selected)!=1:raise ValueError('existing lifecycle target is not unique')
+        return selected[0]
+    original=state()
+    if is_running(original):return dict(id=request['id'],token=request['token'],status='blocked',reason='restart test requires the existing Dev target to be idle; will not stop an already running workload')
+    config=original.get('config');owned=False;cycles=[]
+    try:
+        for _ in range(5):
+            started=time.monotonic()
+            run_checked(target['start_argv']);owned=True
+            assert is_running(state()),'start did not produce a running target'
+            output=run_checked(command(target,['/bin/sh','-ec','printf "%s" '+shlex.quote(request['token'])]))
+            assert output==request['token'].encode(),'command bytes differ after start'
+            run_checked(target['stop_argv']);owned=False
+            row=state();assert not is_running(row),'resident remains running after stop'
+            assert row.get('config')==config,'lifecycle test changed configuration'
+            cycles.append(dict(seconds=time.monotonic()-started,command_exact=True,stopped=True))
+        return dict(id=request['id'],token=request['token'],status='completed',assertions=dict(five_cycles=len(cycles)==5,exact_command_output=True,stopped_after_each=True,configuration_unchanged=True),cycles=cycles,scope='five real Dev resident cycles; no GUI/memory-recovery claim')
+    finally:
+        if owned:run_checked(target['stop_argv'])
+
 def main(plan):
     target = plan['target']
     if target.get('python_extra_path'):sys.path.insert(0,target['python_extra_path'])
@@ -272,9 +338,9 @@ def main(plan):
     gui = None
     results = []
     try:
-        if os.name == 'nt' and any(r['driver'] in ['firefox','graphics'] for r in plan['requests']):
+        if os.name == 'nt' and any(r['driver'] in ['firefox','graphics','code-server','clipboard'] for r in plan['requests']):
             gui = windows_gui(target, plan)
-        workloads = any(r['driver'] in ['cli', 'firefox', 'web', 'graphics'] for r in plan['requests'])
+        workloads = any(r['driver'] in ['cli', 'firefox', 'web', 'graphics', 'code-server', 'micro', 'clipboard'] for r in plan['requests'])
         if workloads and target.get('start_argv'):
             state = json.loads(run_checked(target['inspect_argv']))
             rows = state.get('environments', state) if isinstance(state, dict) else state
@@ -285,12 +351,15 @@ def main(plan):
                 run_checked(target['start_argv'])
                 owned_start = True
         python_ready = not workloads or subprocess.run(command(target, ['/bin/sh','-c','command -v python3']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
-        for request in plan['requests']:
+        ordered=sorted(plan['requests'],key=lambda r:r['driver']=='lifecycle')
+        for request in ordered:
             try:
-                if request['driver'] in ['cli','firefox'] and not python_ready:
+                if request['driver']=='lifecycle' and owned_start:
+                    run_checked(target['stop_argv']);owned_start=False
+                if request['driver'] not in ['contract','lifecycle','clipboard'] and not python_ready:
                     result = dict(id=request['id'], token=request['token'], status='blocked', reason='offline guest fixture requires python3')
                 else:
-                    result = contract(target, request) if request['driver'] == 'contract' else one(target, request)
+                    result = clipboard_roundtrip(target,request) if request['driver']=='clipboard' else restart_cycles(target,request) if request['driver']=='lifecycle' else contract(target, request) if request['driver'] == 'contract' else one(target, request)
             except KeyboardInterrupt:
                 raise
             except Exception as error:

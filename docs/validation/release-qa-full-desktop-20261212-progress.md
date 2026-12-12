@@ -1,66 +1,104 @@
-# Windows / Mac 全量验收进行记录
+# Windows / Mac 全矩阵验收进行记录
 
-所有者在 P0 完成后明确要求执行全部矩阵。目标包括所有后续应用、图形、安装升级、交互、生命周期、标准兼容及性能项目；不再以 P0 或当前已接入项目代替完整范围。Android/iPad 继续暂停。此文件是进行中记录，不是全量通过报告。
+所有者要求在 P0 之外执行全部 Windows/Mac 矩阵；Android/iPad 真机仍暂停。本文件不是完整发版通过报告。仅使用现有 Dev 安装与数据；Stable 未升级，未创建第三套 registry 或部署。
 
-## 本轮新增结果
+## 已执行结果
 
-- 两端离线 Cargo 编译及 24 个单测通过。
-- 两端 SQLite WAL：8 进程并发写入、800 行、完整性校验、重开持久化通过；PostgreSQL 初始化、事务写入、daemon 重启后 sum 校验通过。PostgreSQL 并发事务仍需补充。
-- 两端真实 Node HTTP/WebSocket 服务：guest 与宿主分别请求及 WebSocket 升级/掩码回显、正常退出通过。
-- 两端 Docker 默认 runc/overlay2、默认 seccomp、离线 BusyBox 镜像、容器数据持久化、daemon 重启通过。容器与 guest/宿主端口请求还需要补齐，当前不能单凭此项声称矩阵完整网络 oracle 已完成。
-- 框架回归 11/11 通过，包含真实 loopback Web 合成测试及 Mac busy 状态保留检查。
+| 项目 | Mac | Windows |
+|---|---|---|
+| P0 CLI 12 项、Firefox 本地页面、配置模型 | 14/14（前轮结果复用） | 14/14（前轮结果复用） |
+| 原始 SHM、foot、GTK demo：原生帧与关闭 | 3/3 | 3/3 |
+| 原始 vkcube 60 帧、非软件设备 | 失败：guest 未安装 ICD | 通过 |
+| 固定 Cargo workspace：8 crate、128 测试 | 通过 | 通过 |
+| SQLite 8 进程 WAL、完整性及重开 | 通过 | 通过（数据库负载前半段） |
+| PostgreSQL 8 并发事务、共享行更新、200 次提交、重启持久化 | 通过，数据库合计 150.24 秒 | 停滞；本轮 QA 于 302.85 秒被取消，进程退出 -15 |
+| Docker 原始 BusyBox、默认 runc/overlay2/seccomp、daemon 重启持久化 | 通过；容器网络 oracle 尚需补齐 | 同左 |
+| Node HTTP/WebSocket，guest 与宿主双侧 | 通过 | 通过 |
+| code-server 4.141.0：目录、文件监听、UI 终端、截图、关闭 | 通过 | 依赖准备中；Alpine Node 24 npm 安装及 Debian 下载发生 resident 退出 |
+| 5 次真实 start / 命令 / stop，配置不变 | 通过 | 通过 |
+| 原生剪贴板：中英文、多行、双向、保留原格式 | 通过 | 阻塞：当前 guest 未注入 trames 控制命令 |
+| 外网 DNS + 正常证书验证的 HTTPS | 通过 | 通过 |
+| 100 次延迟写端的普通阻塞管道 | 通过 | 通过 |
+| sysbench CPU/内存、fio 固定字节、iperf3 loopback | 通过，首轮基线 | 等待依赖 |
+| 原始 Wayland 1.23.1 测试 | 26/26 | 等待依赖 |
+| glibc 2.42 原始精选 26 项 | configure 受阻，尚未执行 26 项 | 等待依赖 |
 
-结果目录：
+PostgreSQL 的 Windows 结果是本轮主动有界取消，不能写成原始程序自然返回失败或完整 1800 秒超时。诊断中只读活动/锁查询在 8 秒期限内也未完成。并未确认其根因。先前 commentary 的“十分钟”是错误估计，以实际 302.85 秒回执为准。后续适配为单个 psql 子进程加 30 秒期限、连接加 10 秒期限，不放宽事务和持久化断言。
 
-- `target/release-qa-full-macos-apps-20261212/`
-- `target/release-qa-full-macos-web-20261212/`
-- `target/release-qa-full-macos-web-preserve-busy-20261212/`
-- `target/release-qa-full-windows-apps-20261212/`
-- `target/release-qa-full-windows-docker-ns-20261212/`
-- `target/release-qa-full-macos-docker-ns-20261212/`
+## 标准套件
 
-## 发现并处理的框架问题
+完整原始 gVisor：
 
-1. Mac `env list --json` 使用 `running / busy` 状态。原适配器仅识别 `running`，在已有构建运行时错误取得 start 所有权并于收尾停止环境。已修复，未知状态拒绝执行；实际 Web 验收后已有构建环境仍 running。
-2. gVisor 旧脚本使用 env run，不能向现有 systemd guest 传命令。已改为 env start/exec/stop；env put 只能在停止状态部署，已有 ELF 核对 SHA-256 后直接复用。
-3. 长驻 guest 中，gVisor 挂载测试污染后继用例。每批改用独立 mount/PID/net namespace 及 private mount propagation；chroot、pivot_root、clock_gettime 41 项定向执行得到 38 pass、1 fail、2 skip，时钟套件不再连锁无结果。之后重跑全库存，保留最初错误轮次。
-4. Docker 的长临时目录超过 Unix socket 长度限制。缩短临时目录并使用独立 PID/mount namespace，客户端加超时；清理异常要保留原结果和日志并显式报告 cleanup_error，不能丢失整个回执。
+- Windows：14,606/14,606 complete；13,907 passed / 128 failed / 527 skipped / 39 no_result / 1 timeout / 4 not_applicable_guest_abi。
+- Mac：14,543/14,543 complete；13,984 passed / 13 failed / 543 skipped / 1 no_result / 2 timeout。ARM64 全部 259 个静态 ELF 与库存审计完成，零输入完整性错误。
+- Linux 原生 AMD64：相同 Windows ELF 的完整参考仍在执行，尚不根据局部数据归因。原生失败而 Trames 通过的项目保留通过，不修改断言。
 
-## 原始标准套件状态
+Mac 历史 ARM64 ELF 已清理，因此从固定原始源码重建。GCC 首轮与串行重试有 8 个内部 SIGSEGV；改用独立 Clang 工具链完成。仅修复构建脚本的 Clang freestanding 参数适配与 ARM64 零用例组库存处理，未改测试源码或断言。早期缺 ip 工具、PTY 参数映射、XML 导出失败等错误轮都保留，不计入有效完整轮。
 
-Windows 使用现有 Dev cts 环境、所有核心、auto memory；无第三套注册表。固定原始 gVisor 输入：`target/compat-inputs`，260 组、14,606 个启用用例。当前完整有效轮在 Windows `target/release-qa-full-gvisor-ns-20261212`；失败、跳过及无结果如实保留，不改断言。早期 affinity 等失败需要与 native 参考比较，不能直接定性全部为产品回归。
+原始 libc-test 固定提交 `63e36e934e8f2bedf645303a90b64098e2af6c8f`，按原始 runtest 实际退出码收集，顺序执行动态/静态变体：
 
-Mac 历史 ARM64 ELF 已清理。现有 Dev Debian 中从 checksum 固定的 gVisor 源码构建，GCC 首轮及串行重试均有 8 个编译器内部 SIGSEGV（251 个原始静态 ELF 已产出但 selection_complete=false）。日志保留：`target/release-qa-full-mac-gvisor-build.log`、`target/release-qa-full-mac-gvisor-rebuild-failed.log`。独立 Clang 工具链正在重建原始源码，日志 `target/release-qa-full-mac-gvisor-clang-build.log`，不得将未完成构建称为完整库存。
+- Windows musl：486 项 = 457 passed / 27 failed / 2 build_failed。
+- Mac glibc：486 项 = 415 passed / 65 failed / 6 build_failed。
+- Linux 原生 musl：486 项 = 458 passed / 24 failed / 4 build_failed。
+- Windows 有 9 个 native-pass/Windows-nonpass，8 个 Windows-pass/native-nonpass。后者不改。不同发行版 musl 构建不是相同 libc 二进制 cohort，不能仅比较总数。
+- 上游 make 会吞失败退出码，非空 .err 也可能只是 setrlimit 提示；先前按空日志分类的错误收集轮已弃用。
 
-## 尚需继续
+原始 LTP 固定 `d2550ffbbcfe163212cd7e9c132db65ae0fa06ed`，10 个 syscall 二进制：两端修正 fixture 后均为 7 passed / 3 failed。初轮错误地把测试 supervisor 放在 PID 1，导致 10 项全错；已改为 namespace shell PID 1、LTP PID 2。正确轮输出为 `ltp-pid2-results-20261212`，旧的 `ltp-original-results.json` 仍是初轮历史，不能当最终结果。原生比较与正确轮归档待完成。
 
-- 完成两端原始 gVisor 及原生参考对比；Mac 需要完成构建、库存导出和长驻 Dev 薄适配。
-- Wayland SHM、Vulkan cube、foot、GTK 原生窗口与关闭 oracle。
-- Docker 网络、数据库并发事务、code-server 文件监听与终端。
-- 首次安装/旧稳定版升级的可恢复数据备份与真实 UI；保留现有 Stable 和现有 Dev 环境，不另建第三套部署。不得直接清空用户数据来冒充验收。
-- 键盘/缩放、双向剪贴板、宿主文件/端口/托盘和音频自动部分。
-- 连续启停、内存回收、断网/恢复生命周期；先结束编译/其他测试后执行会停环境的项目。
-- LTP 精选、上游 musl/glibc、原始 Wayland 协议套件、Vulkan CTS：锁定原始输入及原生比较，不拿自写 smoke 冒充原始标准套件。
-- Geekbench 全核心及宿主基线、固定工作微基准；避免与其他重负载并发采集。
-- IME、音频体感人工项目仍独立列出，不自动判 pass。
+原始 Wayland 1.23.1：Debian 官方 orig 归档 SHA-256 `158ec49af498f2558c7fbf7e8b070d010d4e270cc6076003a18a6c813f87e244`，与官方 .dsc 一致。Mac 26 项原始 Meson 测试全部 OK；其自带测试合成器的协议/库检查不能替代 Trames 原生合成器呈现，后者由 SHM/GTK/foot 独立覆盖。
 
-已确认 LTP 20250930 原始提交：d2550ffbbcfe163212cd7e9c132db65ae0fa06ed；glibc 2.42 原始提交：d2097651cc57834dbfcaa102ddfacae0d86cfb66。尚未形成这两项执行结果。
+原始 glibc 2.42 固定 `d2097651cc57834dbfcaa102ddfacae0d86cfb66`，只在 QA 私有目录构建、不覆盖系统 libc。Mac configure 的 `gcc -O3 -S ... -o - | grep ...` 探测中，grep 实际报 EAGAIN，导致 symbol redirection 探测失败。未预填 configure 结果绕过，也未声称 26 项已执行。普通延迟写端管道另测通过，触发条件仍需定位。
 
-## 后续执行更新（仍在进行）
+Vulkan CTS 精选 API / WSI / synchronization 尚未完成；既有 23 项 info/smoke 结果不能冒充这三个子集。Windows 原始 binary SHA-256 `5c1b468821a69dbb172043189553aaf7f77e2618e331a5e9e3ffdb50a1242f9c`，资产 `/opt/cts/data`，用现有 Dev cts，不运行旧脚本的克隆 registry 路径。
 
-- 用户已授权 Mac 辅助功能；foot 原生截图、AX 关闭、退出码 0 已通过。Windows 同项也通过。测试负载需显式处理终端关闭的 HUP，否则原始 foot 正常报告 child signal 1，不能把这一默认行为伪装成退出码 0。
-- 原始 libc-test 按真实 runtest 退出码重新收集（make 自身吞退出码，非空 .err 也可能仅是子进程 setrlimit 提示）：Mac 486 目标为 415 pass / 65 failed / 6 build_failed；Windows 为 457 pass / 27 failed / 2 build_failed。原始输出全部保留。前一版空日志判定的 480/484 failed 是收集器错误，不能当产品结论。
-- 原始 LTP 固定 10 项两端均有 TFAIL/TBROK，输出集中在监督/子进程层，待 native 对照定位。
-- Mac 259 组 ARM64 完整构建已完成，库存 14,543 enabled / 28 disabled，原始 ELF 与 runfiles 审计零错误。原始 ARM64 的 32bit/time/vsyscall 零用例组已正确保留，未从分母删除；Clang freestanding rseq helper 的 GCC 参数警告适配不改变原始源码或断言。
-- Mac 长时有效 gVisor 输出：`target/release-qa-full-macos-gvisor-mapped-20261212/`；冻结源：`target/release-qa-gvisor-desktop-mapped-20261212.py`。此前缺 ip 工具、CLI 可选 PTY 参数错位造成的 XML 导出错误轮已停止并保留。Windows 完整有效轮路径不变，目前已超过一万项。
-- Windows 原始 vkcube 60 帧及非软件 Vulkan 物理设备检查已通过。Mac Vulkan 工具实际失败为 `Found no drivers`，该 Debian fixture 内没有 `/usr/share/vulkan/icd.d`，需要进一步区分安装/配置缺口；不能宣称 Mac 硬件图形通过。
-- 重负载下 foot 固定等待两秒可能截到真正的白帧。截图适配器改为在有界窗口内等统一 sRGB 三色 oracle 后再原生关闭，仍由最终报告独立验证 PNG；不延长测试到无限等待、不放宽颜色断言。
-- 已在 Linux 原生对照节点准备 GCC/Make/Musl/CMake 等构建依赖，采用 `--no-remove`，下一步运行同源参考。原生 AMD64 不能当作相同 ELF 的 ARM64 原生结果。
+Linux 参考采取私有根、只读输入、可写结果目录与 user/mount/PID/net/UTS/IPC namespace；guest uid 0 映射 host uid 1000000。自动审批曾拒绝不隔离的 root 原生测试，已改为上述方案并通过预检、完成 libc-test 参考。
 
-## Linux 原生参考与当前差异
+## Geekbench 6.7.1
 
-原生参考不以 root 在宿主根直接跑：自动审批拒绝该方式后，改为显式 uid/gid 0..65535 映射 host 1000000..1065535、私有根及 mount/PID/net/UTS/IPC namespaces、只读测试输入和单独可写结果目录。隔离时钟 GTest 预检已通过；完整 AMD64 同 ELF gVisor 参考正在 Linux `native-gvisor-full-v2` 执行。
+所有核心、memory auto、不采集 profiling/ETW，宿主与 guest 串行执行，不与其他同机重负载交叠。不同 OS 的 vendor binary 不宣称字节相同；Mac Linux 是 6.7.1 Preview。
 
-Linux musl 同源 libc-test 库存为 458 pass / 24 failed / 4 build_failed；与 Windows 的 457 / 27 / 2 不可仅比较总数。逐项有 9 个 native-pass/Windows-nonpass、8 个 Windows-pass/native-nonpass（后者保持通过，不修改）。这些是同源、同 musl 家族的不同发行版构建，不是完全相同 libc 的精确二进制 cohort；原始输出和编译身份需一起查看。
+| 宿主 | 原生单核 / 多核 | Trames 单核 / 多核 | 比例 |
+|---|---:|---:|---:|
+| Windows i7-12700K，20 线程 | 2256 / 12106 | 1887 / 9083 | 83.6% / 75.0% |
+| Mac，12 核 | 4120 / 18780 | 4020 / 15988 | 97.6% / 85.1% |
 
-本轮已经验证的共享负载与 ARM64 完整枚举修复提交 Runtime `02ac23a0`。全量测试尚未结束，此提交不代表完整发布验收通过。
+官方结果：[Windows native](https://browser.geekbench.com/v6/cpu/19587901)、[Windows Trames](https://browser.geekbench.com/v6/cpu/19587915)、[Mac native](https://browser.geekbench.com/v6/cpu/19587927)、[Mac Trames](https://browser.geekbench.com/v6/cpu/19587937)。均已逐页读取确认。claim URL 保持私有并从日志输出移除。
+
+Mac 微基准是新固定工作基线：sysbench CPU 10,000 events，全核心；内存每线程 128 MiB；fio 32 MiB I/O、64 MiB 文件、同步引擎、fsync；iperf3 guest loopback 4 streams。没有历史同 cohort 基线，不能据此宣称没有性能回退。首轮内存按 2 GiB/线程均分后被原工具截为 2040 MiB，属于 fixture 计数错误，已修正并仅重跑该微基准。
+
+## 适配器与证据
+
+共享 Runtime QA 定义提交 `c3adc2f4`；这只是已验证阶段的主线提交，不是全矩阵通过或产品更新。原生桌面适配负责截图/关闭/剪贴板/生命周期；共享 guest 负责应用工作负载，最终报告独立核验像素和字节。
+
+- 13 项框架回归通过；真实产品结果与合成测试分开。
+- Mac 支持 `running / busy`，已有运行 guest 不会被误认作自己启动并停止。
+- Windows SSH worker 使用临时文件 SCP，避免超过 Windows 命令行长度；只清理本轮创建的临时目录。
+- SHM/GTK 使用精确标题且启动前要求没有同名窗口，避免关闭用户窗口。原始 GTK 本轮 title 为 `Application Class`。
+- 原生截图有界等待首帧。Firefox/foot/code-server 保持严格 sRGB 三色；原始 SHM/GTK 检查 client interior 方差并拒绝全白/全黑/纯色。
+- 剪贴板测试保留原可读取格式，外部用户改动发生时不覆盖其新内容。
+- 原始应用依赖在线安装在 Windows 多次触发 resident 退出；改为宿主下载官方 APT 清单、逐包校验的离线 fixture。SHA-only 安全更新包需按 APT SHA-256 补齐，不能只解析 MD5 字段。
+
+主要证据目录（ignored build artifacts，报告包含 SHA-256 与原始日志）：
+
+- `target/release-qa-full-{macos,windows}-apps-graphics-cycles-20261212/`
+- `target/release-qa-full-macos-code-server-visible-modal-20261212/`
+- `target/release-qa-full-macos-interop-micro-20261212/`
+- `target/release-qa-full-macos-micro-fixed-20261212/`
+- `target/release-qa-full-windows-interop-20261212/`
+- `target/release-qa-full-macos-gvisor-mapped-20261212/`
+- `target/release-qa-full-windows-gvisor-original-results.json`
+- `target/release-qa-full-{macos,windows}-libc-original-results.json`
+- `target/release-qa-full-macos-wayland-glibc-original-results.json`
+- `target/release-qa-full-macos-geekbench-20261212/`
+
+## 尚未完成
+
+以下仍须继续，不以缺适配器的 blocked 行冒充全量执行：
+
+- Windows code-server、Wayland、glibc、微基准与原始 CTS 子集；Mac glibc、Vulkan ICD/CTS。
+- 完成 Linux 原生完整 gVisor；逐项比较 Windows 差异，归档正确 LTP PID2 轮及原生比较。
+- Docker 容器访问 guest/host 及宿主访问容器发布端口。
+- 真实新安装首启、上一稳定版数据升级与 App UI；必须备份/恢复原 Dev 数据，不能清空用户数据后丢失，也不创建第三套部署。
+- 原生键盘输入、150%/200% HiDPI/拉伸、文件共享与权限、托盘后台保活、音频设备打开、应用内存回收、断网/唤醒恢复。
+- 将外部长时标准套件结果接入统一按需入口，保留准确库存、输入身份、子项结果与现场。
+- IME 与音频听感保留人工 checklist，不自动判通过。

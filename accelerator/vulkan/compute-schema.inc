@@ -47,6 +47,7 @@ static const struct compute_extension compute_extensions[] = {
     {"VK_EXT_sample_locations", 1UL << 43},
     {"VK_KHR_synchronization2", 1UL << 44},
     {"VK_EXT_depth_clip_enable", 1UL << 45},
+    {"VK_EXT_image_robustness", 1UL << 46},
 };
 static const struct compute_feature compute_features[] = {
     {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES, offsetof(VkPhysicalDevice16BitStorageFeatures, storageBuffer16BitAccess), 4, 0, 1UL << 1, VK_API_VERSION_1_1},
@@ -78,6 +79,7 @@ static const struct compute_feature compute_features[] = {
     {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINE_RASTERIZATION_FEATURES_EXT, offsetof(VkPhysicalDeviceLineRasterizationFeaturesEXT, rectangularLines), 6, 111, 1UL << 42, UINT32_MAX},
     {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES, offsetof(VkPhysicalDeviceSynchronization2Features, synchronization2), 1, 117, 1UL << 44, VK_API_VERSION_1_3},
     {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_ENABLE_FEATURES_EXT, offsetof(VkPhysicalDeviceDepthClipEnableFeaturesEXT, depthClipEnable), 1, 118, 1UL << 45, UINT32_MAX},
+    {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ROBUSTNESS_FEATURES, offsetof(VkPhysicalDeviceImageRobustnessFeatures, robustImageAccess), 1, 119, 1UL << 46, VK_API_VERSION_1_3},
 };
 static const struct compute_core12 compute_core12[] = {
     {39, 0},

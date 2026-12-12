@@ -76,7 +76,7 @@ The `mesa-gles` package provides the GLES entry point.
   - Drag a tab down into the workspace to detach it into a floating window, or drag tabs left/right to reorder.
   - Drag the bottom-right corner of a floating window to resize it.
   - Minimize sends the window to an inactive tab; tap the tab to restore it.
-- **Keyboard, Touch & Pointer**: Hardware keyboards, touch gestures, and trackpad/mouse pointers route to the focused window. Tap any terminal tab or terminal area to return keyboard focus to the shell while keeping graphical windows open.
+- **Keyboard, Touch & Pointer**: Tap to click, swipe with one finger to scroll, or hold for 0.4 seconds before dragging to select text. Mouse and Pencil drags still send pointer motion with the button held. Tap any terminal tab or terminal area to return keyboard focus to the shell while keeping graphical windows open.
 - **Native IME**: Applications supporting `text-input` v1/v3 (such as `weston-editor`) work with the iPadOS software keyboard and IME composition.
 - **Clipboard**: Bidirectional UTF-8 text copy/paste (up to 16 KiB) works via app menus, hardware keyboard shortcuts, or the iPadOS edit menu when Host Access is enabled. Image clipboard and drag-and-drop are not yet supported.
 

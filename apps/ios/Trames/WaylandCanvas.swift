@@ -82,6 +82,7 @@ final class WaylandCanvas: WaylandInputView {
     private var presentations: [WaylandPresentation] = []
     private var foregroundObserver: NSObjectProtocol?
     private var pressedButton: Int?
+    private weak var pointerTouch: UITouch?
     private var visibleRects: [CGRect] = []
     @MainActor private final class RefreshTarget: NSObject {
         weak var canvas: WaylandCanvas?
@@ -143,6 +144,17 @@ final class WaylandCanvas: WaylandInputView {
         scroll.allowedTouchTypes=[NSNumber(value:UITouch.TouchType.indirectPointer.rawValue)]
         scroll.allowedScrollTypesMask = .all
         scroll.cancelsTouchesInView=false; scroll.delaysTouchesEnded=false; addGestureRecognizer(scroll)
+        // Do not send a speculative button press: a finger pan would select
+        // text before UIKit could distinguish scrolling from a click.
+        let tap = UITapGestureRecognizer(target:self, action:#selector(fingerTap(_:)))
+        let pan = UIPanGestureRecognizer(target:self, action:#selector(fingerScroll(_:)))
+        pan.maximumNumberOfTouches = 1
+        let drag = UILongPressGestureRecognizer(target:self, action:#selector(fingerDrag(_:)))
+        drag.minimumPressDuration = 0.4
+        for gesture in [tap, pan, drag] as [UIGestureRecognizer] {
+            gesture.allowedTouchTypes = [NSNumber(value:UITouch.TouchType.direct.rawValue)]
+            addGestureRecognizer(gesture)
+        }
         foregroundObserver = NotificationCenter.default.addObserver(forName:UIApplication.didBecomeActiveNotification,object:nil,queue:.main) { [weak self] _ in
             MainActor.assumeIsolated { self?.cancelPresentations();self?.lastRevision = nil }
         }
@@ -157,16 +169,50 @@ final class WaylandCanvas: WaylandInputView {
         // surfaces must not intercept another native window's controls.
         return visibleRects.isEmpty || visibleRects.contains { $0.contains(location) }
     }
-    override func touchesBegan(_ touches:Set<UITouch>,with event:UIEvent?) {
-        guard pressedButton == nil, let touch=touches.first else { return }
-        onFocus?();pointer(touch.location(in:self));becomeFirstResponder()
-        let button = event?.buttonMask.contains(.secondary) == true ? 0x111 : 0x110
+    private func press(_ button:Int, at point:CGPoint) {
+        onFocus?();pointer(point);becomeFirstResponder()
         pressedButton=button
-        sendInput?(["op":"button","button":button,"pressed":true,"time":UInt32(truncatingIfNeeded:UInt64(touch.timestamp*1000))])
+        sendInput?(["op":"button","button":button,"pressed":true,"time":inputTime])
     }
-    override func touchesMoved(_ touches:Set<UITouch>,with event:UIEvent?) { if let touch=touches.first {pointer(touch.location(in:self))} }
+    private func releaseButton() {
+        guard let button=pressedButton else {return}
+        pressedButton=nil
+        pointerTouch=nil
+        sendInput?(["op":"button","button":button,"pressed":false,"time":inputTime])
+    }
+    @objc private func fingerTap(_ gesture:UITapGestureRecognizer) {
+        guard pressedButton == nil else {return}
+        press(0x110, at:gesture.location(in:self))
+        releaseButton()
+    }
+    @objc private func fingerScroll(_ gesture:UIPanGestureRecognizer) {
+        guard pressedButton == nil, gesture.state == .began || gesture.state == .changed else {return}
+        if gesture.state == .began {
+            onFocus?()
+            pointer(gesture.location(in:self))
+        }
+        sendScroll(gesture)
+    }
+    @objc private func fingerDrag(_ gesture:UILongPressGestureRecognizer) {
+        guard pointerTouch == nil else {return}
+        switch gesture.state {
+        case .began: press(0x110, at:gesture.location(in:self))
+        case .changed: pointer(gesture.location(in:self))
+        case .ended, .cancelled, .failed: releaseButton()
+        default: break
+        }
+    }
+    override func touchesBegan(_ touches:Set<UITouch>,with event:UIEvent?) {
+        guard pressedButton == nil, let touch=touches.first(where:{$0.type != .direct}) else {return}
+        pointerTouch=touch
+        press(event?.buttonMask.contains(.secondary) == true ? 0x111 : 0x110, at:touch.location(in:self))
+    }
+    override func touchesMoved(_ touches:Set<UITouch>,with event:UIEvent?) {
+        if let touch=pointerTouch, touches.contains(touch) {pointer(touch.location(in:self))}
+    }
     override func touchesEnded(_ touches:Set<UITouch>,with event:UIEvent?) {
-        if let touch=touches.first, let button=pressedButton { pointer(touch.location(in:self));sendInput?(["op":"button","button":button,"pressed":false,"time":UInt32(truncatingIfNeeded:UInt64(touch.timestamp*1000))]);pressedButton=nil }
+        guard let touch=pointerTouch, touches.contains(touch) else {return}
+        pointer(touch.location(in:self));releaseButton()
     }
     override func touchesCancelled(_ touches:Set<UITouch>,with event:UIEvent?) { touchesEnded(touches,with:event) }
     @objc private func hover(_ gesture:UIHoverGestureRecognizer) {
@@ -178,8 +224,11 @@ final class WaylandCanvas: WaylandInputView {
         // Scroll-wheel/trackpad scrolling has no pressed pointer touch. A
         // primary-button drag already travels through touchesMoved/Ended.
         guard gesture.numberOfTouches == 0 else { return }
-        let delta=gesture.translation(in:self);gesture.setTranslation(.zero,in:self)
         pointer(gesture.location(in:self))
+        sendScroll(gesture)
+    }
+    private func sendScroll(_ gesture:UIPanGestureRecognizer) {
+        let delta=gesture.translation(in:self);gesture.setTranslation(.zero,in:self)
         sendInput?(["op":"scroll","horizontal":-delta.x,"vertical":-delta.y,"time":inputTime])
     }
     private var inputTime:UInt32 { UInt32(truncatingIfNeeded:UInt64(ProcessInfo.processInfo.systemUptime*1000)) }

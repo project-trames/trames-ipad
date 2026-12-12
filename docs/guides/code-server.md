@@ -1,10 +1,39 @@
 # code-server 开发验证（实验性记录）
 
-> **注意**：本文档是 ARM64 Linux 后端的内部兼容性试跑笔记，**并非已交付的 iPad 正式功能**（远端握手仍存在超时问题）。普通用户请勿在日常环境上直接套用以下步骤。
+## iPad 真机复验（2026-12-13）
 
-HTTP 服务和编辑器欢迎页已启动；远端握手仍超时，文件保存、集成终端和扩展须分别验收；VFS inotify 和原版 Node
-`fs.watch` 已通过[独立验证](../validation/inotify.md)。
-请使用独立测试磁盘，暂勿把现有 Alpine 环境直接切换到另一发行分支。
+已准备好的 Alpine 环境可在终端执行 `code-server`，再从 Trames 内置浏览器选择
+`127.0.0.1:8080`。口令见用户自己的 `~/.config/code-server/config.yaml`。
+保持终端运行，按 Ctrl+C 停止。首次启动、文件枚举和首次终端可能各需数十秒到数分钟。
+实测在内置浏览器中编辑并保存 Python 文件，在集成终端执行后读到了两行预期输出。
+Alpine Firefox 142 在同一服务上出现过内容进程 SIGSEGV，扩展功能未验收。
+
+### 准备兼容包
+
+[启动脚本](../../scripts/code-server-alpine.sh) 面向已准备的 ARM64 musl 目录，
+脚本本身不包含 Node 和编辑器。此次使用独立 Node 24.22.1、code-server 4.141.0，
+保留 Alpine 系统 Node。将专用 Node 及其配套库放在
+`/opt/code-server/runtime/{bin,lib}`，npm 包目录为
+`/opt/code-server/node_modules/code-server`。按下文应用父子进程握手补丁。
+以 [工作台设置](../../tests/fixtures/code-server-settings.json) 为基础初始化
+`/opt/code-server/data/{User,Machine}/settings.json`，此次保留终端默认 GPU 设置。
+已有用户配置应保留。将启动脚本以可执行权限安装为 `/usr/local/bin/code-server`。
+
+请在相同架构、相同 Node 头文件的 Alpine 构建机上显式重编终端模块。
+此次 npm 包的 `prebuilds/linux-arm64/pty.node` 依赖 glibc 动态加载器，
+导致工作台能编辑文件，但集成终端一直没有提示符。以下示例使用已经缓存的头文件。
+
+```sh
+cd /opt/code-server/node_modules/code-server/lib/vscode/node_modules/node-pty
+node-gyp rebuild --nodedir="$HOME/.cache/node-gyp/$(node -p process.versions.node)"
+node -e 'require("./"); console.log("node-pty loaded")'
+```
+
+分发时保留 `build/Release/pty.node`。更新模块后重新启动服务，或在命令面板执行
+`Developer: Restart Pty Host` 并新建终端。启动器为子进程启用 `--jitless` 和
+`VSCODE_CLI=1`，只对该进程树生效。需要 V8 JIT 时使用独立的 Trames 终端。
+
+以下保留早期 Linux 后端的构建与探测方法。早期握手超时结果不代表上述真机复验。
 
 ## 已采用的输入
 

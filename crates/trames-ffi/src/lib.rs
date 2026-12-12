@@ -997,8 +997,13 @@ mod environment_config_tests {
         assert_eq!(config["boot"]["mode"], "android");
         assert_eq!(config["network"]["mode"], "host");
         assert!(codec(serde_json::json!({"action":"encode","value":config})).is_ok());
+        let decoded =
+            codec(serde_json::json!({"action":"decode","toml":"[resources]\ncpuz=4"})).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&decoded).unwrap();
+        assert_eq!(manifest["resources"]["cpus"], "all");
+        assert!(manifest["resources"].get("cpuz").is_none());
         assert!(
-            codec(serde_json::json!({"action":"decode","toml":"[resources]\ncpuz=4"})).is_err()
+            codec(serde_json::json!({"action":"decode","toml":"[resources]\ncpus=0"})).is_err()
         );
     }
     #[test]

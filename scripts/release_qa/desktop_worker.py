@@ -135,6 +135,56 @@ def script_for(request):
             + 'python3 ' + root + '/guest.py ' + root + '/request.json\nresult=$?\nrm -rf ' + root + '\nexit "$result"\n').encode()
 
 
+def docker_roundtrip(target, request):
+    """The host-network client asks the host to check the bridge publication."""
+    import http.client
+    import http.server
+
+    token = request['token']
+    verified = threading.Event()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def setup(self):
+            self.request.settimeout(10)
+            super().setup()
+
+        def do_GET(self):
+            prefix = '/' + token + '/'
+            port = self.path[len(prefix):]
+            if not self.path.startswith(prefix) or not port.isdecimal() or not 0 < int(port) < 65536:
+                self.send_error(400)
+                return
+            conn = http.client.HTTPConnection('127.0.0.1', int(port), timeout=8)
+            try:
+                conn.request('GET', '/index.html')
+                response = conn.getresponse()
+                if response.status != 200 or response.read(256) != (token + '\n').encode():
+                    self.send_error(502)
+                    return
+            finally:
+                conn.close()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(('host-' + token + '\n').encode())
+            verified.set()
+
+    with http.server.HTTPServer(('127.0.0.1', 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            result = one(target, dict(request, docker_host_port=server.server_port))
+        finally:
+            server.shutdown()
+            thread.join()
+    if result.get('status') == 'completed' and result.get('exit_code') == 0:
+        if not verified.is_set():
+            result.update(status='failed', reason='missing native Docker network receipt')
+        else:
+            result['assertions'] = dict(container_loopback=True, guest_published=True,
+                                        host_published=True, host_network_client=True)
+    return result
+
+
 def one(target, request):
     with tempfile.TemporaryDirectory(prefix='trames-release-host-') as scratch:
         directory = Path(scratch)
@@ -476,6 +526,8 @@ def main(plan):
                         module={'__name__':'qa_host_files'}
                         exec(compile(request['host_module_source'],'qa_host_checks.py','exec'),module)
                         result=module['run'](target,request)
+                    elif request['id']=='apps.docker':
+                        result=docker_roundtrip(target,request)
                     elif request['driver']=='original-suite':
                         module={'__name__':'qa_original_suite'}
                         exec(compile(request['host_module_source'],'qa_original_suite.py','exec'),module)

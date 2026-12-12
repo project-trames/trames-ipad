@@ -21,6 +21,14 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_docker_success_requires_native_callback(self):
+        from unittest.mock import patch
+        run = WORKER['docker_roundtrip']
+        with patch.dict(run.__globals__, one=lambda *_: dict(status='completed', exit_code=0)):
+            result = run({}, dict(token='test'))
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('network receipt', result['reason'])
+
     def test_fault_handler_receipt_requires_unlink_exit_and_clean_assertions(self):
         check = runpy.run_path(str(ROOT/'scripts/release_qa/gvisor-desktop.py'))['fault_exit_receipt']
         start = '[ RUN      ] FaultTest.InRange\n'

@@ -148,3 +148,29 @@ Windows 静态 malloc-brk-fail 的独立诊断见 target/qa-vmfill.log。填充�
 Runtime 42ce4658。target/qa-low-win-libc.log 记录每个原始 ELF 的 SHA-256 检查和原版 runtest 结果。pthread_robust 和 sscanf_long 的动态、静态版本以及 malloc-brk-fail-static 均在默认条件下通过，动态 malloc 对照也通过。pthread_atfork-errno-clobber 两项以 UID 65534 运行通过。daemon-failure 两项仅在子 shell 将 NOFILE 设为 1024 后通过，默认 1048576 的 5 秒超时仍保留。未改系统默认值。
 
 target/qa-low-alpine-code 的最终汇总为 passed，耗时 137.65 秒。真实工作台、工作目录、文件监听、终端回执、原生窗口像素、干净退出均通过。运行期间输入未变。共享验收脚本提交为 5070d54d，产品保持各自实测的 Runtime 版本。
+
+## Debian 工作台补测
+
+Windows 18e8ec2 的 target/qa-low-win-code 在 92.89 秒进入健康检查，97.84 秒调用 WebDriver:Navigate，240 秒预算内未收到浏览器响应。运行结束核对并恢复 cts 的原始配置。该项仍超时，与 Alpine 通过记录分列。
+
+## Docker 网络
+
+原测试已检查默认 runc、overlay2、seccomp、离线导入、容器重启和持久化。桌面入口另用桥接容器在 8080 响应随机令牌，由 Docker 在 127.0.0.1 动态发布端口。验证容器回环和来宾读取，再用独立的 host 网络容器访问宿主回环服务，由宿主读取桥接容器的发布端口，校验令牌后回传确认。此方向使用 host 网络，不代表桥接出站 NAT 已测。检查范围不含外网。Alpine 的 BusyBox 缺少 httpd，使用同一 BusyBox 的 nc 及固定响应脚本，镜像内没有安装其他包。
+
+Windows 42ce4658 的基线与对照如下。
+
+- qa-dock1-windev 暴露 docker info 单次探测超时导致整个就绪检查提前终止。改用 60 秒单调时钟总预算，单次超时后仍需成功执行 docker info。
+- qa-dock3-windev 到 qa-dock11-windev 依次定位到原版代理的发布路径。直接访问 172.17.0.2 返回正确令牌，独立代理也可访问。改用 57346 端口、改在首次启动测试、改为宿主先访问均未解决。代理和普通来宾看到相同路由和网络命名空间。
+- 单独的最小诊断 qa-dtrace.log、qa-dcalls 显示代理 accept4 在连接事件后返回 EAGAIN，没有进入转发。诊断额外写入 10,798,795 字节调用记录，不能作为性能样本。正式验收不启用 TRAMES_TRACE。
+- 原生 socket 策略路径原先固定使用入站接口 2。d680a1b8 对两端均为回环地址的流量按 lo 处理，其他流量沿用上行接口。继续执行策略检查。Apple 网络测试 230 通过，原生 Linux 231 通过，各 1 忽略。验收框架 23/23，含宿主回执缺失的反例。
+
+### 正式复验结果
+
+Mac adb491d 和 Windows 369159c 的 Dev 都固定在 Runtime d680a1b8。使用原版 docker-proxy、默认 daemon 参数和动态发布端口，未启用调用跟踪。两端实际分配 49152，原生命周期及四项网络断言全部通过。Mac 15.85 秒，Windows 34.84 秒，见 target/qa-loif-macdev 和 target/qa-loif-windev。测试负载提交为 9e3edf6b。
+
+复验使用现有开发机私有的 targets 文件，按当前安装修订填写 expected_runtime。以下命令从产品仓库根运行，每次使用新输出目录。
+
+```sh
+target/release-qa-tools/bin/python scripts/run-release-gate.py --acceptance --platform macos --suite docker --targets target/qa-loif.toml --target macdev --output "target/mac-docker-$(date +%s)" --execute
+target/release-qa-tools/bin/python scripts/run-release-gate.py --acceptance --platform windows --suite docker --targets target/qa-loif.toml --target windev --output "target/win-docker-$(date +%s)" --execute
+```

@@ -127,8 +127,7 @@ def compatibility_probe_outputs(plan, repo, headers):
     allowed = {'.github/ios-validation-plan.json', '.github/workflows/ios.yml',
                '.github/workflows/linux.yml', 'scripts/ios-ci-scope.py',
                'tests/integration/firefox.py', 'tests/integration/firefox-prepare.py',
-               'tests/fixtures/firefox-socket-probe.c',
-               'scripts/publish-ios-build35.py', '.github/workflows/publish-ios-build35.yml'}
+               'tests/fixtures/firefox-socket-probe.c'}
     if any(path not in allowed and not path.startswith('docs/') for path in changed):
         raise RuntimeError('Compatibility probe reuse requires unchanged runtime, build and existing tests')
     for platform, workflow in [('linux', 'linux.yml'), ('apple', 'ios.yml')]:
@@ -459,7 +458,7 @@ def device_build_outputs(plan, repo, headers):
         delta = subprocess.check_output(['git', 'diff', '--name-only', metadata['sha'], 'HEAD'], text=True).splitlines()
         allowed = {'.github/ios-validation-plan.json', '.github/workflows/ios.yml',
                    'scripts/ios-ci-scope.py', 'apps/ios/project.yml', '.github/workflows/linux.yml',
-                   'scripts/publish-ios-release-1.1.py', 'README.md'}
+                   'README.md'}
         if any(p not in allowed and not p.startswith('docs/') for p in delta):
             raise RuntimeError('Metadata repackaging must preserve all compiled sources')
         project = 'apps/ios/project.yml'
@@ -1412,7 +1411,7 @@ def main():
                     if plan.get('repackage'):
                         reuse=plan['repackage']
                         paths=subprocess.check_output(['git','diff','--name-only',reuse['sha'],'HEAD'],text=True).splitlines()
-                        allowed={'.github/ios-validation-plan.json','.github/workflows/ios.yml','scripts/ios-ci-scope.py','scripts/build-ios.sh','scripts/finalize-ios-app.py','README.md','docs/validation/release-1.0.json','docs/validation/release-1.0.md','scripts/publish-ios-release-1.0.py','.github/workflows/release-1.0.yml','tests/integration/multiple-terminals.py','apps/ios/TramesUITests/LaunchTests.swift','apps/ios/TramesTests/WorkspaceInteractionTests.swift'}
+                        allowed={'.github/ios-validation-plan.json','.github/workflows/ios.yml','scripts/ios-ci-scope.py','scripts/build-ios.sh','scripts/finalize-ios-app.py','README.md','docs/validation/release-1.0.json','docs/validation/release-1.0.md','tests/integration/multiple-terminals.py','apps/ios/TramesUITests/LaunchTests.swift','apps/ios/TramesTests/WorkspaceInteractionTests.swift'}
                         if any(path not in allowed for path in paths):raise RuntimeError('Repackaging must preserve compiled app sources and build settings')
                         with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/runs/{reuse['run']}/jobs",headers=dict(request.headers)),timeout=30) as response:
                             jobs=json.load(response)['jobs']

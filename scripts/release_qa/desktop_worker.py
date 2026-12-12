@@ -238,6 +238,9 @@ def one(target, request):
                     ready = json.loads(text.split(':', 1)[1])
                     if ready.get('token') != request['token']:
                         raise ValueError('wrong browser readiness token')
+                    # The initial browser frame cannot stand in for a later
+                    # workspace capture. Retain the last candidate on timeout.
+                    png = None
                     try:
                         if ready.get('kind')=='close':
                             png=capture(target,dict(request,native_close=True,native_input=None,native_resize=False),directory)
@@ -257,6 +260,7 @@ def one(target, request):
                             while True:
                                 resizing=request.get('native_resize')
                                 candidate=capture(target, dict(request,native_close=False), directory)
+                                png = candidate
                                 if resizing:
                                     resized_window=json.loads((directory/'native.png.metadata.json').read_text(encoding='utf-8-sig'))
                                 request['native_input']=None;request['native_resize']=False

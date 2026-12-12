@@ -93,7 +93,7 @@ def verify(case, result, folder):
             (folder/'native.png').write_bytes(data)
             import runpy
             metrics=runpy.run_path(str(ROOT/'scripts/release_qa/pixels.py'))['content_pixels' if case.get('pixel_oracle')=='content' else 'marker_pixels'](data)
-            assertions['native_pixels']=metrics.pop('passed')
+            assertions['native_pixels']=metrics.pop('passed') and not result.get('native_capture_error')
             result['image']=metrics
             if case.get('native_resize'):
                 window=result.get('native_resize_window',{})

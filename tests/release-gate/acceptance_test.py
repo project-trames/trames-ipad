@@ -73,6 +73,32 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(result['status'], 'timed_out')
         self.assertEqual(result['browser_elapsed_seconds'], dict(first_get=2.1, page_ready=2.3))
 
+    @unittest.skipUnless(os.name == 'posix', 'synthetic shell fixture is POSIX')
+    def test_workspace_capture_failure_cannot_reuse_initial_browser_pixels(self):
+        from unittest.mock import Mock, patch
+        source = """import json
+for kind in ['firefox', 'code-server']:
+    print('TRAMES_QA_READY:' + json.dumps(dict(token='two-frames', kind=kind)), flush=True)
+    assert input() == 'CAPTURED:two-frames'
+print('TRAMES_QA_RESULT:' + json.dumps(dict(status='completed', id='apps.code-server')))
+"""
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d)/'fake-cli'
+            fake.write_text('#!/bin/sh\nexec /bin/sh -s\n')
+            fake.chmod(0o755)
+            request = dict(id='apps.code-server', token='two-frames', timeout=3,
+                           driver='code-server', guest_source=source,
+                           pixel_probe_source='def marker_pixels(data): return dict(passed=True)')
+            capture = Mock(side_effect=[base64.b64encode(b'first').decode(), TimeoutError('second')])
+            with patch.dict(WORKER['one'].__globals__, capture=capture):
+                result = WORKER['one'](dict(platform='macos', cli=str(fake), environment='synthetic'), request)
+            self.assertEqual(capture.call_count, 2)
+            self.assertEqual(result['status'], 'failed')
+            self.assertIn('second', result['native_capture_error'])
+            self.assertNotIn('native_png', result)
+            case = dict(id=request['id'], driver='code-server', assertions=['native_pixels'])
+            self.assertFalse(QA['verify'](case, result, Path(d))['assertions']['native_pixels'])
+
     def test_docker_success_requires_native_callback(self):
         from unittest.mock import patch
         run = WORKER['docker_roundtrip']

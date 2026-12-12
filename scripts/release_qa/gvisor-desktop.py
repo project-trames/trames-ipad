@@ -240,14 +240,24 @@ def main():
                     if process.poll() is None:
                         process.kill(); process.wait(timeout=10)
             code = process.returncode
+            elapsed = time.monotonic() - started
             progress.remaining()
-            exported = call(work, ['env', 'exec', 'cts', '--', '/bin/cat',
-                                  result_path], check=False)
-            if exported.returncode == 0:
-                xml.write_bytes(exported.stdout)
+            if timed:
+                # Killing the client does not join its guest process. A late
+                # writer can replace the next attempt's XML or contend with
+                # its workers. Reuse the same test session only after stop
+                # has completed. Keep the original deadline and failure.
+                call(None, ['env', 'stop', 'cts'])
+                call(None, ['env', 'start', 'cts'])
+                parsed = None
             else:
-                xml.with_suffix('.export-error').write_bytes(exported.stderr)
-            parsed = xml_rows(xml, code, cases, stderr) if not timed else None
+                exported = call(work, ['env', 'exec', 'cts', '--', '/bin/cat',
+                                      result_path], check=False)
+                if exported.returncode == 0:
+                    xml.write_bytes(exported.stdout)
+                else:
+                    xml.with_suffix('.export-error').write_bytes(exported.stderr)
+                parsed = xml_rows(xml, code, cases, stderr)
         finally:
             if args.native_mounts:
                 call(work, ['env', 'exec', 'cts', '--', '/bin/sh', '-ec',
@@ -269,7 +279,7 @@ def main():
                 status = 'passed'
                 messages = ['fault.cc signal handler removed TEST_PREMATURE_EXIT_FILE and exited 0 before XML']
             rows.append(dict(suite=suite, case=cases[0], status=status, messages=messages,
-                             code=code, seconds=time.monotonic() - started, log_stem=stem))
+                             code=code, seconds=elapsed, log_stem=stem))
             checkpoint(); print(len(rows), suite, cases[0], status, flush=True)
         else:
             completed = [c for c in cases if c in progress.completed]

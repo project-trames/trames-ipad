@@ -1,6 +1,6 @@
 # 共享可写页的硬件写入发布改造提案
 
-状态为设计评审稿。生产执行路径尚未改动。数据见[桌面 Firefox 对照](../validation/firefox-desktop-latency-20261212.md)。
+首批写入方版本与独立脏账本已落地，见[实测与验证边界](../validation/hardware-write-publication-20261212.md)。以下保留原设计和后续验收项目。数据见[桌面 Firefox 对照](../validation/firefox-desktop-latency-20261212.md)。
 
 ## 要解决的两个问题
 

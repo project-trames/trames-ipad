@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Synthetic harness tests only; never constitute product/device acceptance."""
+import base64
+import contextlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT=Path(__file__).resolve().parents[2]
+CORE=runpy.run_path(str(ROOT/'scripts/run-release-gate.py'))
+QA=runpy.run_path(str(ROOT/'scripts/release_acceptance.py'))
+WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
+
+
+class AcceptanceTests(unittest.TestCase):
+    def test_matrix_has_exact_cli_contracts_and_no_duplicate_workloads(self):
+        m=QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')
+        cases=[c for c in m['cases'] if c['driver']=='cli']
+        self.assertEqual(len(cases),12)
+        self.assertTrue(all(len(c['platforms'])==5 for c in cases))
+        self.assertTrue(all(c.get('reason') for c in m['cases'] if c['driver'] in ['manual','blocked']))
+
+    def test_plan_does_not_execute_without_explicit_flag_and_missing_binding_blocks(self):
+        with tempfile.TemporaryDirectory() as d,contextlib.redirect_stdout(io.StringIO()):
+            code=QA['main'](['--platform','windows','--suite','cli','--output',d],CORE)
+            report=json.loads((Path(d)/'summary.json').read_text())
+            self.assertEqual(code,0)
+            self.assertFalse(report['passed'])
+            self.assertEqual(report['counts'],{'blocked':12})
+            self.assertFalse(list(Path(d).rglob('worker.stdout')))
+
+    def test_wrong_stream_or_modified_artifact_is_not_a_pass(self):
+        case=next(c for c in QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')['cases'] if c['id']=='hash.base64')
+        record=dict(id=case['id'],status='completed',exit_code=0,stdout=base64.b64encode(b'hash: ok\n').decode(),stderr='',artifacts={'/work/decoded':base64.b64encode(b'corrupted').decode()})
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(QA['verify'](case,record,Path(d))['status'],'failed')
+
+    def test_black_native_screenshot_cannot_pass_browser_dom_assertions(self):
+        from PIL import Image
+        image=io.BytesIO();Image.new('RGB',(32,32)).save(image,format='PNG')
+        case=next(c for c in QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')['cases'] if c['id']=='gui.firefox')
+        record=dict(id=case['id'],status='completed',assertions={'dom_loaded':True,'title':True,'clean_exit':True},native_png=base64.b64encode(image.getvalue()).decode())
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(QA['verify'](case,record,Path(d))['status'],'failed')
+
+    @unittest.skipUnless(os.name=='posix','synthetic shell fixture is POSIX')
+    def test_real_transport_keeps_literal_script_and_checks_guest_results(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake=root/'fake-cli'
+            fake.write_text('#!'+sys.executable+'\nimport os\nos.execv("/bin/sh",["sh","-s"])\n');fake.chmod(0o755)
+            request=dict(id='fixture.literal',token='0123456789abcdef',driver='cli',timeout=3,
+                         guest_source=(ROOT/'runtime/tests/acceptance/release/guest.py').read_text(),
+                         case={'id':'fixture.literal','requires':['/bin/sh'],'script':"printf '%s' 'a b;$(literal)'",'stdout':'a b;$(literal)'})
+            result=WORKER['one']({'platform':'macos','cli':str(fake),'environment':'synthetic'},request)
+            self.assertEqual(result['status'],'completed')
+            self.assertEqual(base64.b64decode(result['stdout']),b'a b;$(literal)')
+            self.assertEqual(result['token'],request['token'])
+            self.assertFalse(Path('/tmp/trames-qa-bootstrap-'+request['token']).exists())
+
+    @unittest.skipUnless(os.name=='posix','synthetic shell fixture is POSIX')
+    def test_guest_timeout_returns_bounded_failure_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake=root/'fake-cli';fake.write_text('#!'+sys.executable+'\nimport os\nos.execv("/bin/sh",["sh","-s"])\n');fake.chmod(0o755)
+            request=dict(id='fixture.timeout',token='1234567890abcdef',driver='cli',timeout=.1,
+                         guest_source=(ROOT/'runtime/tests/acceptance/release/guest.py').read_text(),case={'requires':['/bin/sh'],'script':'sleep 10'})
+            result=WORKER['one']({'platform':'macos','cli':str(fake),'environment':'synthetic'},request)
+            self.assertEqual(result['status'],'timed_out')
+            self.assertFalse(Path('/tmp/trames-qa-bootstrap-'+request['token']).exists())
+
+    def test_contract_assertion_labels_alone_cannot_hide_failure(self):
+        case={'id':'contract.x','driver':'contract','assertions':['a','b']}
+        with tempfile.TemporaryDirectory() as d:
+            result=QA['verify'](case,{'id':'contract.x','status':'completed','assertions':{'a':True,'b':False}},Path(d))
+            self.assertEqual(result['status'],'failed')
+
+
+if __name__=='__main__':unittest.main()

@@ -246,6 +246,12 @@ def receipt(output, report):
 
 
 def main(argv=None):
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if '--acceptance' in arguments:
+        import runpy
+        entry = runpy.run_path(str(ROOT / 'scripts/release_acceptance.py'))
+        arguments.remove('--acceptance')
+        return entry['main'](arguments, globals())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--manifest', type=Path, default=ROOT / 'tests/release-gate/manifest.json')

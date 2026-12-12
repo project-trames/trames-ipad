@@ -21,9 +21,15 @@ WORKER=runpy.run_path(str(ROOT/'scripts/release_qa/desktop_worker.py'))
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_busy_mac_environment_is_never_claimed_as_owned_start(self):
+        self.assertTrue(WORKER['is_running']({'state':'running / busy'}))
+        self.assertFalse(WORKER['is_running']({'state':'stopped'}))
+        self.assertTrue(WORKER['is_running']({'running':True}))
+        with self.assertRaises(ValueError):WORKER['is_running']({'state':'unknown'})
+
     def test_matrix_has_exact_cli_contracts_and_no_duplicate_workloads(self):
         m=QA['matrix'](ROOT/'runtime/tests/acceptance/release-matrix.toml')
-        cases=[c for c in m['cases'] if c['driver']=='cli']
+        cases=[c for c in m['cases'] if c['suite']=='cli']
         self.assertEqual(len(cases),12)
         self.assertTrue(all(len(c['platforms'])==5 for c in cases))
         self.assertTrue(all(c.get('reason') for c in m['cases'] if c['driver'] in ['manual','blocked']))
@@ -95,6 +101,22 @@ class AcceptanceTests(unittest.TestCase):
             result=WORKER['one']({'platform':'macos','cli':str(fake),'environment':'synthetic'},request)
             self.assertEqual(result['status'],'timed_out')
             self.assertFalse(Path('/tmp/trames-qa-bootstrap-'+request['token']).exists())
+
+    @unittest.skipUnless(os.name=='posix' and __import__('shutil').which('node'),'native Node synthetic fixture required')
+    def test_node_web_transport_requires_real_host_and_guest_roundtrips(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake=Path(d)/'fake-cli'
+            fake.write_text('#!'+sys.executable+'\n'+"""import os,sys,pathlib
+ data=b""
+ while not data.endswith(bytes([101,120,105,116,32,34,36,114,101,115,117,108,116,34,10])):data+=os.read(0,1)
+ p=pathlib.Path(__file__).with_name("bootstrap.sh");p.write_bytes(data)
+ os.execv("/bin/sh",["sh",str(p)])
+ """.replace('\n ', '\n'));fake.chmod(0o755)
+            request=dict(id='apps.web',token='abcdef0123456789',driver='web',timeout=20,
+                         guest_source=(ROOT/'runtime/tests/acceptance/release/guest.py').read_text())
+            result=WORKER['one']({'platform':'macos','cli':str(fake),'environment':'synthetic'},request)
+            self.assertEqual(result['status'],'completed',result.get('reason'))
+            self.assertTrue(all(result['assertions'].get(k) for k in ['guest_http','guest_websocket','host_http','host_websocket','clean_exit']))
 
     def test_contract_assertion_labels_alone_cannot_hide_failure(self):
         case={'id':'contract.x','driver':'contract','assertions':['a','b']}

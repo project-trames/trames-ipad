@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-param([string]$Token,[string]$Output)
+param([string]$Token,[string]$Output,[switch]$Close)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
@@ -12,6 +12,7 @@ public static class QAWindow {
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+ [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h,uint m,IntPtr w,IntPtr l);
  public struct Rect {public int Left,Top,Right,Bottom;}
 }
 '@
@@ -29,3 +30,5 @@ $h=$found[0];[QAWindow]::SetForegroundWindow($h)|Out-Null;Start-Sleep -Milliseco
 $r=[QAWindow+Rect]::new();[QAWindow]::GetWindowRect($h,[ref]$r)|Out-Null
 $bitmap=[Drawing.Bitmap]::new($r.Right-$r.Left,$r.Bottom-$r.Top);$graphics=[Drawing.Graphics]::FromImage($bitmap)
 try {$graphics.CopyFromScreen($r.Left,$r.Top,0,0,$bitmap.Size);$bitmap.Save($Output,[Drawing.Imaging.ImageFormat]::Png)} finally {$graphics.Dispose();$bitmap.Dispose()}
+
+if($Close){if(-not [QAWindow]::PostMessageW($h,0x0010,[IntPtr]::Zero,[IntPtr]::Zero)){throw "Native WM_CLOSE failed"}}

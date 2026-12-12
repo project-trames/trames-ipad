@@ -34,13 +34,14 @@ def matrix(path):
         raise ValueError('expected a manual-only release matrix v1')
     seen = set()
     cli = json.loads((path.parent/'cli.json').read_text())
-    workflows = {c['id']: c for c in cli['cases']}
+    extra = json.loads((path.parent/'release/workflows.json').read_text())
+    workflows = {c['id']: c for c in cli['cases'] + extra['cases']}
     for case in data['cases']:
         name = case['id']
         if name in seen or not name or set(case['platforms']) - set(PLATFORMS):
             raise ValueError('duplicate/invalid matrix case: ' + name)
         seen.add(name)
-        if case['driver'] not in ['cli', 'firefox', 'contract', 'manual', 'blocked']:
+        if case['driver'] not in ['cli', 'firefox', 'web', 'graphics', 'contract', 'manual', 'blocked']:
             raise ValueError('unknown workload driver: ' + name)
         if case['driver'] == 'cli':
             if name not in workflows:
@@ -84,31 +85,21 @@ def verify(case, result, folder):
             hashes[name] = hashlib.sha256(data).hexdigest()
             ok = ok and hashes[name] == case['artifact_sha256'].get(name)
         result.update(status='passed' if ok else 'failed', artifact_sha256=hashes)
-    if case['driver'] == 'firefox':
+    if case['driver'] in ['firefox','graphics']:
         assertions = result.setdefault('assertions', {})
         png = result.pop('native_png', None)
         if png:
             data = base64.b64decode(png, validate=True)
             (folder/'native.png').write_bytes(data)
-            from PIL import Image, ImageCms
-            import io
-            image = Image.open(io.BytesIO(data))
-            profile = image.info.get('icc_profile')
-            image = image.convert('RGB')
-            if profile:
-                image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile('sRGB'), outputMode='RGB')
-            if image.width*image.height > 32*1024*1024:
-                raise ValueError('oversized screenshot')
-            # Color markers prove the local canvas reached actual presented pixels.
-            pixels = image.getdata()
-            colors = Counter(pixels)
-            assertions['native_pixels'] = all(colors[c] >= minimum for c, minimum in [((22,163,74),256),((213,57,169),64),((38,139,210),64)])
-            result['image'] = dict(width=image.width, height=image.height, marker_pixels={str(c):colors[c] for c in [(22,163,74),(213,57,169),(38,139,210)]})
+            import runpy
+            metrics=runpy.run_path(str(ROOT/'scripts/release_qa/pixels.py'))['marker_pixels'](data)
+            assertions['native_pixels']=metrics.pop('passed')
+            result['image']=metrics
         else:
             assertions['native_pixels'] = False
         if result['status'] == 'completed':
             result['status'] = 'passed' if all(assertions.get(k) is True for k in case['assertions']) else 'failed'
-    if case['driver'] == 'contract' and result['status'] == 'completed':
+    if case['driver'] in ['contract','web'] and result['status'] == 'completed':
         result['status'] = 'passed' if all(result.get('assertions', {}).get(k) is True for k in case['assertions']) else 'failed'
     return result
 
@@ -177,7 +168,7 @@ def main(argv, core):
         report = dict(schema_version=1, acceptance_matrix=True, mode='execute' if args.execute else 'plan', run_id=stamp,
                       scope='selected suites and explicit product/device targets only', matrix_sha256=core['digest'](args.matrix),
                       selection=dict(platforms=platforms, suites=sorted(suites), full_release=args.release), results=rows,
-                      inputs={str(f.resolve()):core['digest'](f) for f in [args.matrix, ACCEPTANCE/'cli.json', ACCEPTANCE/'release/guest.py', ACCEPTANCE/'release/firefox.html', Path(__file__), ROOT/'scripts/run-release-gate.py', ACCEPTANCE.parent.parent/'crates/trames-distro/src/environment.rs', ACCEPTANCE/'fixtures/legacy-profile.toml', *sorted((ROOT/'scripts/release_qa').glob('*.*'))] if f.is_file()})
+                      inputs={str(f.resolve()):core['digest'](f) for f in [args.matrix, ACCEPTANCE/'cli.json', ACCEPTANCE/'release/guest.py', ACCEPTANCE/'release/firefox.html', ACCEPTANCE/'release/workflows.json', Path(__file__), ROOT/'scripts/run-release-gate.py', ACCEPTANCE.parent.parent/'crates/trames-distro/src/environment.rs', ACCEPTANCE/'fixtures/legacy-profile.toml', *sorted((ROOT/'scripts/release_qa').glob('*.*'))] if f.is_file()})
         run = output/'runs'/stamp
         run.mkdir(parents=True)
         core['receipt'](output, report)
@@ -191,9 +182,11 @@ def main(argv, core):
                                guest_source=(ACCEPTANCE/'release/guest.py').read_text(), page=(ACCEPTANCE/'release/firefox.html').read_text())
                 if case['driver'] == 'cli':
                     request['case'] = case['workflow']
-                if case['driver'] == 'firefox' and group['target']['platform'] in ['macos','windows']:
+                if case['driver'] in ['firefox','graphics'] and group['target']['platform'] in ['macos','windows']:
                     suffix = 'macos.swift' if group['target']['platform'] == 'macos' else 'windows.ps1'
                     request['native_source'] = (ROOT/'scripts/release_qa'/('capture-'+suffix)).read_text()
+                    request['pixel_probe_source']=(ROOT/'scripts/release_qa/pixels.py').read_text()
+                if case['driver'] == 'graphics':request['native_close']=True
                 requests.append(request)
             plan = dict(target=group['target'], requests=requests)
             core['save'](folder/'plan-private.json', plan)

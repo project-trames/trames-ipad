@@ -46,7 +46,7 @@ def capture(target, request, directory):
         source.write_text(request['native_source'])
         binary = directory / 'capture'
         run_checked(['xcrun', 'swiftc', str(source), '-o', str(binary)])
-        run_checked([str(binary), request['token'], str(image)])
+        run_checked([str(binary), request['token'], str(image), *(['--close'] if request.get('native_close') else [])])
     elif target['platform'] == 'windows':
         source = directory / 'capture.ps1'
         source.write_text(request['native_source'], encoding='utf-8-sig')
@@ -59,7 +59,7 @@ $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Second
 Register-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Action $action -Principal $principal -Settings $settings -Force|Out-Null
 try {Start-ScheduledTask -TaskName $env:TRAMES_QA_TASK;Start-Sleep -Seconds 1;while((Get-ScheduledTask -TaskName $env:TRAMES_QA_TASK).State -eq 'Running'){Start-Sleep -Milliseconds 200};if((Get-ScheduledTaskInfo -TaskName $env:TRAMES_QA_TASK).LastTaskResult -ne 0){throw 'Interactive capture failed'}} finally {Unregister-ScheduledTask -TaskName $env:TRAMES_QA_TASK -Confirm:$false}
 '''
-        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image))
+        env = dict(os.environ, TRAMES_QA_TASK=name, TRAMES_QA_ACTION='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%s" -Token %s -Output "%s"' % (source, request['token'], image)+(' -Close' if request.get('native_close') else ''))
         run_checked(['powershell', '-NoProfile', '-Command', task], env=env)
     else:
         argv = target.get('capture_argv')
@@ -100,6 +100,7 @@ def one(target, request):
         result = None
         png = None
         capture_error = None
+        host_web = None
         closed = set()
         deadline = time.monotonic() + request['timeout'] + 90
         try:
@@ -123,7 +124,22 @@ def one(target, request):
                     if ready.get('token') != request['token']:
                         raise ValueError('wrong browser readiness token')
                     try:
-                        png = capture(target, request, directory)
+                        if ready.get('kind') == 'web':
+                            port=ready['port']
+                            if not isinstance(port,int) or not 0<port<65536:raise ValueError('invalid loopback port')
+                            namespace={'__name__':'shared_qa_probe'}
+                            exec(compile(request['guest_source'],'shared-guest-probe','exec'),namespace)
+                            host_web=namespace['probe_web'](port,request['token'])
+                        else:
+                            probe={}
+                            exec(compile(request['pixel_probe_source'],'shared-native-pixels','exec'),probe)
+                            until=time.monotonic()+20
+                            while True:
+                                candidate=capture(target, dict(request,native_close=False), directory)
+                                if probe['marker_pixels'](base64.b64decode(candidate))['passed']:break
+                                if time.monotonic()>=until:raise TimeoutError('native frame did not reach color markers')
+                                time.sleep(.2)
+                            png=capture(target,request,directory) if request.get('native_close') else candidate
                     except BaseException as error:
                         capture_error = repr(error)
                     # Even failed pixel captures still request graceful browser cleanup.
@@ -137,6 +153,8 @@ def one(target, request):
             if result is None or code:
                 raise RuntimeError('missing workload result / failed product transport: %s' % code)
             result['transport_exit_code'] = code
+            if host_web:
+                result.setdefault('assertions',{}).update(host_http=host_web['http'],host_websocket=host_web['websocket'])
             if png is not None:
                 result['native_png'] = png
             if capture_error:
@@ -229,8 +247,20 @@ if($task){try {while((Get-ScheduledTask -TaskName $env:TRAMES_QA_TASK).State -eq
     run_checked(['powershell','-NoProfile','-Command',command],env=gui['env'])
     __import__('shutil').rmtree(gui['directory'])
 
+def is_running(row):
+    if isinstance(row.get('running'), bool):
+        return row['running']
+    state = row.get('state')
+    if state in ['running', 'running / busy']:
+        return True
+    if state == 'stopped':
+        return False
+    raise ValueError('unrecognized environment lifecycle state: ' + repr(state))
+
+
 def main(plan):
     target = plan['target']
+    if target.get('python_extra_path'):sys.path.insert(0,target['python_extra_path'])
     binary = Path(target['cli'])
     if target['platform'] == 'windows':
         if (binary.parent / 'trames-channel').read_text().strip() != 'dev':
@@ -242,16 +272,16 @@ def main(plan):
     gui = None
     results = []
     try:
-        if os.name == 'nt' and any(r['driver'] == 'firefox' for r in plan['requests']):
+        if os.name == 'nt' and any(r['driver'] in ['firefox','graphics'] for r in plan['requests']):
             gui = windows_gui(target, plan)
-        workloads = any(r['driver'] in ['cli', 'firefox'] for r in plan['requests'])
+        workloads = any(r['driver'] in ['cli', 'firefox', 'web', 'graphics'] for r in plan['requests'])
         if workloads and target.get('start_argv'):
             state = json.loads(run_checked(target['inspect_argv']))
             rows = state.get('environments', state) if isinstance(state, dict) else state
             selected = [r for r in rows if r.get('config', {}).get('environment', {}).get('name', r.get('name')) == target['environment']]
             if len(selected) != 1:
                 raise ValueError('select exactly one existing environment')
-            if not selected[0].get('running', selected[0].get('state') == 'running'):
+            if not is_running(selected[0]):
                 run_checked(target['start_argv'])
                 owned_start = True
         python_ready = not workloads or subprocess.run(command(target, ['/bin/sh','-c','command -v python3']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0

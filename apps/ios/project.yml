@@ -14,8 +14,8 @@ settings:
     LIBRARY_SEARCH_PATHS: ['$(inherited)', '$(SRCROOT)/../../target/ios-link/$(TRAMES_RUST_TARGET)']
     'TRAMES_RUST_TARGET[sdk=iphoneos*]': aarch64-apple-ios
     'TRAMES_RUST_TARGET[sdk=iphonesimulator*]': aarch64-apple-ios-sim
-    MARKETING_VERSION: '1.7.0'
-    CURRENT_PROJECT_VERSION: '63'
+    MARKETING_VERSION: '1.8.0'
+    CURRENT_PROJECT_VERSION: '64'
     TRAMES_APP_GROUP: group.org.trames.Trames
     INFOPLIST_KEY_CFBundleShortVersionString: '$(MARKETING_VERSION)'
     INFOPLIST_KEY_CFBundleVersion: '$(CURRENT_PROJECT_VERSION)'

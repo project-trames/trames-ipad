@@ -658,7 +658,7 @@ jobs:
             cat apps/ios/build/ipad-smoke-summary.json
             python3 -c 'import json; s=json.load(open("apps/ios/build/ipad-smoke-summary.json")); assert s["failedTests"] == 0 and s["passedTests"] > 0, "The actual simulator test report did not pass"'
           fi
-          if [[ '${{ needs.scope.outputs.critical_reused }}' != true ]]; then
+          if [[ '${{ needs.scope.outputs.critical_reused }}' != true && ( '${{ job.status }}' == success || -f apps/ios/build/workspace-interaction-summary.json ) ]]; then
             python3 -c 'import json; s=json.load(open("apps/ios/build/workspace-interaction-summary.json")); assert s["failedTests"] == 0 and s["passedTests"] == 1, "Workspace gestures must pass too"'
           fi
       - name: Link unsigned iPad device app

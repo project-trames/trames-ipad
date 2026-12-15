@@ -58,10 +58,11 @@ public final class LocalSession: @unchecked Sendable {
     private let lock = NSLock()
     private var handle: UInt64
     private var mountLease: SessionMountLease?
-    public init(store: URL, rootfs: URL?, total: UInt64, available: UInt64, network: String = "host", useVolumeBudget: Bool = true, muslLibc: URL? = nil, bionicBundle: URL? = nil, glibcBundle: URL? = nil, pureAccelerator: Bool = false, vulkanICD: URL? = nil, memoryBudgetMiB: Int = 1024, processMemoryBudgetMiB: Int = 512, multipleTerminals: Bool = false, initiallyPaused: Bool = false, storeOwnerLock: URL? = nil, distribution: String = "alpine", initMode: String = "shell", command: [String]? = nil, debianPackages: String? = nil, prepareSystemd: Bool = false, target: String = "linux", environmentConfig: URL? = nil, environmentGrants: URL? = nil, hostMounts: [LocalHostMount] = [], mountLease: SessionMountLease? = nil) throws {
-        guard memoryBudgetMiB > 0, processMemoryBudgetMiB > 0,
-              processMemoryBudgetMiB <= memoryBudgetMiB,
-              memoryBudgetMiB <= (1 << 28) else { throw TramesError.message("Invalid guest memory budget") }
+    public init(store: URL, rootfs: URL?, total: UInt64, available: UInt64, network: String = "host", useVolumeBudget: Bool = true, muslLibc: URL? = nil, bionicBundle: URL? = nil, glibcBundle: URL? = nil, pureAccelerator: Bool = false, vulkanICD: URL? = nil, memoryBudgetMiB: Int? = nil, processMemoryBudgetMiB: Int? = nil, multipleTerminals: Bool = false, initiallyPaused: Bool = false, storeOwnerLock: URL? = nil, distribution: String = "alpine", initMode: String = "shell", command: [String]? = nil, debianPackages: String? = nil, prepareSystemd: Bool = false, target: String = "linux", environmentConfig: URL? = nil, environmentGrants: URL? = nil, hostMounts: [LocalHostMount] = [], mountLease: SessionMountLease? = nil) throws {
+        let maximumMiB = 1 << 28
+        guard (1...maximumMiB).contains(memoryBudgetMiB ?? maximumMiB),
+              (1...(memoryBudgetMiB ?? maximumMiB)).contains(processMemoryBudgetMiB ?? 1)
+        else { throw TramesError.message("Invalid guest memory budget") }
         guard trames_abi_version() == 3 else { throw TramesError.message("Unsupported Trames ABI") }
         var options: [String:Any] = ["store": store.path, "volume_total":total, "volume_available":available, "network":network]
         if let environmentConfig {let data=try Data(contentsOf:environmentConfig);guard data.count<=65536,let text=String(data:data,encoding:.utf8) else{throw TramesError.message("Invalid environment TOML")};options["environment_config"]=text}
@@ -75,8 +76,10 @@ public final class LocalSession: @unchecked Sendable {
         if let bionicBundle { options["bionic_bundle"] = bionicBundle.path }
         #endif
         if let glibcBundle {options["glibc_bundle"] = glibcBundle.path}
-        options["memory_budget_bytes"] = UInt64(memoryBudgetMiB) << 20
-        options["process_memory_budget_bytes"] = UInt64(processMemoryBudgetMiB) << 20
+        if let memoryBudgetMiB { options["memory_budget_bytes"] = UInt64(memoryBudgetMiB) << 20 }
+        if let processMemoryBudgetMiB {
+            options["process_memory_budget_bytes"] = UInt64(processMemoryBudgetMiB) << 20
+        }
         options["pure_accelerator"] = pureAccelerator
         options["wayland"] = true
         #if TRAMES_ENABLE_ANDROID

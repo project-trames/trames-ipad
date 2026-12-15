@@ -92,7 +92,7 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     let mut exports = Vec::new();
     let mut storage = None;
     let mut memory_only = false;
-    let mut memory_limits = trames_core::MemoryLimits::default();
+    let (mut process_budget, mut total_budget) = (None, None);
     let mut disk_budget = None;
     let mut storage_info = false;
     let mut network = NetworkMode::Full;
@@ -108,7 +108,7 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
     let mut extra_env = Vec::new();
     let mut kernel = trames_distro::environment::Kernel::default();
     if args.peek().is_some_and(|a| a == "--help" || a == "-h") {
-        println!("Usage: trames-run [--rootfs VERIFIED_ALPINE_TAR_GZ] [--guest] [--user USER] [--cwd DIR] [--env KEY=VALUE] [--sysctl NAME=VALUE] [--virtual-network ID] [--host-map VIRTUAL_IP=HOST_IP] [--network off|loopback|outbound|full] [--storage DIR | --memory] [--storage-budget BYTES|16GiB|auto] [--storage-info] [--memory-budget 1GiB] [--process-memory-budget 512MiB] [--max-instructions N] [--trace-syscalls] [--metrics] [--cpus auto|1..32] [--accelerator pure|off] [--native-bsearch] [--native-allocator] [--wayland] [--vulkan] [--video] [--musl-libc HOST_ELF] [--bionic-bundle DIR] [--glibc-bundle DIR] [--file /GUEST=HOST] [--exec-file /GUEST=HOST] [--export /GUEST=HOST] [--install-busybox] [--target linux|android] [--android-init] [--pty] [--] [ELF [ARG ...]]\nDefault native network: full host TCP/UDP access and listeners, subject to host OS permissions; use --network outbound or loopback to restrict it.\n--virtual-network ID selects isolated 10.0.0.ID / fd00::ID and private loopback; ID must be 2..254.\n--host-map explicitly forwards a logical external IP to a trusted host service.\nDefault storage: .trames/storage in the current directory, 16 GiB logical file budget on first creation.\nDefault committed memory: 512 MiB per address space, 1 GiB aggregate; --process-memory-budget and --memory-budget change these limits without preallocation.\nImports copy selected host files; exports create new host files after guest exit.\n--memory selects the ephemeral 16 MiB test backend. auto uses the storage volume's total capacity.");
+        println!("Usage: trames-run [--rootfs VERIFIED_ALPINE_TAR_GZ] [--guest] [--user USER] [--cwd DIR] [--env KEY=VALUE] [--sysctl NAME=VALUE] [--virtual-network ID] [--host-map VIRTUAL_IP=HOST_IP] [--network off|loopback|outbound|full] [--storage DIR | --memory] [--storage-budget BYTES|16GiB|auto] [--storage-info] [--memory-budget SIZE] [--process-memory-budget SIZE] [--max-instructions N] [--trace-syscalls] [--metrics] [--cpus auto|1..32] [--accelerator pure|off] [--native-bsearch] [--native-allocator] [--wayland] [--vulkan] [--video] [--musl-libc HOST_ELF] [--bionic-bundle DIR] [--glibc-bundle DIR] [--file /GUEST=HOST] [--exec-file /GUEST=HOST] [--export /GUEST=HOST] [--install-busybox] [--target linux|android] [--android-init] [--pty] [--] [ELF [ARG ...]]\nDefault native network: full host TCP/UDP access and listeners, subject to host OS permissions; use --network outbound or loopback to restrict it.\n--virtual-network ID selects isolated 10.0.0.ID / fd00::ID and private loopback; ID must be 2..254.\n--host-map explicitly forwards a logical external IP to a trusted host service.\nDefault storage: .trames/storage in the current directory, 16 GiB logical file budget on first creation.\nThe host manages memory by default. Use --process-memory-budget or --memory-budget to set a per-process or aggregate quota without preallocation.\nImports copy selected host files; exports create new host files after guest exit.\n--memory selects the ephemeral 16 MiB test backend. auto uses the storage volume's total capacity.");
         return Ok(0);
     }
     while let Some(option) = args.peek() {
@@ -260,9 +260,9 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
                     storage_budget(&value).map_err(|e| format!("invalid memory budget: {e}"))?,
                 )?;
                 if process {
-                    memory_limits.per_process = bytes;
+                    process_budget = Some(bytes);
                 } else {
-                    memory_limits.total = bytes;
+                    total_budget = Some(bytes);
                 }
             }
             "--storage-info" => {
@@ -348,7 +348,7 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
         envp.retain(|e: &String| e.split_once('=').is_none_or(|(key, _)| key != name));
         envp.push(value.clone());
     }
-    memory_limits.validate()?;
+    let memory_limits = trames_core::MemoryLimits::configured(process_budget, total_budget)?;
     let mut vfs = Vfs::default();
     if memory_only && (storage.is_some() || disk_budget.is_some()) {
         return Err("--memory cannot be combined with disk options".into());

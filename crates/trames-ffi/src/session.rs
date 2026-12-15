@@ -331,15 +331,11 @@ fn install_image_with_progress(
     Ok(())
 }
 fn memory_limits(options: &Options) -> Result<trames_core::MemoryLimits, String> {
-    let defaults = trames_core::MemoryLimits::default();
-    let limits = trames_core::MemoryLimits {
-        total: options.memory_budget_bytes.unwrap_or(defaults.total),
-        per_process: options
-            .process_memory_budget_bytes
-            .unwrap_or(defaults.per_process),
-    };
-    limits.validate().map_err(|e| e.to_string())?;
-    Ok(limits)
+    trames_core::MemoryLimits::configured(
+        options.process_memory_budget_bytes,
+        options.memory_budget_bytes,
+    )
+    .map_err(|e| e.to_string())
 }
 fn configured_memory_limits(
     options: &Options,
@@ -2654,8 +2650,17 @@ mod memory_tests {
             memory_limits(&options).unwrap(),
             trames_core::MemoryLimits::default()
         );
+        assert!(memory_limits(&options).unwrap().is_host_managed());
+        let mut process_only = base.clone();
+        process_only["process_memory_budget_bytes"] = serde_json::json!(2usize << 30);
+        let options = serde_json::from_value(process_only).unwrap();
+        let limits = memory_limits(&options).unwrap();
+        assert!(limits.is_host_managed());
+        assert_eq!(limits.per_process, 2 << 30);
         let mut custom = base;
         custom["memory_budget_bytes"] = serde_json::json!(4usize << 30);
+        let options = serde_json::from_value(custom.clone()).unwrap();
+        assert_eq!(memory_limits(&options).unwrap().per_process, 4 << 30);
         custom["process_memory_budget_bytes"] = serde_json::json!(2usize << 30);
         let options: Options = serde_json::from_value(custom.clone()).unwrap();
         assert_eq!(memory_limits(&options).unwrap().per_process, 2 << 30);

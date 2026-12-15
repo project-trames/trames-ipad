@@ -18,7 +18,9 @@ Memory is configured **per environment** rather than globally:
 
 ## Configuring Memory via CLI (`trames-run`)
 
-When running environments from the host CLI, pass explicit budgets if needed:
+Without budget arguments, the CLI uses host-managed memory. Specify either
+budget independently or supply both. A total budget also bounds each process.
+A process-only budget leaves aggregate memory under host management.
 
 ```sh
 trames-run --storage ./store --memory-budget 3GiB \
@@ -27,5 +29,6 @@ trames-run --storage ./store --memory-budget 3GiB \
 
 - Budgets must be positive multiples of 4 KiB.
 - Per-process budget cannot exceed the aggregate session budget.
-- `CLONE_VM` threads sharing an address space are accounted once; `fork` accounts each independent address space conservatively.
-- `/proc/meminfo` and `sysinfo` report the configured aggregate capacity; memory `getrlimit` reports the per-process committed-page limit.
+- Threads sharing an address space through `CLONE_VM` are accounted once. After `fork`, each independent address space is accounted conservatively.
+- `/proc/meminfo` and `sysinfo` use live system memory reports unless an explicit aggregate budget applies. The default address-space resource limit is unlimited. The selected guest ABI still bounds valid virtual addresses.
+- Physical iOS devices also apply the existing safety cap based on the app’s remaining allowance at startup. Other platforms can enforce their own OS and container limits.

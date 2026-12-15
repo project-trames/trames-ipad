@@ -122,9 +122,9 @@ incremental updates/pages and source-page reads; metrics are also emitted on a
 runtime error, including instruction-budget exhaustion.
 
 Parallel views stage mutable/undetached file pages and require additional host
-memory beyond guest committed-page accounting. Guest limits default to 512 MiB per
-address space and 1 GiB aggregate and are now configurable through RuntimeOptions,
-the CLI and iPad settings; VmRSS is not a measure of these host buffers.
+memory beyond guest committed-page accounting. The default policy uses host-managed
+paging. RuntimeOptions, the CLI and environment settings can set explicit
+quotas. VmRSS excludes these host buffers.
 Syscalls, deferred live private backing and writeback remain serialized. Page
 contention, metadata changes and short slices can limit or reverse speedups. A
 single ready guest avoids worker queues and mutable-page locks; multicore mainly

@@ -15,8 +15,9 @@ created by partial operations. Metadata exhaustion returns ENOMEM before effects
 reserved-range remapping is conservative near that cap.
 
 `mprotect` validates the whole range and backing write rights first. Giving a
-reserved range access commits zero-filled page objects under configurable
-per-space and scheduler aggregate budgets (defaults: 512 MiB and 1 GiB).
+reserved range access allows demand-zero pages. Resident accounting uses
+host-managed memory by default and honors explicitly configured per-space
+and aggregate budgets.
 A failed commit preserves bytes,
 permissions and reservation ownership. Making an already committed page
 inaccessible retains its page object; this is not a general demand-paging or

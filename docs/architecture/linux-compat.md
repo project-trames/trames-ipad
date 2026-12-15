@@ -64,8 +64,8 @@ TID/TGID, shared files/cwd/signal actions as requested by clone flags, and
 clear_child_tid futex wake on exit. Fork still creates an independent COW address
 space. vfork blocks its parent until child exec/exit. Nonleader exec and group
 exit preserve thread-group identity/lifetime. Everything runs cooperatively;
-guest threads create no host threads. M6 limits are 32 tasks, 512 MiB per distinct
-address space and 1 GiB aggregate; shared memory is charged once.
+guest threads create no host threads. The default session uses host-managed memory.
+Explicit resident quotas apply to address spaces and to their aggregate.
 
 Futex WAIT/WAKE, bitsets and selected requeue operations have actual wait queues,
 value checks and monotonic/realtime deadlines. POSIX timers support realtime and

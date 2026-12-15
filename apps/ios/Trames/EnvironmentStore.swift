@@ -203,7 +203,7 @@ actor EnvironmentStore {
     func failedMountIDs(for environmentID: String) -> Set<UUID> {
         failedMountIDsByEnvironment[environmentID] ?? []
     }
-    func start(profile:RootfsEnvironment? = nil,useVolumeBudget:Bool,vulkan:Bool=false,memoryBudgetMiB:Int=1024,processMemoryBudgetMiB:Int=512,maintenance:Bool=false,output:@escaping @Sendable(Data)->Void = {_ in}) async throws -> LocalSession {
+    func start(profile:RootfsEnvironment? = nil,useVolumeBudget:Bool,vulkan:Bool=false,memoryBudgetMiB:Int?=nil,processMemoryBudgetMiB:Int?=nil,maintenance:Bool=false,output:@escaping @Sendable(Data)->Void = {_ in}) async throws -> LocalSession {
         guard !resetting,!starting else {throw TramesError.message(L10n.text("环境仍在准备，请稍后再试"))}
         starting=true;defer {starting=false}
         let availableProfiles=try profiles(),requested=profile?.id ?? availableProfiles.first?.id

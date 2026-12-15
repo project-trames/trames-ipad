@@ -15,7 +15,9 @@ The kernel instance exposes the live policy at `/proc/sys/vm/max_map_count`
 and starts at 4,194,304. Adjacent compatible ranges can merge. Splits and moves
 check the projected layout. Retained execution snapshots update only edited
 reservation intervals when ownership permits an incremental refresh.
-File and shared mappings still have a separate 16 GiB descriptor ceiling.
+Linear file and shared mappings above 2 MiB keep interval metadata and
+resolve page descriptors on demand. Their admission follows the same address
+and mapping limits. The size threshold only selects the storage layout.
 
 `mprotect` validates the whole range and backing write rights first. Giving a
 reserved range access allows demand-zero pages. Resident accounting uses
@@ -34,9 +36,10 @@ Entirely uncommitted ranges support selected mremap operations. Mixed committed
 and reserved remaps retain the existing single-mapping restriction.
 
 Access to a reservation faults with permission denial, while a removed hole is
-unmapped. mincore returns zero for uncommitted pages; its output range remains
-bounded by the independent accessible-page metadata ceiling, rather than the guest RAM budget. msync and accepted advice hints validate reservation ownership
-without allocating a residency vector; DONTNEED preserves uncommitted ranges.
+unmapped. mincore returns zero for uncommitted pages and copies the output
+in batches of at most one temporary page. msync and accepted advice hints
+validate reservation ownership without allocating a residency vector.
+DONTNEED preserves uncommitted ranges.
 `/proc/PID/maps`, VmSize, statm and stat distinguish virtual ownership from
 committed page accounting. VmRSS describes the emulator's committed pages, not
 physical host residency or shared-page proportions.

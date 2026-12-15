@@ -996,7 +996,7 @@ fn run(
     // First installation uses a new store chosen by the native adapter. A partial
     // failed installation is never promoted to the active environment directory.
     if vfs
-        .executable(if android {
+        .open_executable(if android {
             b"/system/bin/init"
         } else {
             b"/bin/sh"
@@ -1164,7 +1164,7 @@ fn run(
         .map_err(|e| e.to_string())?;
     // Bundled Mesa/Xwayland adapters target musl. Keep glibc rootfs loaders
     // and libraries intact; their own Wayland clients still use this server.
-    let bundled_musl = vfs.executable(trames_distro::MUSL_LOADER).is_ok();
+    let bundled_musl = vfs.open_executable(trames_distro::MUSL_LOADER).is_ok();
     let video_accelerator = manifest
         .as_ref()
         .map(|c| c.components.vaapi.resolve(true))
@@ -1220,9 +1220,9 @@ fn run(
                     Err(e) => return Err(format!("read bundled Mesa EGL: {e}")),
                 }
             } else if !android
-                && (vfs.executable(b"/lib/ld-linux-aarch64.so.1").is_ok()
+                && (vfs.open_executable(b"/lib/ld-linux-aarch64.so.1").is_ok()
                     || vfs
-                        .executable(b"/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1")
+                        .open_executable(b"/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1")
                         .is_ok())
             {
                 let glibc_icd = path.with_file_name("libtrames_vulkan_icd_glibc.so");
@@ -1248,9 +1248,9 @@ fn run(
                     false,
                 )
                 .map_err(|e| format!("install ALSA plugin: {e}"))?;
-            } else if vfs.executable(b"/lib/ld-linux-aarch64.so.1").is_ok()
+            } else if vfs.open_executable(b"/lib/ld-linux-aarch64.so.1").is_ok()
                 || vfs
-                    .executable(b"/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1")
+                    .open_executable(b"/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1")
                     .is_ok()
             {
                 let glibc_plugin = path.with_file_name("libasound_module_pcm_trames_glibc.so");
@@ -1433,16 +1433,16 @@ fn run(
             .unwrap_or_else(|| vec!["/bin/sh".into(), "-l".into()])
     };
     trames_distro::rootfs::validate_command(&mut vfs, &argv).map_err(|e| e.to_string())?;
-    let bytes = vfs
-        .executable(argv.first().ok_or("empty Linux command")?.as_bytes())
+    let executable = vfs
+        .open_executable(argv.first().ok_or("empty Linux command")?.as_bytes())
         .map_err(|e| e.to_string())?;
     if let Some(info) = &resolved_login {
         if !android && init_monitor.is_none() {
             vfs.chdir(info.cwd.as_bytes()).map_err(|e| e.to_string())?;
         }
     }
-    let mut runtime = Runtime::load_with_options(
-        &bytes,
+    let mut runtime = Runtime::load_file_with_options(
+        executable,
         &argv,
         &environment,
         vfs,

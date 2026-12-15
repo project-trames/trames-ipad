@@ -3,11 +3,10 @@
 use std::{
     env,
     fs::File,
-    io::{self, Read, Write},
+    io::{self, Read, Seek, Write},
     process::ExitCode,
 };
 use trames_core::{Runtime, DEFAULT_INSTRUCTION_LIMIT};
-use trames_elf::MAX_ELF_SIZE;
 use trames_linux::{GuestOutput, OutputFd};
 use trames_vfs::{DiskOptions, NetworkMode, StorageLimits, Vfs, VolumeSpace};
 
@@ -18,6 +17,20 @@ fn volume_space(path: &str) -> io::Result<VolumeSpace> {
         total_bytes,
         available_bytes,
     })
+}
+
+/// Direct launch keeps an open host file, so a sparse ELF costs only its
+/// headers and mapped data. A replacement pathname cannot redirect reads.
+struct HostImage(File);
+impl trames_elf::Source for HostImage {
+    fn read(&mut self, range: std::ops::Range<usize>) -> Result<Vec<u8>, trames_elf::ElfError> {
+        let mut bytes = vec![0; range.len()];
+        self.0
+            .seek(io::SeekFrom::Start(range.start as u64))
+            .and_then(|_| self.0.read_exact(&mut bytes))
+            .map_err(|_| trames_elf::ElfError::Interpreter(5))?;
+        Ok(bytes)
+    }
 }
 
 struct HostOutput {
@@ -492,38 +505,52 @@ fn run() -> Result<u8, Box<dyn std::error::Error>> {
             envp.push("WAYLAND_DISPLAY=wayland-0".into());
         }
     }
-    let bytes = if guest_path {
-        vfs.executable(path.as_bytes())?
-    } else {
-        let mut bytes = Vec::new();
-        File::open(&path)?
-            .take(MAX_ELF_SIZE as u64 + 1)
-            .read_to_end(&mut bytes)?;
-        if bytes.len() > MAX_ELF_SIZE {
-            return Err("ELF exceeds 64 MiB file limit".into());
-        }
-        bytes
+    let options = trames_core::RuntimeOptions {
+        memory_limits,
+        pure_accelerator,
+        native_bsearch,
+        native_allocator,
+        vulkan_accelerator,
+        video_accelerator,
+        ..Default::default()
     };
-    let mut runtime = Runtime::load_with_options(
-        &bytes,
-        &argv,
-        &envp,
-        vfs,
-        trames_core::RuntimeOptions {
-            memory_limits,
-            pure_accelerator,
-            native_bsearch,
-            native_allocator,
-            vulkan_accelerator,
-            video_accelerator,
-            ..Default::default()
-        },
-    )?;
+    // Installation explicitly needs a complete copy of the original input.
+    let install = if install_busybox {
+        Some(if guest_path {
+            vfs.executable(path.as_bytes())?
+        } else {
+            std::fs::read(&path)?
+        })
+    } else {
+        None
+    };
+    let mut runtime = if let Some(bytes) = &install {
+        Runtime::load_with_options(bytes, &argv, &envp, vfs, options)?
+    } else if guest_path {
+        Runtime::load_file_with_options(
+            vfs.open_executable(path.as_bytes())?,
+            &argv,
+            &envp,
+            vfs,
+            options,
+        )?
+    } else {
+        let mut file = File::open(&path)?;
+        let metadata = file.metadata()?;
+        let source = if metadata.is_file() && metadata.len() != 0 {
+            trames_elf::Input::file(usize::try_from(metadata.len())?, HostImage(file))?
+        } else {
+            let mut bytes = Vec::new();
+            file.read_to_end(&mut bytes)?;
+            trames_elf::Input::owned(bytes)
+        };
+        Runtime::load_source_with_options(source, &argv, &envp, vfs, options)?
+    };
     if android_init {
         runtime.linux.task_limit = trames_distro::android::TASK_LIMIT;
     }
     runtime.linux.trace = trace;
-    if install_busybox {
+    if let Some(bytes) = install {
         runtime
             .linux
             .vfs

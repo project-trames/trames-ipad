@@ -9,10 +9,13 @@ rules as other guest code. The compatibility fixture uses no `--jitless` flag.
 ## Private anonymous reservations
 
 An anonymous private `mmap(PROT_NONE)` records an ordered, disjoint virtual range
-without allocating a frame per page. The guest's 48-bit address limit still
-applies. At most 65,536 reservation intervals are retained, including fragments
-created by partial operations. Metadata exhaustion returns ENOMEM before effects;
-reserved-range remapping is conservative near that cap.
+without allocating a frame per page. The guest ABI bounds virtual addresses.
+Reservations share the per-address-space VMA count with accessible mappings.
+The kernel instance exposes the live policy at `/proc/sys/vm/max_map_count`
+and starts at 4,194,304. Adjacent compatible ranges can merge. Splits and moves
+check the projected layout. Retained execution snapshots update only edited
+reservation intervals when ownership permits an incremental refresh.
+File and shared mappings still have a separate 16 GiB descriptor ceiling.
 
 `mprotect` validates the whole range and backing write rights first. Giving a
 reserved range access allows demand-zero pages. Resident accounting uses

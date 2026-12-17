@@ -621,13 +621,13 @@ pub extern "C" fn trames_session_terminal_open(handle: u64) -> u64 {
             .buffers
             .lock()
             .map_err(|_| "session lock unavailable")?;
-        if b.terminals.len() >= terminals::LIMIT {
-            return Err("terminal limit reached");
-        }
         if !matches!(b.status.phase, "starting" | "running") {
             return Err("session is not running");
         }
-        let id = session.next_terminal.fetch_add(1, Ordering::Relaxed);
+        let id = session
+            .next_terminal
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
+            .map_err(|_| "terminal ID exhausted")?;
         b.terminals.insert(id, terminals::Channel::default());
         drop(b);
         session.notify_host();

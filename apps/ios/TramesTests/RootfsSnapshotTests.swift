@@ -20,6 +20,39 @@ final class RootfsSnapshotTests:XCTestCase {
         let text=Array(try String(contentsOf:url,encoding:.utf8).trimmingCharacters(in:.whitespacesAndNewlines))
         return Data(try stride(from:0,to:text.count,by:2).map {try XCTUnwrap(UInt8(String(text[$0..<$0+2]),radix:16))})
     }
+    func testQuotaIsIndependentOfEncodedCountsInCheckpointsAndJournal() throws {
+        let (directory,before)=try fixture()
+        defer {try? FileManager.default.removeItem(at:directory)}
+        let manifest=directory.appendingPathComponent("manifest")
+        var data=try Data(contentsOf:manifest)
+        func rehash(_ bytes:inout Data,from start:Int) {
+            var checksum=RootfsSnapshot.hash(Data(bytes[start..<(bytes.count-8)])).littleEndian
+            withUnsafeBytes(of:&checksum) {bytes.replaceSubrange((bytes.count-8)...,with:$0)}
+        }
+        data.replaceSubrange(20..<24,with:Data(repeating:255,count:4))
+        rehash(&data,from:0)
+        try data.write(to:manifest)
+        XCTAssertEqual(try RootfsSnapshot(store:directory).entries.count,before.entries.count)
+        // The v4 fixture predates logical WALs. Append a v5 sequence
+        // containing just a quota update and no namespace mutations.
+        var wal=Data("TRMWAL02".utf8)
+        for number in [UInt64(1),UInt64(24)] {
+            var value=number.littleEndian
+            withUnsafeBytes(of:&value) {wal.append(contentsOf:$0)}
+        }
+        wal.append(data[24..<32])
+        wal.append(data[12..<24])
+        wal.append(Data(repeating:0,count:12))
+        rehash(&wal,from:8)
+        try wal.write(to:directory.appendingPathComponent("manifest.wal"))
+        let replayed=try RootfsSnapshot(store:directory)
+        XCTAssertEqual(replayed.entries.count,before.entries.count)
+        XCTAssertNotEqual(replayed.revision,RootfsSnapshot.hash(Data(data.dropLast(8))))
+        data.replaceSubrange(32..<36,with:Data(repeating:255,count:4))
+        rehash(&data,from:0)
+        try data.write(to:manifest)
+        XCTAssertThrowsError(try RootfsSnapshot(store:directory))
+    }
     func testRustJournalChangesRevisionWithoutReplacingManifestAndIgnoresTornTail() throws {
         let (directory,before)=try fixture();defer {try? FileManager.default.removeItem(at:directory)}
         let manifest=try Data(contentsOf:directory.appendingPathComponent("manifest"))

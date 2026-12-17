@@ -85,7 +85,7 @@ struct RootfsEntry {
     var parent: Data { guard let index=path.lastIndex(of:47),index>0 else { return Data([47]) };return Data(path[..<index]) }
     func identifier(environment:String) -> String { "node/\(environment)/p/\(String(RootfsSnapshot.hash(path),radix:16))" }
 }
-/// Reads the atomic v3/v4 checkpoint and complete incremental WAL frames without taking its writer lock.
+/// Reads the atomic v3/v4/v5 checkpoint and complete incremental WAL frames without taking its writer lock.
 /// No VFS instance is opened, no recovery runs and no namespace is modified.
 struct RootfsSnapshot {
     let store: URL
@@ -94,17 +94,20 @@ struct RootfsSnapshot {
     static func hash(_ data:Data) -> UInt64 { data.reduce(0xcbf29ce484222325) { ($0 ^ UInt64($1)) &* 0x100000001b3 } }
     init(store:URL) throws {
         let data=try Self.readImage(store)
-        guard data.count>=48,data.count<=128*1024*1024 else { throw RootfsCatalogError.invalidStore }
+        guard data.count>=48 else { throw RootfsCatalogError.invalidStore }
         var tail=Reader(data:Data(data.suffix(8)))
         let checksum=try tail.uint(8)
         let body=Data(data.dropLast(8));guard Self.hash(body)==checksum else { throw RootfsCatalogError.invalidStore }
         var r=Reader(data:body)
         guard try r.take(8)==Data("TRAMESFS".utf8) else { throw RootfsCatalogError.invalidStore }
         let version=try r.uint(4);guard (3...5).contains(version) else { throw RootfsCatalogError.invalidStore }
-        _=try r.uint(8);let limit=try r.uint(4);let next=try r.uint(8)
+        let fileLimit=try r.uint(8),limit=try r.uint(4),next=try r.uint(8)
         let count=try r.uint(4),paths=try r.uint(4)
         if version==5 {_=try r.uint(8)}
-        guard limit<=1_000_000,count>0,count<=limit,paths<=limit else { throw RootfsCatalogError.invalidStore }
+        // The recorded quota is not an allocation size. Each inode has at
+        // least 76 encoded bytes and each path needs at least 13.
+        guard fileLimit>0,fileLimit<=Int64.max,limit>=3,count>0,count<=limit,paths<=limit,
+              count<=(body.count-r.offset)/76,paths<=(body.count-r.offset)/13 else { throw RootfsCatalogError.invalidStore }
         struct Node { let inode:UInt64;let kind:UInt8;let mode:UInt32;let modified:Date }
         var nodes:[UInt64:Node]=[:]
         for _ in 0..<count {
@@ -155,15 +158,13 @@ struct RootfsSnapshot {
         var image=try Data(contentsOf:store.appendingPathComponent("manifest"))
         let url=store.appendingPathComponent("manifest.wal")
         guard FileManager.default.fileExists(atPath:url.path) else {return image}
-        let size=try FileManager.default.attributesOfItem(atPath:url.path)[.size] as? NSNumber
-        guard let size,size.uint64Value<=260*1024*1024 else {throw RootfsCatalogError.invalidStore}
         let wal=try Data(contentsOf:url)
         if wal.starts(with:Data("TRMWAL02".utf8)) {return try replayLogical(image,wal)}
         var r=Reader(data:wal),frames:[Data]=[]
         while wal.count-r.offset>=16 {
             guard try r.take(8)==Data("TRMWAL01".utf8) else {throw RootfsCatalogError.invalidStore}
             let length=try r.uint(8)
-            guard length>=24,length<=256*1024*1024 else {throw RootfsCatalogError.invalidStore}
+            guard length>=24,length<=Int.max else {throw RootfsCatalogError.invalidStore}
             if length+8>wal.count-r.offset {break}
             let body=try r.take(Int(length)),digest=try r.uint(8)
             guard Self.hash(body)==digest else {throw RootfsCatalogError.invalidStore}
@@ -182,7 +183,7 @@ struct RootfsSnapshot {
             var d=Reader(data:body)
             guard try d.uint(8)==expected else {throw RootfsCatalogError.invalidStore}
             let target=try d.uint(8),length=try d.uint(8)
-            guard length>=48,length<=128*1024*1024 else {throw RootfsCatalogError.invalidStore}
+            guard length>=48,length<=Int.max else {throw RootfsCatalogError.invalidStore}
             var ends:[Int]=[],end=0
             for span in spans {end+=span.count;ends.append(end)}
             var next:[JournalSpan]=[],produced=0
@@ -230,7 +231,7 @@ struct RootfsSnapshot {
         var references:[UInt64:Int]=[:]
         static func invalid() -> RootfsCatalogError { .invalidStore }
         init(_ image:Data) throws {
-            guard image.count>=48, image.count<=128*1024*1024 else {throw Self.invalid()}
+            guard image.count>=48 else {throw Self.invalid()}
             let body=Data(image.dropLast(8));var tail=Reader(data:Data(image.suffix(8)))
             guard try RootfsSnapshot.hash(body)==tail.uint(8) else {throw Self.invalid()}
             var d=Reader(data:body)
@@ -238,7 +239,8 @@ struct RootfsSnapshot {
             let version=try d.uint(4);guard (3...5).contains(version) else {throw Self.invalid()}
             fileLimit=try d.uint(8);nodeLimit=try d.uint(4);next=try d.uint(8)
             let count=try d.uint(4),pathCount=try d.uint(4)
-            guard count>0,count<=nodeLimit,pathCount<=nodeLimit,nodeLimit<=1_000_000 else {throw Self.invalid()}
+            guard fileLimit>0,fileLimit<=Int64.max,nodeLimit>=3,count>0,count<=nodeLimit,pathCount<=nodeLimit,
+                  count<=(body.count-d.offset)/76,pathCount<=(body.count-d.offset)/13 else {throw Self.invalid()}
             if version==5 {sequence=try d.uint(8)}
             for _ in 0..<count {
                 let inode=try d.uint(8),start=d.offset
@@ -287,7 +289,7 @@ struct RootfsSnapshot {
         }
         mutating func apply(_ body:Data,_ sequence:UInt64) throws {
             var d=Reader(data:body);let next=try d.uint(8),fileLimit=try d.uint(8),nodeLimit=try d.uint(4),count=try d.uint(4)
-            guard nodeLimit>0,nodeLimit<=1_000_000,count<=body.count else {throw Self.invalid()}
+            guard fileLimit>0,fileLimit<=Int64.max,nodeLimit>=3,count<=body.count-d.offset else {throw Self.invalid()}
             var touched=Set<UInt64>()
             for _ in 0..<count {
                 switch try d.uint(1) {
@@ -332,7 +334,7 @@ struct RootfsSnapshot {
             Self.uint(&out,UInt64(attributed.count),4)
             for inode in attributed {Self.uint(&out,inode);out.append(attrs[inode]!)}
             for path in paths.keys.sorted(by:{$0.lexicographicallyPrecedes($1)}) {Self.uint(&out,UInt64(path.count),4);Self.uint(&out,paths[path]!);out.append(path)}
-            guard out.count<=128*1024*1024-8 else {throw Self.invalid()}
+            guard out.count<=Int.max-8 else {throw Self.invalid()}
             Self.uint(&out,RootfsSnapshot.hash(out));return out
         }
     }
@@ -341,7 +343,7 @@ struct RootfsSnapshot {
         while wal.count-r.offset>=24 {
             guard try r.take(8)==Data("TRMWAL02".utf8) else {throw RootfsCatalogError.invalidStore}
             let start=r.offset,sequence=try r.uint(8),length=try r.uint(8)
-            guard sequence>0,previous==nil || previous!<UInt64.max && previous!+1==sequence,length>=24,length<=128*1024*1024 else {throw RootfsCatalogError.invalidStore}
+            guard sequence>0,previous==nil || previous!<UInt64.max && previous!+1==sequence,length>=24,length<=Int.max else {throw RootfsCatalogError.invalidStore}
             if length+8>wal.count-r.offset {break}
             let body=try r.take(Int(length)),end=r.offset,digest=try r.uint(8)
             guard Self.hash(Data(wal[start..<end]))==digest else {throw RootfsCatalogError.invalidStore}

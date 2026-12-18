@@ -127,6 +127,7 @@ final class WindowPictureInPicture: NSObject, ObservableObject, AVPictureInPictu
         guard display.isReadyForMoreMediaData else {return}
         let size:CGSize
         switch item {
+        case .web: stop();return
         case .terminal: size=session.terminal.bounds.size
         case .wayland(_,let id):
             guard let window=session.waylandWindows.first(where:{$0.id==id}) else {stop();return}
@@ -150,6 +151,7 @@ final class WindowPictureInPicture: NSObject, ObservableObject, AVPictureInPictu
         context.scaleBy(x:target.width/size.width,y:target.height/size.height)
         context.translateBy(x:0,y:size.height);context.scaleBy(x:1,y:-1)
         switch item {
+        case .web: return
         case .terminal:
             // SwiftTerm is a scroll view: replay its original CoreText draw in
             // the visible bounds, rather than snapshotting a scrollback layer.

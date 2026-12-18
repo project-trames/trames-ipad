@@ -17,7 +17,7 @@ struct WaylandProbeResult {
     let hidpi: Bool
 }
 @MainActor
-private final class WaylandPixelCapture {
+final class WaylandPixelCapture {
     var bytes: Data?
     var width = 0
     var height = 0

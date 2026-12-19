@@ -7,10 +7,21 @@ downloads="${TRAMES_SOURCE_CACHE:-$(pwd)/target/busybox-build/downloads}"
 compiler="${AARCH64_CC:-aarch64-linux-gnu-gcc}"
 mkdir -p "$output" "$downloads"
 archive="$downloads/musl-1.2.5.tar.gz"
+digest=a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4
 if [[ ! -f "$archive" ]]; then
-    curl --fail --location --silent --show-error --max-time 120 https://musl.libc.org/releases/musl-1.2.5.tar.gz --output "$archive"
+    partial=$(mktemp "$archive.XXXXXXXX")
+    trap 'rm -f "$partial"' EXIT
+    for base in https://musl.libc.org/releases https://sources.buildroot.net/musl; do
+        if curl --fail --location --silent --show-error --connect-timeout 15 --max-time 120 \
+            "$base/musl-1.2.5.tar.gz" --output "$partial" &&
+            printf '%s  %s\n' "$digest" "$partial" | sha256sum -c; then
+            mv "$partial" "$archive"
+            trap - EXIT
+            break
+        fi
+    done
 fi
-printf '%s  %s\n' a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4 "$archive" | sha256sum --check
+printf '%s  %s\n' "$digest" "$archive" | sha256sum -c
 # Fresh source avoids mixing cached patch/configuration versions.
 build=$(mktemp -d "$output/build.XXXXXXXX")
 trap 'rm -rf "$build"' EXIT

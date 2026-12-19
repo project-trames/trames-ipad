@@ -31,12 +31,17 @@ archive = inputs / ('mesa-' + VERSION + '.tar.xz')
 if not archive.exists():
     inputs.mkdir(parents=True, exist_ok=True)
     partial = archive.with_suffix('.part')
-    subprocess.run(['curl', '--fail', '--location', '--retry', '3', '--retry-all-errors',
-                    '--connect-timeout', '20', '--max-time', '180', '--output', str(partial),
-                    'https://archive.mesa3d.org/' + archive.name], check=True)
-    if hashlib.sha256(partial.read_bytes()).hexdigest() != SOURCE_SHA:
-        raise ValueError('Mesa source checksum mismatch')
-    partial.replace(archive)
+    for base in ('https://archive.mesa3d.org/',
+                 'https://distfiles.alpinelinux.org/distfiles/v3.22/'):
+        result = subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error',
+                                 '--connect-timeout', '20', '--max-time', '180',
+                                 '--output', str(partial), base + archive.name])
+        if result.returncode == 0 and hashlib.sha256(partial.read_bytes()).hexdigest() == SOURCE_SHA:
+            partial.replace(archive)
+            break
+    else:
+        partial.unlink(missing_ok=True)
+        raise RuntimeError('Could not download a verified Mesa source archive')
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == SOURCE_SHA
 
 spec = importlib.util.spec_from_file_location('m6', ROOT / 'tests/integration/m6.py')

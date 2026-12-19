@@ -23,7 +23,12 @@ final class EnvironmentDeletionUITests:XCTestCase {
             XCTAssertTrue(app.buttons["删除环境"].firstMatch.waitForExistence(timeout:5),app.debugDescription)
         }
         requestDeletion()
-        if app.buttons["取消"].firstMatch.exists {app.buttons["取消"].firstMatch.tap()}else{title.tap()}
+        if app.buttons["取消"].firstMatch.exists {app.buttons["取消"].firstMatch.tap()} else {
+            // On iPad the confirmation popover dismisses on an outside tap.
+            let origin = app.frame.origin
+            app.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:title.frame.midX-origin.x,dy:title.frame.midY-origin.y)).tap()
+        }
+        XCTAssertTrue(app.buttons["删除环境"].firstMatch.waitForNonExistence(timeout:5))
         XCTAssertTrue(debian.exists)
         requestDeletion();app.buttons["删除环境"].firstMatch.tap()
         let removed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:debian)

@@ -6,8 +6,10 @@ import SwiftTerm
 
 @MainActor
 final class TerminalViewportTests: XCTestCase {
-    func testAppearanceChangesTerminalDefaultsWithoutReplacingContent() {
-        let window=UIWindow(frame:CGRect(x:0,y:0,width:320,height:200))
+    func testAppearanceChangesTerminalDefaultsWithoutReplacingContent() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x:0,y:0,width:320,height:200)
         let controller=UIViewController();window.rootViewController=controller
         let view=makeViewport();controller.view.addSubview(view)
         window.isHidden=false
@@ -16,6 +18,8 @@ final class TerminalViewportTests: XCTestCase {
         let content=(0..<terminal.rows).map {terminal.getLine(row:$0)?.translateToString()}
         for style:UIUserInterfaceStyle in [.light,.dark,.light] {
             view.traitOverrides.userInterfaceStyle=style
+            view.updateTraitsIfNeeded()
+            XCTAssertEqual(view.traitCollection.userInterfaceStyle, style)
             view.layoutIfNeeded()
             RunLoop.main.run(until:Date(timeIntervalSinceNow:0.05))
             let traits=UITraitCollection(userInterfaceStyle:style)

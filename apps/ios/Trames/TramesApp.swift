@@ -30,6 +30,7 @@ struct TramesApp: App {
 struct WorkspaceView: View {
     @ObservedObject var workspace: WorkspaceModel
     @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #if TRAMES_ENABLE_PIP
     @ObservedObject private var pictureInPicture:WindowPictureInPicture
@@ -73,11 +74,17 @@ struct WorkspaceView: View {
                     }
                 }
             .onAppear {
-                workspace.setCompactLayout(isCompact)
+                if scenePhase == .active { workspace.setCompactLayout(isCompact) }
                 workspace.updateViewport(proxy.size)
             }
             .onChange(of:proxy.size) { _,size in workspace.updateViewport(size) }
+            // Background snapshots can briefly report compact width. Docking
+            // changes window placement permanently, so use the active scene.
+            .onChange(of:scenePhase) { _,phase in
+                if phase == .active { workspace.setCompactLayout(isCompact) }
+            }
             .onChange(of:isCompact) { _,compact in
+                guard scenePhase == .active else { return }
                 workspace.setCompactLayout(compact)
                 if !compact { tabSwitcherSheet = false }
             }

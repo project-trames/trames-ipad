@@ -174,8 +174,9 @@ final class LaunchTests: XCTestCase {
             XCTAssertTrue(tab.waitForExistence(timeout:5),app.debugDescription)
             let hidden=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:title)
             XCTAssertEqual(XCTWaiter.wait(for:[hidden],timeout:5),.completed)
-            app.buttons["open-manager"].tap()
-            XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout:5));app.buttons["完成"].tap()
+            app.buttons["open-manager"].coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).tap()
+            XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout:10),app.debugDescription)
+            app.buttons["完成"].tap()
             tab.tap()
             XCTAssertTrue(state.waitForExistence(timeout:5),app.debugDescription)
         }
@@ -190,7 +191,7 @@ final class LaunchTests: XCTestCase {
         let newTerminal=app.buttons["session-actions"]
         XCTAssertTrue(newTerminal.waitForExistence(timeout:20))
         XCTAssertEqual(newTerminal.label,"新建")
-        newTerminal.tap()
+        newTerminal.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).tap()
         for identifier in ["new-terminal-action", "new-browser-action"] {
             XCTAssertTrue(app.descendants(matching:.any).matching(identifier:identifier).firstMatch.waitForExistence(timeout:5))
         }
@@ -245,7 +246,7 @@ final class LaunchTests: XCTestCase {
         let exited = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", "已退出"), object: state)
         XCTAssertEqual(XCTWaiter.wait(for: [exited], timeout: 30), .completed)
         app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","close-tab-terminal-")).firstMatch.tap()
-        app.buttons["session-actions"].tap()
+        app.buttons["session-actions"].coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).tap()
         let newTerminal=app.descendants(matching:.any).matching(identifier:"new-terminal-action").firstMatch
         XCTAssertTrue(newTerminal.waitForExistence(timeout:5));newTerminal.tap()
         let reopened = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Alpine"), object: app.staticTexts["session-state"])

@@ -88,6 +88,11 @@ final class TerminalViewport: TerminalView {
     }
     private func applyKeyboardFocus() {
         guard !changingFocus else { return }
+        #if DEBUG
+        // Geometry fixtures open the keyboard by tapping the viewport, so
+        // dragging a tab cannot start a keyboard transition mid-gesture.
+        if wantsKeyboardFocus && ProcessInfo.processInfo.arguments.contains("--tap-for-keyboard") { return }
+        #endif
         if wantsKeyboardFocus && window != nil && !isFirstResponder { _ = becomeFirstResponder() }
         else if !wantsKeyboardFocus && isFirstResponder { _ = resignFirstResponder() }
     }

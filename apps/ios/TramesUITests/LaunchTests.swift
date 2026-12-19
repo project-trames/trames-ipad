@@ -38,7 +38,7 @@ final class LaunchTests: XCTestCase {
         checkLanguage("zh-Hans",actions:"新建",manager:"环境与设置",generalSettings:"通用设置",appearance:"外观",done:"完成")
     }
     func testWorkspaceTabsDetachDockAndTerminalTitleRemainsVisible() {
-        let app=launchApp(["--workspace-ui-acceptance"])
+        let app=launchApp(["--workspace-ui-acceptance", "--tap-for-keyboard"])
         func element(_ prefix:String)->XCUIElement {
             app.descendants(matching:.any).matching(NSPredicate(format:"identifier BEGINSWITH %@",prefix)).firstMatch
         }

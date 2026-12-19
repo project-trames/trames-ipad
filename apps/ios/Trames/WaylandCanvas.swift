@@ -91,6 +91,9 @@ final class WaylandCanvas: WaylandInputView {
     }
     private var wantsKeyboardFocus = false
     func setKeyboardFocus(_ value: Bool) {
+        #if DEBUG
+        if value && ProcessInfo.processInfo.arguments.contains("--tap-for-keyboard") { return }
+        #endif
         guard wantsKeyboardFocus != value else { return }
         wantsKeyboardFocus = value
         if value && window != nil { _ = becomeFirstResponder() }

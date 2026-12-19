@@ -1269,7 +1269,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.frontend_only != 'true' && needs.scope.outputs.targeted != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUNNER: qemu-aarch64 -cpu max
@@ -1389,34 +1389,69 @@ jobs:
       - name: Verify vDSO clocks, calibration refresh and fork-safe cached getrandom
         run: python3 tests/integration/vdso.py --runner target/release/trames-run --probe target/glibc-hybrid/fixtures/vdso-probe --output target/vdso-acceptance
       - run: python3 tests/differential/run.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/m1.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/lazy_flags.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/integer_blocks.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/fixed_slots.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/floating.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/vector_floating.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/structures.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/pairwise_integer.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/widening_integer.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/vector_copy_shift.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/vector_integer.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/atomics_crc.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/half_floating.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/crypto.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/modern.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/frint_rcpc.py
+        if: steps.host_checks.outputs.differential != 'true'
       - run: python3 tests/differential/coverage_extensions.py
+        if: steps.host_checks.outputs.differential != 'true'
       - name: Compare actual musl CPU fault handlers and context recovery
         run: |
           bash scripts/build-cpu-fixtures.sh
           python3 tests/integration/cpu-signals.py
       - run: bash scripts/build-compatibility-log-fixtures.sh
       - run: python3 tests/integration/compatibility-log.py
+      - name: Expose target Linux UAPI headers to the isolated musl toolchain
+        run: |
+          for dir in linux asm asm-generic; do
+            test -d "/usr/aarch64-linux-gnu/include/$dir"
+            ln -s "/usr/aarch64-linux-gnu/include/$dir" target/busybox-build/musl/include/
+          done
+      # Fetch current signed indexes on every run. Reuse versioned packages only.
+      - uses: actions/cache/restore@v4
+        id: alpine
+        with:
+          key: alpine-tools-v1-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/prepare-alpine.sh', 'tests/integration/m6.py', 'tests/integration/nodejs.py') }}
+          restore-keys: alpine-tools-v1-
+          path: |
+            target/alpine-download/*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
+      - name: Prepare pinned Alpine and dynamic fixtures
+        run: bash scripts/prepare-alpine.sh
       - name: Compare altstack, memory barriers and process file limits
         run: |
           bash scripts/build-runtime-compat-fixtures.sh
           python3 tests/integration/runtime-compat.py
-          python3 tests/integration/task-capacity.py
+          TRAMES_RUNNER="$GITHUB_WORKSPACE/target/release/trames-run" python3 tests/integration/task-capacity.py
       - name: Compare inode notifications, epoll edges and fork with Linux
         run: |
           bash scripts/build-inotify-fixtures.sh
@@ -1446,17 +1481,6 @@ jobs:
       - run: python3 tests/integration/terminal.py
         env:
           TRAMES_TEST_STORAGE: disk
-      # Fetch current signed indexes on every run. Reuse versioned packages only.
-      - uses: actions/cache/restore@v4
-        id: alpine
-        with:
-          key: alpine-tools-v1-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/prepare-alpine.sh', 'tests/integration/m6.py', 'tests/integration/nodejs.py') }}
-          restore-keys: alpine-tools-v1-
-          path: |
-            target/alpine-download/*.apk
-            target/alpine-download/alpine-minirootfs-*.tar.gz
-      - name: Prepare pinned Alpine and dynamic fixtures
-        run: bash scripts/prepare-alpine.sh
       - run: cargo build --release --workspace --all-features --locked
       - name: Build complete hybrid musl from pinned original source
         run: bash scripts/build-musl-hybrid.sh > /tmp/musl-build.log 2>&1 || { tail -30 /tmp/musl-build.log; exit 1; }

@@ -15,7 +15,6 @@ import shlex
 import shutil
 import subprocess
 import tarfile
-import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '25.1.9'
@@ -30,8 +29,14 @@ work.mkdir(parents=True, exist_ok=True)
 inputs = ROOT / 'target/zink-inputs'
 archive = inputs / ('mesa-' + VERSION + '.tar.xz')
 if not archive.exists():
-    with urllib.request.urlopen('https://archive.mesa3d.org/' + archive.name, timeout=180) as response:
-        archive.write_bytes(response.read())
+    inputs.mkdir(parents=True, exist_ok=True)
+    partial = archive.with_suffix('.part')
+    subprocess.run(['curl', '--fail', '--location', '--retry', '3', '--retry-all-errors',
+                    '--connect-timeout', '20', '--max-time', '180', '--output', str(partial),
+                    'https://archive.mesa3d.org/' + archive.name], check=True)
+    if hashlib.sha256(partial.read_bytes()).hexdigest() != SOURCE_SHA:
+        raise ValueError('Mesa source checksum mismatch')
+    partial.replace(archive)
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == SOURCE_SHA
 
 spec = importlib.util.spec_from_file_location('m6', ROOT / 'tests/integration/m6.py')

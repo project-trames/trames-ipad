@@ -27,6 +27,8 @@
     "trames-host-compute",
     "trames-interpreter",
     "trames-kernel",
+    "trames-kernel-files",
+    "trames-kernel-net",
     "trames-linux",
     "trames-memory",
     "trames-native",

@@ -1316,25 +1316,36 @@ jobs:
           bash scripts/build-qemu-oracle.sh
           echo "$GITHUB_WORKSPACE/target/qemu-oracle/bin" >> "$GITHUB_PATH"
       - run: python3 runtime/scripts/build-guest-cli.py
+      - id: host_checks
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/reuse-linux-host.py
       - run: cargo fmt --all --check
       - name: Verify common Linux and execution backend dependency boundaries
         run: |
           python3 scripts/check-execution-boundaries.py
           python3 tests/integration/project-layout.py
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        if: steps.host_checks.outputs.reused != 'true'
       - run: cargo build --workspace --all-features --locked
       - run: cargo test --workspace --all-features --locked
+        if: steps.host_checks.outputs.reused != 'true'
       - name: Test the pinned common runtime workspace
+        if: steps.host_checks.outputs.reused != 'true'
         run: |
           python3 runtime/scripts/build-guest-cli.py --arch amd64
           CARGO_TARGET_DIR=target cargo test --manifest-path runtime/Cargo.toml --workspace --all-features --locked
       - name: Check region and task signal races with fully instrumented Rust standard library
+        if: steps.host_checks.outputs.reused != 'true'
         env:
           RUSTFLAGS: -Zsanitizer=thread
           CARGO_TARGET_DIR: target/thread-sanitizer
         run: |
           cargo test -Zbuild-std --manifest-path runtime/Cargo.toml -p trames-memory -p trames-kernel -p trames-accel --target x86_64-unknown-linux-gnu --locked --lib --tests
       - name: Check original-source native allocator C with address and undefined behavior sanitizers
+        if: steps.host_checks.outputs.reused != 'true'
         run: bash scripts/check-native-allocator.sh
       - uses: actions/cache/restore@v4
         id: cross-sources
@@ -1364,7 +1375,8 @@ jobs:
           CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
           AR_aarch64_unknown_linux_musl: aarch64-linux-gnu-ar
         run: |
-          cargo test -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel -p trames-vfs --target aarch64-unknown-linux-musl --locked
+          # Select a workspace package that pulls the Runtime crates into Cargo’s test graph.
+          cargo test -p trames-cli -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel -p trames-vfs --target aarch64-unknown-linux-musl --locked
           cargo build -p trames-cli --target aarch64-unknown-linux-musl --release --locked
       - name: Compare pinned Debian 13 glibc aliases, locales and complete native calls
         run: |

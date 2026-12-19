@@ -617,7 +617,8 @@ jobs:
           elif [[ '${{ needs.scope.outputs.targeted }}' == true ]]; then
             cargo test -p trames-shared -p trames-wayland -p trames-vfs -p trames-ffi --lib --locked
           else
-            cargo test -p trames-shared -p trames-wayland -p trames-native -p trames-compute -p trames-cpu -p trames-accel -p trames-memory -p trames-vfs -p trames-core --locked
+            # Keep each fixture’s concurrent workers without competing worker pools.
+            RUST_TEST_THREADS=1 cargo test -p trames-shared -p trames-wayland -p trames-native -p trames-compute -p trames-cpu -p trames-accel -p trames-memory -p trames-vfs -p trames-core --locked
           fi
       - name: Preserve Docker startup memory evidence
         if: ${{ always() && needs.scope.outputs.native_scope == 'memory-va' }}

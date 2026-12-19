@@ -27,6 +27,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate bundled instance manifest refresh and iOS embedding build
@@ -87,6 +88,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate affected Apple VFS and scheduler modules
@@ -201,6 +203,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate proc identity, socket timeouts, scheduler deadlines and iOS FFI
@@ -230,6 +233,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate overlay storage, Apple file IO and iOS FFI
@@ -254,6 +258,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate affected Apple kernel and network modules
@@ -283,6 +288,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate affected Apple network modules and iOS FFI
@@ -377,6 +383,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Build shared guest CLI
         run: python3 runtime/scripts/build-guest-cli.py
       - name: Validate hardware mappings and signal recovery before app builds
@@ -390,10 +397,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      # Only the current job's published guest payloads are reusable. Never
+      # restore a partial key for binaries, or skip the downstream Apple tests.
+      - id: inputs
+        name: Fingerprint guest sources, build recipes and runner image
+        run: |
+          digest=$({
+            git ls-files -s -- .github/workflows/ios.yml LICENSE include scripts accelerator patches tests/fixtures tests/integration/m6.py
+            git -C runtime ls-files -s -- LICENSE scripts patches crates/trames-native crates/trames-video crates/trames-vulkan
+          } | sha256sum | cut -d' ' -f1)
+          echo "key=guest-v1-${ImageOS}-${ImageVersion}-$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: guest
+        with:
+          key: ${{ steps.inputs.outputs.key }}
+          path: |
+            target/vulkan-guest
+            target/xwayland-native/xwayland-native-source.tar.gz
+            target/musl-hybrid/libc.so
+            target/musl-hybrid/manifest.json
+            target/musl-hybrid/musl-COPYRIGHT.txt
+            target/musl-hybrid/GPL-3.0.txt
+            target/musl-hybrid/musl-hybrid-1.2.5-source.tar.gz
+      - uses: actions/cache@v4
+        if: steps.guest.outputs.cache-hit != 'true'
+        with:
+          key: guest-sources-v1-${{ hashFiles('scripts/build-busybox.sh', 'scripts/build-zink-egl.py', 'scripts/build-xwayland-native.py', 'scripts/vulkan-upstream.json', 'runtime/scripts/build-video-ffmpeg.sh', 'scripts/zink-egl-requirements.txt') }}
+          restore-keys: guest-sources-v1-
+          path: |
+            target/busybox-build/downloads
+            target/alpine-download/*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
+            target/zink-inputs/mesa-*.tar.xz
+            target/xwayland/xwayland-*.tar.xz
+            target/video-ffmpeg/ffmpeg-*.tar.xz
+            target/vulkan-upstream/*.tar*
+            ~/.cache/pip
       - name: Install AArch64 source toolchain
+        if: steps.guest.outputs.cache-hit != 'true'
         run: sudo apt-get update && sudo apt-get install --yes gcc-aarch64-linux-gnu g++-aarch64-linux-gnu gcc-14-aarch64-linux-gnu g++-14-aarch64-linux-gnu binutils-aarch64-linux-gnu libvulkan-dev libva-dev glslang-tools libwayland-dev pkg-config bison flex ninja-build python3-venv patch
-      - run: bash scripts/build-musl-hybrid.sh > /tmp/musl-build.log 2>&1 || { tail -30 /tmp/musl-build.log; exit 1; }
+      - name: Build hybrid musl
+        if: steps.guest.outputs.cache-hit != 'true'
+        run: bash scripts/build-musl-hybrid.sh > /tmp/musl-build.log 2>&1 || { tail -30 /tmp/musl-build.log; exit 1; }
       - name: Build standard guest Vulkan ICD and retain original native GPU sources
+        if: steps.guest.outputs.cache-hit != 'true'
         run: |
           bash scripts/build-vulkan-fixtures.sh > /tmp/vulkan-build.log 2>&1 || { tail -30 /tmp/vulkan-build.log; exit 1; }
           python3 scripts/prepare-wayland-guest.py
@@ -461,7 +508,7 @@ jobs:
     needs: [scope, guest-musl, memory-abi, device-xwayland]
     if: ${{ !cancelled() && needs.scope.outputs.native_scope != 'firefox-memory' && needs.scope.outputs.native_scope != 'firefox-runtime' && needs.scope.outputs.native_scope != 'firefox-layout' && needs.scope.outputs.native_scope != 'firefox-mmu-cap' && needs.scope.outputs.native_scope != 'firefox-clock' && needs.scope.outputs.native_scope != 'compatibility-probe' && needs.scope.outputs.native_scope != 'xwayland-dialog' && needs.scope.outputs.native_scope != 'runtime-fastpaths' && needs.scope.outputs.native_scope != 'zink-foundation' && needs.scope.outputs.native_scope != 'zink-sync' && needs.scope.outputs.native_scope != 'zink-gles' && needs.scope.outputs.native_scope != 'vulkan-tf-engine' && needs.scope.outputs.native_scope != 'zink-wayland' && needs.scope.outputs.native_scope != 'docker-default' && needs.scope.outputs.native_scope != 'docker-default-lifecycle' && needs.scope.outputs.native_scope != 'container-isolation' && needs.scope.outputs.native_scope != 'container-network' && needs.scope.outputs.native_scope != 'container-storage' && needs.scope.outputs.repackage_run == '' && needs.scope.result == 'success' && (needs.device-xwayland.result == 'success' || needs.device-xwayland.result == 'skipped') && (needs.scope.outputs.frontend_only == 'true' || needs.scope.outputs.targeted == 'true' || (needs.guest-musl.result == 'success' && needs.memory-abi.result == 'success')) }}
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -476,6 +523,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: full-musl-library-and-source
@@ -580,6 +628,21 @@ jobs:
         run: brew install pkg-config libffi expat && bash scripts/test-wayland.sh
       - name: Generate Xcode project
         run: brew install xcodegen
+      - id: xcode
+        run: echo "version=$(xcodebuild -version | shasum -a 256 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: upstream
+        with:
+          key: apple-vulkan-v1-${{ hashFiles('scripts/vulkan-upstream.json') }}
+          path: |
+            target/vulkan-upstream/*.tar*
+      - uses: actions/cache/restore@v4
+        id: simulator_driver
+        with:
+          key: ios-simulator-moltenvk-v1-${{ steps.xcode.outputs.version }}-${{ hashFiles('scripts/vulkan-upstream.json', 'scripts/build-moltenvk.py', 'patches/moltenvk/**', 'runtime/crates/trames-vulkan/native/transform-feedback/**') }}
+          path: |
+            target/moltenvk-patched/ios-simulator-arm64-*/libMoltenVK.a
+            target/moltenvk-patched/ios-simulator-arm64-*/build.json
       - name: Link unsigned iPad simulator app
         id: link_simulator
         if: needs.scope.outputs.frontend_reused != 'true'
@@ -588,11 +651,30 @@ jobs:
           python3 - <<'PYCODE'
           import pathlib,plistlib
           root=pathlib.Path('apps/ios/build/simulator/Build/Products/Debug-iphonesimulator/Trames.app')
+          group=plistlib.loads((root/'Info.plist').read_bytes())['TramesAppGroup']
+          points=[]
           for extension in (root/'PlugIns').glob('*.appex'):
               info=plistlib.loads((extension/'Info.plist').read_bytes())
-              assert info['NSExtension']['NSExtensionPointIdentifier']=='com.apple.fileprovider-nonui'
-              assert info['NSExtension']['NSExtensionFileProviderDocumentGroup']==info['TramesAppGroup']
+              point=info['NSExtension']['NSExtensionPointIdentifier']
+              points.append(point)
+              assert info['TramesAppGroup']==group, extension
+              if point=='com.apple.fileprovider-nonui':
+                  assert info['NSExtension']['NSExtensionFileProviderDocumentGroup']==group, extension
+          assert sorted(points)==['com.apple.fileprovider-nonui','com.apple.share-services'], points
           PYCODE
+      - uses: actions/cache/save@v4
+        if: steps.link_simulator.outcome == 'success' && steps.simulator_driver.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.simulator_driver.outputs.cache-primary-key }}
+          path: |
+            target/moltenvk-patched/ios-simulator-arm64-*/libMoltenVK.a
+            target/moltenvk-patched/ios-simulator-arm64-*/build.json
+      - uses: actions/cache/save@v4
+        if: steps.link_simulator.outcome == 'success' && steps.upstream.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.upstream.outputs.cache-primary-key }}
+          path: |
+            target/vulkan-upstream/*.tar*
       - name: Exercise peer tabs and floating window gestures first
         if: needs.scope.outputs.frontend_reused != 'true' && needs.scope.outputs.critical_reused != 'true'
         timeout-minutes: 12
@@ -661,8 +743,22 @@ jobs:
           if [[ '${{ needs.scope.outputs.critical_reused }}' != true && ( '${{ job.status }}' == success || -f apps/ios/build/workspace-interaction-summary.json ) ]]; then
             python3 -c 'import json; s=json.load(open("apps/ios/build/workspace-interaction-summary.json")); assert s["failedTests"] == 0 and s["passedTests"] == 1, "Workspace gestures must pass too"'
           fi
+      - uses: actions/cache/restore@v4
+        id: device_driver
+        with:
+          key: ios-moltenvk-v1-${{ steps.xcode.outputs.version }}-${{ hashFiles('scripts/vulkan-upstream.json', 'scripts/build-moltenvk.py', 'patches/moltenvk/**', 'runtime/crates/trames-vulkan/native/transform-feedback/**') }}
+          path: |
+            target/moltenvk-patched/ios-arm64-*/libMoltenVK.a
+            target/moltenvk-patched/ios-arm64-*/build.json
       - name: Link unsigned iPad device app
         run: bash scripts/build-ios.sh device
+      - uses: actions/cache/save@v4
+        if: steps.device_driver.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.device_driver.outputs.cache-primary-key }}
+          path: |
+            target/moltenvk-patched/ios-arm64-*/libMoltenVK.a
+            target/moltenvk-patched/ios-arm64-*/build.json
       - name: Package unsigned device IPA for sideload signing
         run: |
           python3 scripts/package-ios.py \

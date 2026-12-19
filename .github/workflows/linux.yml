@@ -173,6 +173,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy, rust-src
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check unchanged original-musl fixture sources
         run: |
           git fetch --depth=1 origin 145db7629ce29fd1780619f20dbffee3a24418b9
@@ -238,6 +239,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: firefox-memory-fixture
@@ -275,6 +277,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check reservation and ordinary mapping layout
         run: |
           cargo fmt --all --check
@@ -298,6 +301,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Verify Apple ARM64 mapping layout and iOS embedding
         run: |
           uname -m
@@ -320,6 +324,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check unchanged original-musl fixture sources
         run: |
           git fetch --depth=1 origin c7e9c39ee02c2adfecead1157d041201365a5113
@@ -357,6 +362,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: firefox-socket-fixture
@@ -383,6 +389,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: firefox-memory-fixture
@@ -422,6 +429,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: firefox-clock-fixture
@@ -462,6 +470,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Prepare original signed Mesa and Wayland EGL clients
         run: |
           sudo apt-get update
@@ -545,6 +554,7 @@ jobs:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
           components: clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: zink-native-bundle
@@ -615,6 +625,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Prepare original guest ICD and signed Mesa clients
         run: |
           sudo apt-get update
@@ -732,6 +743,7 @@ jobs:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
           components: clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: actions/download-artifact@v4
         with:
           name: zink-native-bundle
@@ -876,6 +888,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check affected VFS and scheduling paths
         run: |
           cargo fmt --all --check
@@ -908,6 +921,7 @@ jobs:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check release workspace formatting, lints and all Rust tests
         if: needs.scope.outputs.native_scope != 'release-cross'
         run: |
@@ -933,6 +947,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly-2026-10-16
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Validate focused harness syntax and build unchanged release runtime
         run: |
           python3 - <<'PY'
@@ -968,6 +983,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Check affected modules
         if: needs.scope.outputs.skip_modules != 'true'
         run: |
@@ -1249,10 +1265,26 @@ jobs:
           toolchain: nightly-2026-10-16
           components: rustfmt, clippy, rust-src
           targets: aarch64-unknown-linux-musl
+      - uses: ./runtime/.github/actions/cargo-cache
+      - name: Identify Ubuntu image
+        id: image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: packages
+        with:
+          path: ${{ runner.temp }}/apt/*.deb
+          key: apt-oracle-v1-${{ runner.arch }}-${{ steps.image.outputs.version }}
+          restore-keys: apt-oracle-v1-${{ runner.arch }}-
       - name: Install independent AArch64 oracle and cross assembler
         run: |
+          mkdir -p "$RUNNER_TEMP/apt/partial"
           sudo apt-get update
-          sudo apt-get install --yes binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu qemu-user build-essential curl bzip2 openssl ninja-build pkg-config clang llvm libglib2.0-dev libasound2-dev python3-venv ripgrep
+          sudo apt-get -o Dir::Cache::archives="$RUNNER_TEMP/apt" install --yes binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu qemu-user build-essential curl bzip2 openssl ninja-build pkg-config clang llvm libglib2.0-dev libasound2-dev python3-venv ripgrep
+      - uses: actions/cache/save@v4
+        if: steps.packages.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/apt/*.deb
+          key: ${{ steps.packages.outputs.cache-primary-key }}
       - uses: actions/cache@v4
         with:
           path: target/qemu-oracle
@@ -1282,6 +1314,14 @@ jobs:
           cargo test -Zbuild-std --manifest-path runtime/Cargo.toml -p trames-memory -p trames-kernel -p trames-accel --target x86_64-unknown-linux-gnu --locked --lib --tests
       - name: Check original-source native allocator C with address and undefined behavior sanitizers
         run: bash scripts/check-native-allocator.sh
+      - uses: actions/cache/restore@v4
+        id: cross-sources
+        with:
+          key: cross-sources-v1-${{ hashFiles('scripts/build-busybox.sh', 'scripts/prepare-glibc.py') }}
+          restore-keys: cross-sources-v1-
+          path: |
+            target/busybox-build/downloads
+            target/glibc-hybrid/downloads
       - name: Execute ARM64 compute, memory and native worker tests under the independent oracle
         env:
           CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
@@ -1329,6 +1369,13 @@ jobs:
         run: |
           bash scripts/build-cpu-fixtures.sh
           python3 tests/integration/cpu-signals.py
+      - uses: actions/cache/save@v4
+        if: steps.cross-sources.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.cross-sources.outputs.cache-primary-key }}
+          path: |
+            target/busybox-build/downloads
+            target/glibc-hybrid/downloads
       - run: bash scripts/build-compatibility-log-fixtures.sh
       - run: python3 tests/integration/compatibility-log.py
       - name: Compare altstack, memory barriers and process file limits
@@ -1365,6 +1412,15 @@ jobs:
       - run: python3 tests/integration/terminal.py
         env:
           TRAMES_TEST_STORAGE: disk
+      # Fetch current signed indexes on every run. Reuse versioned packages only.
+      - uses: actions/cache/restore@v4
+        id: alpine
+        with:
+          key: alpine-tools-v1-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/prepare-alpine.sh', 'tests/integration/m6.py', 'tests/integration/nodejs.py') }}
+          restore-keys: alpine-tools-v1-
+          path: |
+            target/alpine-download/*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
       - name: Prepare pinned Alpine and dynamic fixtures
         run: bash scripts/prepare-alpine.sh
       - run: cargo build --release --workspace --all-features --locked
@@ -1541,6 +1597,13 @@ jobs:
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
+      - uses: actions/cache/save@v4
+        if: steps.alpine.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.alpine.outputs.cache-primary-key }}
+          path: |
+            target/alpine-download/*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
       - name: Compare retained timer waits and worker progress with native Linux
         run: |
           bash scripts/build-worker-wait-fixture.sh

@@ -24,6 +24,7 @@ jobs:
         with:
           toolchain: nightly-2026-10-16
           targets: aarch64-apple-ios
+      - uses: ./runtime/.github/actions/cargo-cache
       - name: Verify the Apple native build tools and device SDK
         run: xcrun --sdk iphoneos --show-sdk-path
       - name: Build the source-checked guest CLI

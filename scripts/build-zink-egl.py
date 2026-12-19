@@ -28,21 +28,9 @@ work = ROOT / 'target/mesa-egl'
 work.mkdir(parents=True, exist_ok=True)
 inputs = ROOT / 'target/zink-inputs'
 archive = inputs / ('mesa-' + VERSION + '.tar.xz')
-if not archive.exists():
-    inputs.mkdir(parents=True, exist_ok=True)
-    partial = archive.with_suffix('.part')
-    for base in ('https://archive.mesa3d.org/',
-                 'https://distfiles.alpinelinux.org/distfiles/v3.22/'):
-        result = subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error',
-                                 '--connect-timeout', '20', '--max-time', '180',
-                                 '--output', str(partial), base + archive.name])
-        if result.returncode == 0 and hashlib.sha256(partial.read_bytes()).hexdigest() == SOURCE_SHA:
-            partial.replace(archive)
-            break
-    else:
-        partial.unlink(missing_ok=True)
-        raise RuntimeError('Could not download a verified Mesa source archive')
-assert hashlib.sha256(archive.read_bytes()).hexdigest() == SOURCE_SHA
+subprocess.run(['python3', str(ROOT / 'scripts/fetch-verified.py'), str(archive), SOURCE_SHA,
+                'https://archive.mesa3d.org/',
+                'https://distfiles.alpinelinux.org/distfiles/v3.22/'], check=True)
 
 spec = importlib.util.spec_from_file_location('m6', ROOT / 'tests/integration/m6.py')
 m6 = importlib.util.module_from_spec(spec)
@@ -138,6 +126,7 @@ shutil.copyfile(source / 'docs/license.rst', notices / 'license.rst')
 for name in gallium_build.PATCHES:
     shutil.copyfile(ROOT / 'patches/mesa' / name, notices / name)
 shutil.copyfile(Path(__file__), notices / Path(__file__).name)
+shutil.copyfile(ROOT / "scripts/fetch-verified.py", notices / "fetch-verified.py")
 shutil.copyfile(ROOT / 'scripts/build-zink-gallium.py', notices / 'build-zink-gallium.py')
 for path in (source / 'src/util/blake3').glob('LICENSE*'):
     shutil.copyfile(path, notices / path.name)

@@ -14,7 +14,6 @@ import shlex
 import shutil
 import subprocess
 import tarfile
-import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
 work=ROOT/'target/xwayland-native'
@@ -23,9 +22,9 @@ version='24.1.9'
 source_sha='f297af27a84508db9b80d1cbbcc69c3801da38eb64c72f3b5b50f582459afdd0'
 archive=ROOT/'target/xwayland'/('xwayland-'+version+'.tar.xz')
 archive.parent.mkdir(parents=True,exist_ok=True)
-if not archive.exists():
-    with urllib.request.urlopen('https://www.x.org/releases/individual/xserver/'+archive.name,timeout=180) as r:archive.write_bytes(r.read())
-assert hashlib.sha256(archive.read_bytes()).hexdigest()==source_sha
+subprocess.run(['python3', str(ROOT / 'scripts/fetch-verified.py'), str(archive), source_sha,
+                'https://www.x.org/releases/individual/xserver/',
+                'https://distfiles.alpinelinux.org/distfiles/v3.22/'], check=True)
 spec=importlib.util.spec_from_file_location('m6',ROOT/'tests/integration/m6.py')
 m6=importlib.util.module_from_spec(spec);spec.loader.exec_module(m6)
 development=ROOT/'target/xwayland/development'
@@ -106,6 +105,7 @@ shutil.copyfile(patch,notices/patch.name)
 with tarfile.open(work/'xwayland-native-source.tar.gz','w:gz') as bundle:
     for path,name in [(archive,archive.name),(patch,'patches/xwayland/'+patch.name),
         (ROOT/'LICENSE','LICENSE'),(Path(__file__),'scripts/build-xwayland-native.py'),
+        (ROOT/"scripts/fetch-verified.py","scripts/fetch-verified.py"),
         (ROOT/'tests/integration/m6.py','tests/integration/m6.py')]:
         bundle.add(path,arcname=name)
     for path in adapter:

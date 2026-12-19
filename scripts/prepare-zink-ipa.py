@@ -60,7 +60,7 @@ def prepare():
         shutil.copyfile(patch, notices / patch.name)
     with tarfile.open(output / 'mesa-egl-25.1.9-source.tar.gz', 'w:gz') as source:
         source.add(archive, arcname='upstream/mesa-25.1.9.tar.xz')
-        for name in [*(str(p.relative_to(root)) for p in patches), 'scripts/build-zink-egl.py',
+        for name in [*(str(p.relative_to(root)) for p in patches), 'scripts/build-zink-egl.py', 'scripts/fetch-verified.py',
                      'scripts/build-zink-gallium.py', 'scripts/zink-egl-requirements.txt',
                      'scripts/prepare-zink-guest.py', 'tests/integration/m6.py', 'LICENSE']:
             source.add(root / name, arcname=name)

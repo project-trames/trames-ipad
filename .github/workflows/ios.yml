@@ -2,7 +2,9 @@ name: iPad frontend
 on:
   push:
     branches: [main]
+    paths-ignore: ['scripts/prepare-glibc.py', '.github/workflows/linux.yml']
   pull_request:
+    paths-ignore: ['scripts/prepare-glibc.py', '.github/workflows/linux.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -403,10 +405,12 @@ jobs:
         name: Fingerprint guest sources, build recipes and runner image
         run: |
           digest=$({
-            git ls-files -s -- .github/workflows/ios.yml LICENSE include scripts accelerator patches tests/fixtures tests/integration/m6.py
+            # Apple linking and test edits do not change the Linux guest build.
+            sed -n '/^  guest-musl:$/,/^  [a-zA-Z0-9_-]*:$/p' .github/workflows/ios.yml
+            git ls-files -s -- LICENSE include scripts accelerator patches tests/fixtures tests/integration/m6.py ':!scripts/prepare-glibc.py'
             git -C runtime ls-files -s -- LICENSE scripts patches crates/trames-native crates/trames-video crates/trames-vulkan
           } | sha256sum | cut -d' ' -f1)
-          echo "key=guest-v1-${ImageOS}-${ImageVersion}-$digest" >> "$GITHUB_OUTPUT"
+          echo "key=guest-v2-${ImageOS}-${ImageVersion}-$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: guest
         with:
@@ -643,14 +647,28 @@ jobs:
           path: |
             target/moltenvk-patched/ios-simulator-arm64-*/libMoltenVK.a
             target/moltenvk-patched/ios-simulator-arm64-*/build.json
+      - name: Match the simulator WebKit overlay to its runtime
+        if: needs.scope.outputs.frontend_reused != 'true'
+        run: |
+          # From iOS 18.4 the simulator exports the Swift overlay from WebKit.
+          # Older deployment targets emit a dependency on a missing dylib.
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${sdk//./-}"
+          device_id=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; print(next(d["udid"] for d in json.load(sys.stdin)["devices"][sys.argv[1]] if d["name"].startswith("iPad")))' "$runtime")
+          echo "device_id=$device_id" >> "$GITHUB_ENV"
+          echo "IPHONEOS_DEPLOYMENT_TARGET[sdk=iphonesimulator*] = $sdk" > "$RUNNER_TEMP/simulator.xcconfig"
+          echo "XCODE_XCCONFIG_FILE=$RUNNER_TEMP/simulator.xcconfig" >> "$GITHUB_ENV"
       - name: Link unsigned iPad simulator app
         id: link_simulator
         if: needs.scope.outputs.frontend_reused != 'true'
         run: |
           bash scripts/build-ios.sh simulator
           python3 - <<'PYCODE'
-          import pathlib,plistlib
+          import pathlib,plistlib,subprocess
           root=pathlib.Path('apps/ios/build/simulator/Build/Products/Debug-iphonesimulator/Trames.app')
+          for binary in [root/'Trames', *root.glob('Trames.debug.dylib')]:
+              linked=subprocess.check_output(['otool','-L',binary], text=True)
+              assert '/usr/lib/swift/libswiftWebKit.dylib' not in linked, linked
           group=plistlib.loads((root/'Info.plist').read_bytes())['TramesAppGroup']
           points=[]
           for extension in (root/'PlugIns').glob('*.appex'):
@@ -681,7 +699,6 @@ jobs:
         env:
           TRAMES_UI_CRITICAL: ${{ needs.scope.outputs.critical_test || 'TramesUITests/LaunchTests/testWorkspaceTabsDetachDockAndTerminalTitleRemainsVisible' }}
         run: |
-          device_id=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for rows in devices.values() for d in rows if d["name"].startswith("iPad")))')
           python3 -c 'import subprocess,sys; subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],check=True,timeout=180)' "$device_id"
           xcodebuild -project apps/ios/Trames.xcodeproj -scheme Trames -configuration Debug \
             -destination "platform=iOS Simulator,id=$device_id" -derivedDataPath apps/ios/build/simulator \
@@ -714,7 +731,6 @@ jobs:
           TRAMES_UI_CRITICAL: ${{ needs.scope.outputs.critical_test || 'TramesUITests/LaunchTests/testWorkspaceTabsDetachDockAndTerminalTitleRemainsVisible' }}
           TRAMES_UI_TARGETS: ${{ needs.scope.outputs.ui_targets }}
         run: |
-          device_id=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for rows in devices.values() for d in rows if d["name"].startswith("iPad")))')
           python3 -c 'import subprocess,sys; subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],check=True,timeout=180)' "$device_id"
           test_flags=()
           if [[ -n "$TRAMES_UI_TARGETS" ]]; then

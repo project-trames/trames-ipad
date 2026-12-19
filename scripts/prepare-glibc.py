@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Fetch SHA-pinned Debian 13 validation inputs; normal adapter builds are offline."""
-import argparse,hashlib,io,json,shutil,subprocess,tarfile
+import argparse,io,json,shutil,subprocess,tarfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 FILES={
@@ -20,8 +20,11 @@ def prepare(output,kernel_headers):
     cache=output/'downloads';cache.mkdir(parents=True,exist_ok=True);sysroot=output/'sysroot';sysroot.mkdir(exist_ok=True)
     for name,digest in FILES.items():
         file=cache/name
-        if not file.exists():subprocess.run(['curl','--fail','--location','--silent','--show-error','--max-time','120','--retry','2','https://deb.debian.org/debian/pool/main/g/glibc/'+name,'-o',str(file)],check=True)
-        if hashlib.sha256(file.read_bytes()).hexdigest()!=digest:raise ValueError('glibc input digest mismatch: '+name)
+        # Stable point releases disappear from the live pool. Keep the ABI pin.
+        live = 'https://deb.debian.org/debian/pool/main/g/glibc/'
+        snapshot = 'https://snapshot.debian.org/archive/debian/20260711T202405Z/pool/main/g/glibc/'
+        origins = [snapshot, live] if name.endswith('.deb') else [live, snapshot]
+        subprocess.run(['python3', str(ROOT/'scripts/fetch-verified.py'), str(file), digest, *origins], check=True)
         if name.endswith('.deb'):
             raw=file.read_bytes();at=8
             while at<len(raw):
@@ -33,9 +36,9 @@ def prepare(output,kernel_headers):
             with tarfile.open(file)as archive:unpack(archive,output/'source',[m for m in archive if '/localedata/'in m.name or m.name.endswith('/COPYING.LIB')])
     for name in ['linux','asm-generic']:
         link=sysroot/'usr/include'/name
-        if not link.exists():link.symlink_to(kernel_headers/name)
+        if not link.is_symlink() and not link.exists():link.symlink_to(kernel_headers/name)
     asm=sysroot/'usr/include/aarch64-linux-gnu/asm'
-    if not asm.exists():asm.symlink_to(kernel_headers/'asm'if(kernel_headers/'asm').exists()else Path('/usr/include/aarch64-linux-gnu/asm'))
+    if not asm.is_symlink() and not asm.exists():asm.symlink_to(kernel_headers/'asm'if(kernel_headers/'asm').exists()else Path('/usr/include/aarch64-linux-gnu/asm'))
     if not(sysroot/'lib').exists():(sysroot/'lib').symlink_to('usr/lib')
     (output/'inputs.json').write_text(json.dumps(FILES,indent=2)+'\n')
     return sysroot

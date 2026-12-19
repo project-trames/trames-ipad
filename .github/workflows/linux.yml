@@ -2,9 +2,9 @@ name: Linux runtime
 on:
   push:
     branches: [main]
-    paths-ignore: ['apps/ios/**', 'docs/**', '.github/workflows/ios.yml', '.github/workflows/ios-embedding.yml', 'scripts/ios-ci-scope.py', '.github/workflows/linux.yml', '.github/ios-validation-plan.json']
+    paths-ignore: ['apps/ios/**', 'docs/**', '.github/workflows/ios.yml', '.github/workflows/ios-embedding.yml', 'scripts/ios-ci-scope.py', '.github/ios-validation-plan.json']
   pull_request:
-    paths-ignore: ['apps/ios/**', 'docs/**', '.github/workflows/ios.yml', '.github/workflows/ios-embedding.yml', 'scripts/ios-ci-scope.py', '.github/workflows/linux.yml', '.github/ios-validation-plan.json']
+    paths-ignore: ['apps/ios/**', 'docs/**', '.github/workflows/ios.yml', '.github/workflows/ios-embedding.yml', 'scripts/ios-ci-scope.py', '.github/ios-validation-plan.json']
 permissions:
   contents: read
   actions: read
@@ -1239,6 +1239,28 @@ jobs:
           path: target/foot-acceptance/foot.log
           if-no-files-found: ignore
           retention-days: 7
+  arm64-kernel:
+    needs: scope
+    if: needs.scope.outputs.frontend_only != 'true' && needs.scope.outputs.targeted != 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-10-16
+          targets: aarch64-unknown-linux-musl
+      - uses: ./runtime/.github/actions/cargo-cache
+      - run: python3 runtime/scripts/build-guest-cli.py
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends musl-tools
+      # Timer ownership and signal delivery depend on real host scheduling.
+      - name: Exercise the ARM64 musl kernel on native workers
+        env:
+          CC_aarch64_unknown_linux_musl: musl-gcc
+          AR_aarch64_unknown_linux_musl: ar
+        run: cargo test -p trames-core --target aarch64-unknown-linux-musl --locked
   runtime:
     defaults:
       run:
@@ -1322,19 +1344,32 @@ jobs:
           path: |
             target/busybox-build/downloads
             target/glibc-hybrid/downloads
+      - name: Cross-build pinned musl and static BusyBox
+        run: |
+          if ! bash scripts/build-busybox.sh > target/busybox-build.log 2>&1; then
+            tail -100 target/busybox-build.log
+            exit 1
+          fi
+          tail -10 target/busybox-build.log
+      - run: python3 scripts/prepare-glibc.py
+      - uses: actions/cache/save@v4
+        if: steps.cross-sources.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.cross-sources.outputs.cache-primary-key }}
+          path: |
+            target/busybox-build/downloads
+            target/glibc-hybrid/downloads
       - name: Execute ARM64 compute, memory and native worker tests under the independent oracle
         env:
           CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
           AR_aarch64_unknown_linux_musl: aarch64-linux-gnu-ar
         run: |
-          bash scripts/build-busybox.sh --toolchain-only
-          cargo test -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel -p trames-vfs -p trames-core --target aarch64-unknown-linux-musl --locked
+          cargo test -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel -p trames-vfs --target aarch64-unknown-linux-musl --locked
           cargo build -p trames-cli --target aarch64-unknown-linux-musl --release --locked
       - name: Compare pinned Debian 13 glibc aliases, locales and complete native calls
         run: |
           sudo apt-get install --yes gcc-aarch64-linux-gnu
           cargo build -p trames-cli --release --locked
-          python3 scripts/prepare-glibc.py
           python3 scripts/build-glibc-fixtures.py
           qemu-aarch64 -cpu max -L target/glibc-hybrid/sysroot -E LOCPATH="$PWD/target/glibc-hybrid/sysroot/usr/lib/locale" target/glibc-hybrid/fixtures/glibc-probe > target/glibc-hybrid/oracle.stdout
           python3 tests/integration/glibc.py --oracle target/glibc-hybrid/oracle.stdout --bench-rounds 0
@@ -1358,24 +1393,10 @@ jobs:
       - run: python3 tests/differential/modern.py
       - run: python3 tests/differential/frint_rcpc.py
       - run: python3 tests/differential/coverage_extensions.py
-      - name: Cross-build pinned musl and static BusyBox
-        run: |
-          if ! bash scripts/build-busybox.sh > target/busybox-build.log 2>&1; then
-            tail -100 target/busybox-build.log
-            exit 1
-          fi
-          tail -10 target/busybox-build.log
       - name: Compare actual musl CPU fault handlers and context recovery
         run: |
           bash scripts/build-cpu-fixtures.sh
           python3 tests/integration/cpu-signals.py
-      - uses: actions/cache/save@v4
-        if: steps.cross-sources.outputs.cache-hit != 'true'
-        with:
-          key: ${{ steps.cross-sources.outputs.cache-primary-key }}
-          path: |
-            target/busybox-build/downloads
-            target/glibc-hybrid/downloads
       - run: bash scripts/build-compatibility-log-fixtures.sh
       - run: python3 tests/integration/compatibility-log.py
       - name: Compare altstack, memory barriers and process file limits

@@ -1445,8 +1445,23 @@ jobs:
           path: |
             target/alpine-download/*.apk
             target/alpine-download/alpine-minirootfs-*.tar.gz
+      - uses: actions/cache/restore@v4
+        if: steps.alpine.outputs.cache-hit != 'true'
+        id: alpine-base
+        with:
+          key: alpine-base-v1-${{ hashFiles('scripts/prepare-alpine.sh') }}
+          path: |
+            target/alpine-download/tree-*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
       - name: Prepare pinned Alpine and dynamic fixtures
         run: bash scripts/prepare-alpine.sh
+      - uses: actions/cache/save@v4
+        if: steps.alpine-base.outcome == 'success' && steps.alpine-base.outputs.cache-hit != 'true'
+        with:
+          key: ${{ steps.alpine-base.outputs.cache-primary-key }}
+          path: |
+            target/alpine-download/tree-*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
       - name: Compare altstack, memory barriers and process file limits
         run: |
           bash scripts/build-runtime-compat-fixtures.sh
@@ -1462,6 +1477,9 @@ jobs:
         run: |
           bash scripts/build-memory-budget-fixtures.sh
           python3 tests/integration/memory-budget.py
+      # All-features enables interpreter statistics on stderr. Integration
+      # comparisons require the uninstrumented CLI and compare stderr exactly.
+      - run: cargo build -p trames-cli --locked
       - run: python3 tests/integration/busybox.py
       - run: bash scripts/build-m2-fixtures.sh
       - run: python3 tests/integration/m2.py
@@ -1482,6 +1500,7 @@ jobs:
         env:
           TRAMES_TEST_STORAGE: disk
       - run: cargo build --release --workspace --all-features --locked
+      - run: cargo build --release -p trames-cli -p trames-ffi --locked
       - name: Build complete hybrid musl from pinned original source
         run: bash scripts/build-musl-hybrid.sh > /tmp/musl-build.log 2>&1 || { tail -30 /tmp/musl-build.log; exit 1; }
       - name: Compare full musl loader, startup, TLS, threads and pure functions

@@ -96,7 +96,7 @@ cwd = "/root"
     assert handle,error()
     wait(lambda:status(handle)['phase']!='starting')
     assert status(handle)['phase']=='running',status(handle)
-    assert status(handle)['budget_bytes']==16<<30
+    assert status(handle)['budget_bytes'] == options['volume_total'], status(handle)
     assert request(api.trames_environment_reset,payload={'store':str(active)})==1
     assert (active/'manifest').exists()
     output=bytearray()

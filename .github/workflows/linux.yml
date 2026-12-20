@@ -1502,6 +1502,7 @@ jobs:
       - run: cargo build --release --workspace --all-features --locked
       - run: cargo build --release -p trames-cli -p trames-ffi --locked
       - name: Build complete hybrid musl from pinned original source
+        id: hybrid_ready
         run: bash scripts/build-musl-hybrid.sh > /tmp/musl-build.log 2>&1 || { tail -30 /tmp/musl-build.log; exit 1; }
       - name: Compare full musl loader, startup, TLS, threads and pure functions
         run: |
@@ -1523,13 +1524,18 @@ jobs:
           path: target/accelerator-guest/libtrames-pure-v1.tar.gz
           if-no-files-found: error
           retention-days: 14
+      # Collect independent failures in one run. Each failing step still fails
+      # the job, and cancellation or missing build inputs stop the remaining work.
       - name: Validate dynamic Alpine, HTTPS trust and signed apk installation
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/m3.py
         env:
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - name: Validate virtual packet fabric, guest ABI and Alpine HTTPS gateway
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/virtual-network.py
       - name: Validate Linux endpoints, musl threads, ICMP and real Vim editing
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         # Allow unprivileged ICMP datagram sockets on this disposable runner.
         # The guest still has no host raw socket or host sysctl interface.
         run: |
@@ -1540,31 +1546,38 @@ jobs:
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
 
       - name: Exercise the embedding ABI with real Alpine PTY and disk streams
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           cargo build -p trames-ffi --release --locked
           TRAMES_TEST_MUSL="$GITHUB_WORKSPACE/target/musl-hybrid/libc.so" python3 tests/integration/embedding.py
 
       - name: Compare guest-created PTYs, hangups and sudo IPC with Linux and QEMU
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-pty-fixtures.sh
           python3 tests/integration/guest-pty.py
       - name: Validate signed sudo escalation, passwords, nested PTYs and interactive relay
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/sudo.py
         env:
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - name: Validate host timezone rules, guest date and Python daylight saving time
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/timezone.py
         env:
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - name: Compare inode-based execve and execveat with native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-fd-exec-fixtures.sh
           python3 tests/integration/fd-exec.py
       - name: Compare buffered AIO, SIGIO and exclusive epoll with native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-async-io-fixtures.sh
           python3 tests/integration/async-io.py
       - name: Validate guest UTS/mount/PID namespaces, init lifecycle and direct listeners
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-namespace-fixtures.sh
           python3 tests/integration/namespaces.py
@@ -1574,6 +1587,7 @@ jobs:
         env:
           TRAMES_REQUIRE_ICMP_EGRESS: '1'
       - name: Compare standard guest Vulkan compute and rasterization with the native software driver
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           sudo apt-get install --yes libvulkan-dev mesa-vulkan-drivers glslang-tools
           bash scripts/build-vulkan-fixtures.sh
@@ -1596,11 +1610,13 @@ jobs:
             target/vulkan-texture/*.ppm
           retention-days: 7
       - name: Validate signed Python anonymous ELF, pass_fds and libc fexecve
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/memfd-python.py
         env:
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
 
       - name: Signed Python install, repair and execution with 128 host descriptors
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/python.py
         # Large package/tool workflows use the development-host executor;
         # strict instruction/libm comparisons above execute ARM64 compute.
@@ -1608,42 +1624,50 @@ jobs:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - name: Validate guest capability enforcement and original signed libcap tools
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-capability-fixtures.sh
           python3 tests/integration/capabilities.py
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
       - name: Validate source credential mutation and original permission consumers
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-worker-credentials-fixture.sh
           python3 tests/integration/worker-credentials.py --backend interpreter --runner target/release/trames-run --fixture tests/fixtures/bin/worker-credentials --output target/worker-credentials
       - name: Compare signalfd and shared signal queues with native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-signalfd-fixtures.sh
           python3 tests/integration/signalfd.py
       - name: Compare Unix IPC, pipe metadata, parent death signals and OOM preferences
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-unix-fixtures.sh
           python3 tests/integration/unix-sockets.py
           bash scripts/build-systemd-fixtures.sh
           python3 tests/integration/systemd-abi.py
       - name: Validate guest cgroups and device BPF; compare dumpable with native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-cgroup-fixtures.sh
           python3 tests/integration/cgroups.py
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
       - name: Validate device inodes and scoped openat2 against native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-device-fixtures.sh
           python3 tests/integration/devices.py
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
       - name: Validate original signed guest crun container lifecycle
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/containers.py
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
       - name: Validate original Docker container payload, exit status, logs and cleanup
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/docker.py --require-run
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
@@ -1654,15 +1678,18 @@ jobs:
           path: target/docker-lifecycle/
           retention-days: 7
       - name: Compare M6 events, local IPC, POSIX locks and FIFO semantics with QEMU
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-m6-fixtures.sh
           python3 tests/integration/m6-abi.py
       - name: Compare ARM64 pthread, multicore atomics, memory barriers and shared futexes
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           set -o pipefail
           bash scripts/build-smp-fixtures.sh
           python3 tests/integration/smp.py | tee target/smp-workflow.log
       - name: Signed Node.js, default V8, libuv workers, HTTP and offline npm
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/nodejs.py | tee target/nodejs-tools.log
         env:
           TRAMES_CPUS: 4
@@ -1670,18 +1697,20 @@ jobs:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - name: Signed developer tools and complete guest workflows on a fresh persistent store
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: python3 tests/integration/m6.py | tee target/m6-tools.log
         env:
           TRAMES_RUNNER: ${{ github.workspace }}/target/release/trames-run
           TRAMES_TEST_MUSL: ${{ github.workspace }}/target/musl-hybrid/libc.so
       - uses: actions/cache/save@v4
-        if: steps.alpine.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' && steps.alpine.outputs.cache-hit != 'true' }}
         with:
           key: ${{ steps.alpine.outputs.cache-primary-key }}
           path: |
             target/alpine-download/*.apk
             target/alpine-download/alpine-minirootfs-*.tar.gz
       - name: Compare retained timer waits and worker progress with native Linux
+        if: ${{ !cancelled() && steps.hybrid_ready.outcome == 'success' }}
         run: |
           bash scripts/build-worker-wait-fixture.sh
           cc -O2 -Wall -Wextra -Werror -pthread -DTRAMES_HOST_ORACLE tests/fixtures/worker-wait.c -o target/worker-wait-oracle

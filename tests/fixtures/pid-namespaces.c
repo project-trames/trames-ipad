@@ -35,7 +35,13 @@ static void *thread(void *unused) {
         execv("/proc/self/exe", args); assert(0);
     }
     assert(getpid() == 1 && syscall(SYS_gettid) > 1);
-    assert(unshare(CLONE_NEWPID) == -1 && errno == EINVAL);
+    // Only this thread's future children enter the new PID namespace.
+    long tid = syscall(SYS_gettid);
+    assert(unshare(CLONE_NEWPID) == 0);
+    assert(getpid() == 1 && syscall(SYS_gettid) == tid);
+    pid_t child = fork(); assert(child >= 0);
+    if (!child) { assert(getpid() == 1 && getppid() == 0); _exit(0); }
+    waited(child);
     assert(syscall(SYS_tgkill, 1, syscall(SYS_gettid), 0) == 0);
     char b[128], expected[128];
     ssize_t n = readlink("/proc/thread-self", b, sizeof b - 1); assert(n > 0); b[n] = 0;
@@ -97,6 +103,7 @@ static int isolated(void *unused) {
     pthread_t t; assert(pthread_create(&t, NULL, thread, NULL) == 0 && pthread_join(t, NULL) == 0);
     p = fork(); assert(p >= 0);
     if (!p) {
+        assert(getpid() > 1 && getppid() == 1);
         assert(pthread_create(&t, NULL, thread, (void *)1) == 0);
         for (;;) pause();
     }

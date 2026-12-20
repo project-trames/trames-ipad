@@ -662,11 +662,84 @@ def firefox_memory_apple_retry(plan, repo, headers):
     return True
 
 
+def namespace_followup():
+    """Reuse a full main run only for isolated namespace fixture changes."""
+    if (os.getenv('GITHUB_EVENT_NAME') != 'push' or os.getenv('GITHUB_REF') != 'refs/heads/main'
+            or os.getenv('GITHUB_RUN_ATTEMPT', '1') != '1'):
+        return False
+    repo = os.environ['GITHUB_REPOSITORY']
+
+    def api(path):
+        request = urllib.request.Request(f'https://api.github.com/repos/{repo}/actions/{path}',
+            headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN']})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return json.load(response)
+
+    def git(*args):
+        return subprocess.check_output(['git', *args], text=True)
+
+    fixtures = {'tests/fixtures/pid-namespaces.c', 'tests/fixtures/pid-identity.c'}
+    linux = '.github/workflows/linux.yml'
+    apple = '.github/workflows/ios.yml'
+    scope = 'scripts/ios-ci-scope.py'
+    step = 'Validate guest UTS/mount/PID namespaces, init lifecycle and direct listeners'
+    for run in api('workflows/linux.yml/runs?event=push&branch=main&status=completed&per_page=5')['workflow_runs']:
+        sha = run['head_sha']
+        if run['head_repository']['full_name'] != repo or run['path'] != linux:
+            continue
+        if subprocess.call(['git', 'merge-base', '--is-ancestor', sha, 'HEAD']):
+            continue
+        paths = set(git('diff', '--name-only', sha, 'HEAD').splitlines())
+        if not paths & fixtures or paths - fixtures - {linux, apple, scope}:
+            continue
+        # The existing jobs and the original scope selector must be identical.
+        if Path(linux).read_text().split('\n  namespace-followup:\n')[0] != git('show', sha+':'+linux).split('\n  namespace-followup:\n')[0]:
+            continue
+        guard = "needs.scope.outputs.native_scope != 'namespace-followup' && "
+        if Path(apple).read_text().replace(guard, '') != git('show', sha+':'+apple).replace(guard, ''):
+            continue
+        def original_selector(text):
+            return text.split('def namespace_followup():')[0].split('def main():')[0] + text.split('    if Path(\'.github/runtime-ci-reuse.json\').exists():', 1)[1]
+        if original_selector(Path(scope).read_text()) != original_selector(git('show', sha+':'+scope)):
+            continue
+        jobs = api(f"runs/{run['id']}/jobs?per_page=100")['jobs']
+        if not any(j['name']=='arm64-kernel' and j['conclusion']=='success' for j in jobs):
+            continue
+        host = next((j for j in jobs if j['name']=='runtime'), None)
+        if not host or host['conclusion'] not in ('success','failure'):
+            continue
+        if not any(s['name']==step and s['conclusion'] in ('success','failure') for s in host['steps']):
+            continue
+        if any(s['conclusion']!='success' and s['name']!=step and not (
+                s['conclusion']=='skipped' and s['name'].startswith(('Run actions/cache/', 'Post Run actions/cache', 'Run actions/upload-artifact')))
+                for s in host['steps']):
+            continue
+        if any(j['conclusion'] not in ('success','skipped') and j['id']!=host['id'] for j in jobs):
+            continue
+        frontend = api(f'workflows/ios.yml/runs?event=push&branch=main&head_sha={sha}&status=success')
+        for previous in frontend['workflow_runs']:
+            if previous['head_sha'] != sha or previous['head_repository']['full_name'] != repo:
+                continue
+            if not any(j['name']=='apple-build' and j['conclusion']=='success'
+                       for j in api(f"runs/{previous['id']}/jobs?per_page=100")['jobs']):
+                continue
+            print('Verified unchanged checks:', host['html_url'], previous['html_url'])
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                output.write('frontend_only=false\ntargeted=true\nnative_scope=namespace-followup\nskip_linux_native=true\n')
+            return True
+    return False
+
+
 def main():
     if os.environ.get("TRAMES_FULL_CHECK") == "true":
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
             output.write("frontend_only=false\n")
         return
+    try:
+        if namespace_followup():
+            return
+    except Exception as error:
+        print('Namespace evidence unavailable, continuing normal scope selection:', error)
     if Path('.github/runtime-ci-reuse.json').exists():
         import importlib.util
         spec = importlib.util.spec_from_file_location('runtime_ci_reuse', 'scripts/runtime-ci-reuse.py')

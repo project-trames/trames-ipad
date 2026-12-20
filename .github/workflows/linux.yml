@@ -1733,3 +1733,91 @@ jobs:
             target/musl-hybrid/native-parallel-validation.json
             target/worker-wait-ci.*/
           if-no-files-found: error
+
+  namespace-followup:
+    needs: scope
+    if: needs.scope.outputs.native_scope == 'namespace-followup'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+      TRAMES_RUNNER: ${{ github.workspace }}/tests/differential/arm-runner.sh
+      TRAMES_REQUIRE_ICMP_EGRESS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-10-16
+          targets: aarch64-unknown-linux-musl
+      - uses: ./runtime/.github/actions/cargo-cache
+      - name: Identify Ubuntu image
+        id: image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: packages
+        with:
+          path: ${{ runner.temp }}/apt/*.deb
+          key: apt-oracle-v1-${{ runner.arch }}-${{ steps.image.outputs.version }}
+          restore-keys: apt-oracle-v1-${{ runner.arch }}-
+      - name: Install independent AArch64 oracle and cross assembler
+        run: |
+          mkdir -p "$RUNNER_TEMP/apt/partial"
+          sudo apt-get update
+          sudo apt-get -o Dir::Cache::archives="$RUNNER_TEMP/apt" install --yes binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu qemu-user build-essential curl bzip2 openssl ninja-build pkg-config clang llvm libglib2.0-dev libasound2-dev python3-venv ripgrep
+      - uses: actions/cache/save@v4
+        if: steps.packages.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/apt/*.deb
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+      - uses: actions/cache@v4
+        with:
+          path: target/qemu-oracle
+          key: qemu-10.0.13-aarch64-user-ubuntu24.04-4a59b74d-v1
+      - name: Build pinned independent QEMU oracle
+        run: |
+          bash scripts/build-qemu-oracle.sh
+          echo "$GITHUB_WORKSPACE/target/qemu-oracle/bin" >> "$GITHUB_PATH"
+      - run: python3 runtime/scripts/build-guest-cli.py
+      - uses: actions/cache/restore@v4
+        id: cross-sources
+        with:
+          key: cross-sources-v1-${{ hashFiles('scripts/build-busybox.sh', 'scripts/prepare-glibc.py') }}
+          restore-keys: cross-sources-v1-
+          path: |
+            target/busybox-build/downloads
+            target/glibc-hybrid/downloads
+      - run: bash scripts/build-busybox.sh
+      # Fetch current signed indexes on every run. Reuse versioned packages only.
+      - uses: actions/cache/restore@v4
+        id: alpine
+        with:
+          key: alpine-tools-v1-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/prepare-alpine.sh', 'tests/integration/m6.py', 'tests/integration/nodejs.py') }}
+          restore-keys: alpine-tools-v1-
+          path: |
+            target/alpine-download/*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
+      - uses: actions/cache/restore@v4
+        if: steps.alpine.outputs.cache-hit != 'true'
+        id: alpine-base
+        with:
+          key: alpine-base-v1-${{ hashFiles('scripts/prepare-alpine.sh') }}
+          path: |
+            target/alpine-download/tree-*.apk
+            target/alpine-download/alpine-minirootfs-*.tar.gz
+      - name: Prepare pinned Alpine and dynamic fixtures
+        run: bash scripts/prepare-alpine.sh
+
+      - name: Build the same ARM64 runner and host embedding library
+        env:
+          CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
+          AR_aarch64_unknown_linux_musl: aarch64-linux-gnu-ar
+        run: |
+          cargo build -p trames-cli --target aarch64-unknown-linux-musl --release --locked
+          cargo build -p trames-ffi --release --locked
+          bash scripts/build-namespace-fixtures.sh
+      - run: python3 tests/integration/namespaces.py
+      - run: python3 tests/integration/direct-network.py
+      - run: python3 tests/integration/unix-bind-signal.py
+      - run: python3 tests/integration/embedding-network.py

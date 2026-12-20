@@ -1818,6 +1818,10 @@ jobs:
           cargo build -p trames-ffi --release --locked
           bash scripts/build-namespace-fixtures.sh
       - run: python3 tests/integration/namespaces.py
-      - run: python3 tests/integration/direct-network.py
+      - name: Verify direct listeners and ICMP with the runner's group
+        run: |
+          gid=$(id -g)
+          sudo sysctl -w "net.ipv4.ping_group_range=$gid $gid"
+          python3 tests/integration/direct-network.py
       - run: python3 tests/integration/unix-bind-signal.py
       - run: python3 tests/integration/embedding-network.py

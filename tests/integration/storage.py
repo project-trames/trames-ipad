@@ -58,10 +58,17 @@ def main():
         # Default CLI backend is persistent in the explicitly selected host cwd.
         default = folder/'default'; default.mkdir()
         run([RUNNER, '--install-busybox', BUSYBOX, 'ash', '-c', 'echo default >saved'], default)
-        result = run([RUNNER, '--install-busybox', BUSYBOX, 'ash', '-c', 'cat saved'], default)
+        result = run([RUNNER, '--storage-info', '--install-busybox', BUSYBOX, 'ash', '-c', 'cat saved'], default)
         if result[1] != b'default\n': raise AssertionError('default disk mode did not persist')
         manifest = (default/'.trames/storage/manifest').read_bytes()
-        if struct.unpack_from('<Q', manifest, 12)[0] != 16 * 1024**3: raise AssertionError('new-store default is not 16 GiB')
+        # An unconfigured store persists the format maximum. Effective capacity
+        # follows the backing volume independently of that persisted limit.
+        if struct.unpack_from('<Q', manifest, 12)[0] != (1 << 63) - 1:
+            raise AssertionError('new-store unexpectedly has a logical quota')
+        volume = os.statvfs(default)
+        total = volume.f_blocks * volume.f_frsize
+        if f'budget_bytes: {total},' not in result[2].decode():
+            raise AssertionError(('default capacity mismatch', total, result[2]))
         automatic = folder/'auto'
         info = shell('true', '--storage-budget', 'auto', '--storage-info', store=automatic)[2].decode()
         manifest = (automatic/'manifest').read_bytes(); budget = struct.unpack_from('<Q', manifest, 12)[0]

@@ -88,8 +88,9 @@ links unpacked by Docker's archive code.
 
 ## Capacity
 
-New disk stores default to a 16 GiB logical file budget and 131,072 live inode /
-namespace-entry limits. Existing stores keep their recorded limits unless the
+New stores have no implicit quota. The manifest records the maximum signed
+64-bit file offset and maximum unsigned 32-bit node count by default.
+Existing stores keep their recorded limits unless the
 embedding app or CLI explicitly changes them. `--storage-budget 16GiB` accepts
 bytes or integer KiB/MiB/GiB/TiB units. `--storage-budget auto` records the selected
 volume's total capacity. The Linux CLI obtains volume figures from native `df`;

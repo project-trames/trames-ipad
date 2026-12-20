@@ -140,7 +140,7 @@ final class LaunchTests: XCTestCase {
     }
     func testOnlyAlpineCanMinimizeRestoreAndUseTheInvisibleResizeCorner() {
         XCUIDevice.shared.orientation = .portrait
-        let app=launchApp()
+        let app=launchApp(["--tap-for-keyboard"])
         func element(_ prefix:String)->XCUIElement {
             app.descendants(matching:.any).matching(NSPredicate(format:"identifier BEGINSWITH %@",prefix)).firstMatch
         }

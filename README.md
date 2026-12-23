@@ -144,6 +144,7 @@ bash scripts/build-ios.sh device
 ## Contributing & Security
 
 - **Contributing**: Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request or issue. Please note that public issues and pull requests are normally analyzed with AI tools—do not post secrets or personal data in public threads.
+- **AI Agent Consent**: AI agents interacting with this repository are requested to follow [`AGENT-CONSENT.md`](AGENT-CONSENT.md) (ARCP).
 - **Security**: To report a vulnerability privately, see [`SECURITY.md`](SECURITY.md).
 - **Support**: Best-effort support is available via [GitHub Issues](https://github.com/project-trames/trames-ipad/issues) or email (`project-trames@outlook.com`).
 

@@ -19,8 +19,23 @@ final class ReleaseQATests: XCTestCase {
         guard FileManager.default.fileExists(atPath:archive.path) else { throw TramesError.message("Pinned offline release rootfs is missing") }
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("release-qa-"+UUID().uuidString)
         try FileManager.default.createDirectory(at:scratch,withIntermediateDirectories:true)
-        defer { try? FileManager.default.removeItem(at:scratch) }
-        let session = try LocalSession(store:scratch.appendingPathComponent("store"),rootfs:archive,total:8<<30,available:8<<30,
+        let store = scratch.appendingPathComponent("store")
+        // close() requests shutdown. Wait for the storage owner before removing
+        // its directory, including when a workload throws midway through.
+        let failure: Error?
+        do {
+            try await runMatrix(requests, archive:archive, scratch:scratch, store:store)
+            failure = nil
+        } catch {
+            failure = error
+        }
+        try await LocalSession.reset(store:store)
+        try FileManager.default.removeItem(at:scratch)
+        if let failure { throw failure }
+    }
+
+    private func runMatrix(_ requests:[[String:Any]], archive:URL, scratch:URL, store:URL) async throws {
+        let session = try LocalSession(store:store,rootfs:archive,total:8<<30,available:8<<30,
             network:"loopback",muslLibc:try EnvironmentStore.muslLibrary(),pureAccelerator:true,
             memoryBudgetMiB:2048,processMemoryBudgetMiB:1024,multipleTerminals:true,
             distribution:ProcessInfo.processInfo.environment["TRAMES_RELEASE_QA_DISTRO"] ?? "alpine")
@@ -55,11 +70,13 @@ final class ReleaseQATests: XCTestCase {
             try await Task.sleep(for:.milliseconds(50))
         }
         try await send("stty -echo\n")
+        let encodedAgent = try XCTUnwrap(ProcessInfo.processInfo.environment["TRAMES_RELEASE_QA_AGENT"])
+        let agent = try XCTUnwrap(Data(base64Encoded: encodedAgent))
+        let localSource = scratch.appendingPathComponent("agent.py")
+        try agent.write(to: localSource)
         for request in requests {
             let id=try XCTUnwrap(request["id"] as? String), token=try XCTUnwrap(request["token"] as? String)
-            let source=try XCTUnwrap(request["guest_source"] as? String)
-            let localSource=scratch.appendingPathComponent("agent.py"),localRequest=scratch.appendingPathComponent("request.json")
-            try Data(source.utf8).write(to:localSource)
+            let localRequest=scratch.appendingPathComponent("request.json")
             try JSONSerialization.data(withJSONObject:request).write(to:localRequest)
             let guest="/tmp/trames-release-"+token
             try session.transfer(guest:guest+".py",host:localSource,export:false)
@@ -75,12 +92,15 @@ final class ReleaseQATests: XCTestCase {
                 }
             }
             defer {canvas.inspectFrame=nil}
-            let offset=transcript.endIndex
-            try await send("python3 \(guest).py \(guest).json; rm -f \(guest).py \(guest).json\n")
+            // With echo disabled, the shell prompt and the first protocol
+            // record would otherwise share a line. PTYs can also split a
+            // record across several reads, including between CR and LF.
+            transcript.removeAll(keepingCapacity:true)
+            try await send("printf '\\n'; python3 \(guest).py \(guest).json; rm -f \(guest).py \(guest).json\n")
             let deadline=Date().addingTimeInterval((request["timeout"] as? Double ?? 180)+90)
             while result==nil && Date()<deadline {
-                try pump();text=String(transcript[offset...])
-                let lines=text.components(separatedBy:"\n").map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}
+                try pump();text=transcript
+                let lines=text.components(separatedBy:.newlines).dropLast()
                 if !ready && lines.contains(where:{$0.hasPrefix("TRAMES_QA_READY:")}) {
                     let first=try XCTUnwrap(lines.first{$0.hasPrefix("TRAMES_QA_READY:")})
                     let payload=try JSONSerialization.jsonObject(with:Data(first.dropFirst("TRAMES_QA_READY:".count).utf8)) as? [String:Any]

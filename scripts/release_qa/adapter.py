@@ -110,7 +110,14 @@ def ipad(plan, output):
     target = plan['target']
     original = Path(target['xctestrun']).resolve()
     value = plistlib.loads(original.read_bytes())
-    environment = {'TRAMES_RELEASE_QA':base64.b64encode(json.dumps(plan['requests']).encode()).decode(),
+    # XCTest passes the plan through exec's environment. Send the shared
+    # agent once for the entire run, keeping every per-case input intact.
+    requests = [dict(r) for r in plan['requests']]
+    agents = {r.pop('guest_source') for r in requests}
+    if len(agents) != 1:
+        raise ValueError('iPad requires a single guest agent for this run')
+    environment = {'TRAMES_RELEASE_QA':base64.b64encode(json.dumps(requests,separators=(',',':')).encode()).decode(),
+                   'TRAMES_RELEASE_QA_AGENT':base64.b64encode(agents.pop().encode()).decode(),
                    'TRAMES_RELEASE_QA_ROOTFS':target['rootfs_in_app'],
                    'TRAMES_RELEASE_QA_DISTRO':target.get('distribution','alpine')}
     modified = 0

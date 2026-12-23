@@ -2,6 +2,7 @@ import ApplicationServices
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import CoreGraphics
+import Carbon.HIToolbox
 let token = CommandLine.arguments[1], output = CommandLine.arguments[2]
 let exactTitle = CommandLine.arguments.first(where: { $0.hasPrefix("--title=") }).map { String($0.dropFirst(8)) }
 let absent = CommandLine.arguments.contains("--expect-absent")
@@ -49,11 +50,33 @@ if input != nil || resize {
     if let input=input {
         Thread.sleep(forTimeInterval:0.2)
         let keyCodes:[Character:CGKeyCode] = ["a":0,"s":1,"d":2,"f":3,"h":4,"g":5,"z":6,"x":7,"c":8,"v":9,"b":11,"q":12,"w":13,"e":14,"r":15,"y":16,"t":17,"1":18,"2":19,"3":20,"4":21,"6":22,"5":23,"9":25,"7":26,"8":28,"0":29,"o":31,"u":32,"i":34,"p":35,"l":37,"j":38,"k":40,"n":45,"m":46]
-        for character in input {
-            guard let key=keyCodes[character] else { exit(9) }
+        // These physical key codes assume the US layout. A composing input
+        // method may consume Return or convert parts of the random token.
+        let keys = input.compactMap { keyCodes[$0] }
+        guard keys.count == input.count,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == ownerPID else { exit(9) }
+        func enabledLayout(_ name: String) -> TISInputSource? {
+            let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout." + name] as CFDictionary
+            guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue(),
+                  let first = (list as NSArray).firstObject else { return nil }
+            return (first as! TISInputSource)
+        }
+        guard let original = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let layout = enabledLayout("ABC") ?? enabledLayout("US") else { exit(10) }
+        let switched = !CFEqual(original, layout)
+        if switched {
+            guard TISSelectInputSource(layout) == noErr else { exit(10) }
+            Thread.sleep(forTimeInterval:0.2)
+        }
+        for key in keys + [36] {
             for down in [true,false] { CGEvent(keyboardEventSource:nil,virtualKey:key,keyDown:down)?.postToPid(ownerPID) }
         }
-        for down in [true,false] { CGEvent(keyboardEventSource:nil,virtualKey:36,keyDown:down)?.postToPid(ownerPID) }
+        if switched {
+            Thread.sleep(forTimeInterval:0.3)
+            if let current = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(), CFEqual(current, layout) {
+                guard TISSelectInputSource(original) == noErr else { exit(11) }
+            }
+        }
     }
     Thread.sleep(forTimeInterval:0.3)
 }

@@ -1,16 +1,21 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Run only inside the QA guest with the owned glibc snapshot mounted at /work.
+# Use <arch> --prepare-only before the first make test on a fresh snapshot.
 set -eu
 case "${1-}" in arm64|native) ;; *) exit 2 ;; esac
+case "$#:${2-}" in 1:|2:--prepare-only) ;; *) exit 2 ;; esac
 cd "/work/glibc-$1-build"
 src=../glibc-d2097651cc57834dbfcaa102ddfacae0d86cfb66
-test -f "$src/iconvdata/gconv-modules"
+test -s iconvdata/ISO8859-1.so
+test -s "$src/iconvdata/gconv-modules"
+test -s "$src/iconvdata/gconv-modules-extra.conf"
 mkdir -p iconvdata/gconv-modules.d
 for x in gconv-modules gconv-modules.d/gconv-modules-extra.conf; do
     f="$src/iconvdata/${x##*/}"
     if test -e "iconvdata/$x"; then cmp "$f" "iconvdata/$x"; else cp "$f" "iconvdata/$x"; fi
 done
+if test "${2-}" = --prepare-only; then exit 0; fi
 
 # Keep old evidence. Force upstream gen-locales.mk to regenerate the locales
 # even if a previous short write left a valid-looking LC_CTYPE timestamp.

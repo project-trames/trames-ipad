@@ -290,6 +290,9 @@ print('TRAMES_QA_RESULT:' + json.dumps(dict(status='completed', id='apps.code-se
                 result=WORKER['contract']({'runtime':d},request)
                 self.assertEqual(run.call_args.kwargs['cwd'],d)
                 self.assertEqual(result['status'],'completed')
+                self.assertNotIn('guest-amd64',run.call_args.args[0])
+                WORKER['contract']({'runtime':d,'platform':'windows','native_build_env':'tools.ps1'},request)
+                self.assertIn('guest-amd64',' '.join(run.call_args.args[0]))
 
     @unittest.skipUnless(os.name=='posix','synthetic shell fixture is POSIX')
     def test_real_transport_keeps_literal_script_and_checks_guest_results(self):

@@ -22,7 +22,8 @@ final class ReleaseQATests: XCTestCase {
         defer { try? FileManager.default.removeItem(at:scratch) }
         let session = try LocalSession(store:scratch.appendingPathComponent("store"),rootfs:archive,total:8<<30,available:8<<30,
             network:"loopback",muslLibc:try EnvironmentStore.muslLibrary(),pureAccelerator:true,
-            memoryBudgetMiB:2048,processMemoryBudgetMiB:1024,multipleTerminals:true)
+            memoryBudgetMiB:2048,processMemoryBudgetMiB:1024,multipleTerminals:true,
+            distribution:ProcessInfo.processInfo.environment["TRAMES_RELEASE_QA_DISTRO"] ?? "alpine")
         defer { session.close() }
         let previous = UIApplication.shared.connectedScenes.compactMap{$0 as? UIWindowScene}.flatMap(\.windows).first{$0.isKeyWindow}
         let window = UIWindow(windowScene:try XCTUnwrap(previous?.windowScene))

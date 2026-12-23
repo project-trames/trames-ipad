@@ -340,7 +340,9 @@ def one(target, request):
 def contract(target, request):
     if request['id'] != 'config.legacy-model' or not target.get('runtime'):
         return dict(id=request['id'], token=request['token'], status='blocked', reason='missing native contract/runtime binding')
-    argv = ['cargo', 'test', '--manifest-path', str(Path(target['runtime'])/'Cargo.toml'), '--locked', '-p', 'trames-distro', '--lib',
+    # Match the installed product's Guest CLI and its source receipt.
+    features = ['--features', 'guest-amd64'] if target.get('platform') == 'windows' else []
+    argv = ['cargo', 'test', '--manifest-path', str(Path(target['runtime'])/'Cargo.toml'), '--locked', '-p', 'trames-distro', *features, '--lib',
             'retired_configuration_fields_are_ignored_without_relaxing_values_or_host_grants', '--', '--nocapture']
     if os.name == 'nt':
         setup = target.get('native_build_env')

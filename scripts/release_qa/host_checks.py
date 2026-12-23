@@ -45,23 +45,29 @@ def run(target,request):
                 p=guest(['python3','-c',source,nonce]);logs['guest.log']=p.stdout+p.stderr
                 assert p.stdout==(nonce+'\n').encode()
                 result=dict(status='completed',assertions=dict(local_start=True,exact_command_output=True,external_network_disabled=True),startup_and_command_seconds=time.monotonic()-before)
-            elif windows:
-                config=json.loads(call(['env','config','get',target['environment']]).stdout)
-                mounts=[dict(target='/mnt/trames-qa-'+nonce,host=str(host),readonly=False)]
-                p=call(['env','config','set',target['environment'],'mounts',json.dumps(mounts),'--revision',config['revision']],check=False);logs['configure.log']=p.stdout+p.stderr;changed()
-                if p.returncode:
-                    result=dict(status='failed',reason='installed Windows product rejected host mount configuration',assertions={})
-                else:
-                    p=call(['env','start',target['environment']],check=False);logs['start.log']=p.stdout+p.stderr
-                    started=p.returncode==0
-                    result=dict(status='failed',reason='installed Windows host mount is unavailable: '+p.stderr.decode(errors='replace')[-2000:],assertions={})
             else:
                 rw='/mnt/trames-qa-'+nonce;ro=rw+'-ro'
+                mounts=[]
+                if windows and 'grants.toml' not in original:
+                    raise RuntimeError('missing original Windows grants file')
                 for suffix,path,mode in [('rw',rw,'rw'),('ro',ro,'ro')]:
-                    p=call(['env','share',target['environment'],'qa-'+nonce[:12]+'-'+suffix,str(host),path,mode]);logs['share-'+suffix+'.log']=p.stdout+p.stderr;changed()
+                    alias='qa-'+nonce[:12]+'-'+suffix
+                    if windows:
+                        p=call(['env','grant',target['environment'],'share',alias,str(host),mode])
+                        mounts.append(dict(target=path,share=alias,readonly=mode=='ro'))
+                    else:
+                        p=call(['env','share',target['environment'],alias,str(host),path,mode])
+                    logs['share-'+suffix+'.log']=p.stdout+p.stderr
+                    changed()
+                if windows:
+                    config=json.loads(call(['env','config','get',target['environment']]).stdout)
+                    p=call(['env','config','set',target['environment'],'mounts',json.dumps(mounts),'--revision',config['revision']])
+                    logs['configure.log']=p.stdout+p.stderr
+                    changed()
                 call(['env','start',target['environment']]);started=True
                 source='import pathlib,sys,base64,errno;rw,ro,payload,response=sys.argv[1:];rw=pathlib.Path(rw);ro=pathlib.Path(ro);assert (rw/"input").read_bytes()==base64.b64decode(payload);assert (ro/"input").read_bytes()==base64.b64decode(payload);(rw/"output").write_bytes(base64.b64decode(response));\ntry:(ro/"denied").write_bytes(b"must not reach host")\nexcept OSError as e:assert e.errno in [errno.EACCES,errno.EROFS],e\nelse:raise AssertionError("read-only mount accepted write")\nprint("mounts: ok")'
                 p=guest(['python3','-c',source,rw,ro,base64.b64encode(payload).decode(),base64.b64encode(response).decode()]);logs['guest.log']=p.stdout+p.stderr
+                call(['env','stop',target['environment']]);started=False
                 assert p.stdout==b'mounts: ok\n' and (host/'output').read_bytes()==response and not (host/'denied').exists()
                 result=dict(status='completed',assertions=dict(host_to_guest=True,guest_to_host=True,readonly_enforced=True))
     except (OSError,subprocess.SubprocessError,AssertionError,ValueError,RuntimeError) as error:

@@ -111,7 +111,8 @@ def ipad(plan, output):
     original = Path(target['xctestrun']).resolve()
     value = plistlib.loads(original.read_bytes())
     environment = {'TRAMES_RELEASE_QA':base64.b64encode(json.dumps(plan['requests']).encode()).decode(),
-                   'TRAMES_RELEASE_QA_ROOTFS':target['rootfs_in_app']}
+                   'TRAMES_RELEASE_QA_ROOTFS':target['rootfs_in_app'],
+                   'TRAMES_RELEASE_QA_DISTRO':target.get('distribution','alpine')}
     modified = 0
     def patch(node):
         nonlocal modified

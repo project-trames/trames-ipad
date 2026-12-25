@@ -1,4 +1,4 @@
-# Guest video texture import and Windows Firefox, 2026-12-25
+# Guest video texture import and Firefox on Mac and Windows, 2026-12-25
 
 ## Pixel checks
 
@@ -77,6 +77,54 @@ one drop and 192 imports. Both reported 96 total, successful VA initialization,
 no software shmem video frames and zero decoder CPU reads. A separate run of
 `direct` passed four frames on each Windows kernel and adapter, with eight
 plane imports and zero decoder readbacks per run.
+
+## Mac HVF Guest Firefox
+
+Apple M6, ARM64 Guest kernel, two vCPUs, 4096 MiB, Alpine 3.22, Firefox
+142.0-r0, FFmpeg 6.1.2-r2 and libva 2.22.0-r1. The HVF test monitor's
+offscreen Wayland presenter received the browser's composited GPU scenes.
+The Mac desktop launcher and physical display were outside this test.
+
+Boot an isolated Session image with the matching musl ICD, Trames VA driver
+and paired Mesa 25.1.9 EGL/Gallium libraries. Enable `TRAMES_SESSION_GPU`,
+`TRAMES_SESSION_DISPLAY`, `TRAMES_SESSION_VULKAN`, `TRAMES_SESSION_VIDEO` and
+`TRAMES_VIDEO_TRACE` on the monitor with value 1. Use the browser check
+above, with the following environment inside the Guest. The 1080p variant
+uses `testsrc2=size=1920x1080:rate=24` and `-x264-params slices=4`.
+
+```sh
+export GALLIUM_DRIVER=zink MESA_LOADER_DRIVER_OVERRIDE=zink
+export LIBGL_KOPPER_WAYLAND_NO_DRM=true
+export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/trames.json
+export LD_LIBRARY_PATH=/usr/local/lib/trames/graphics:/usr/local/lib/dri
+export LIBVA_DRIVER_NAME=trames LIBVA_DRIVERS_PATH=/usr/local/lib/dri
+```
+
+Without the native Wayland switch, playback ended with 96 callbacks, but
+Firefox reported software shmem frames and the monitor saw zero Vulkan
+submissions. The hardware check correctly failed. With the switch, Firefox's
+Wayland probe reported Zink on Apple M6 through MoltenVK, GLES 3.1 and
+`/dev/dri/renderD128`. The stock monitor recorded 95 video callbacks, one
+drop and 192 plane imports at 640×360. PCI detection and Zink capability
+warnings remained in the log. No Firefox sandbox setting was changed.
+
+For the following independent cold starts the test monitor logged the
+VideoToolbox hardware property, successful output callbacks and calls to
+`trames_video_frame_copy`. The runs used fresh profiles without a separate
+graphics probe. Both reported hardware H.264, 96 Firefox VA-API frames,
+zero software shmem video frames, an ended event, zero GPU losses and
+clean exits.
+
+| Clip | Hardware outputs | Video callbacks | Dropped | Y / UV imports | Decoder CPU reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 640×360 | 96 | 95 | 1 | 96 / 96 | 0 |
+| 1920×1080 | 96 | 96 | 0 | 97 / 97 | 0 |
+
+The import count measures calls and can exceed the number of decoded
+frames. The separate [VA readback probe](../../runtime/tests/abi/guest/video_vaapi.c)
+recorded four CPU reads for four frames with the same instrumentation.
+Other graphics transfers still occur. These four-second silent clips do
+not measure sustained frame rate, audio sync or pixel accuracy.
 
 ## Intel Firefox startup and shutdown remain open
 

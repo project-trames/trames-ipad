@@ -12,10 +12,12 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifndef TEST_DIRECT
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/hwcontext.h>
 #include <libavutil/hwcontext_vaapi.h>
+#endif
 #include <va/va.h>
 #include <va/va_drmcommon.h>
 #include <vulkan/vulkan.h>
@@ -35,10 +37,12 @@
 #define VK_OK(e) do { VkResult result=(e); if(result!=VK_SUCCESS) {fprintf(stderr,"%s = %d at %d\n",#e,result,__LINE__);abort();} } while(0)
 #define AV_OK(e) do { int result=(e); if(result<0) {char error[128];av_strerror(result,error,sizeof(error));fprintf(stderr,"%s = %s at %d\n",#e,error,__LINE__);abort();} } while(0)
 #define VA_OK(e) do { VAStatus result=(e); if(result!=VA_STATUS_SUCCESS) {fprintf(stderr,"%s = %s at %d\n",#e,vaErrorStr(result),__LINE__);abort();} } while(0)
+#ifndef TEST_DIRECT
 static enum AVPixelFormat select_vaapi(AVCodecContext *ctx,const enum AVPixelFormat *formats) {
     (void)ctx;for(;*formats!=AV_PIX_FMT_NONE;formats++)if(*formats==AV_PIX_FMT_VAAPI)return *formats;
     abort();
 }
+#endif
 #ifndef TEST_EGL
 static uint32_t memory_type(VkPhysicalDevice physical,uint32_t bits,VkMemoryPropertyFlags flags) {
     VkPhysicalDeviceMemoryProperties props;vkGetPhysicalDeviceMemoryProperties(physical,&props);
@@ -46,6 +50,7 @@ static uint32_t memory_type(VkPhysicalDevice physical,uint32_t bits,VkMemoryProp
     abort();
 }
 #endif
+#ifndef TEST_DIRECT
 static void send_fds(int socket,const int fds[2]) {
     char byte=1,control[CMSG_SPACE(2*sizeof(int))]={0};struct iovec io={&byte,1};
     struct msghdr msg={.msg_iov=&io,.msg_iovlen=1,.msg_control=control,.msg_controllen=sizeof(control)};
@@ -58,6 +63,7 @@ static void receive_fds(int socket,int fds[2]) {
     assert(recvmsg(socket,&msg,MSG_CMSG_CLOEXEC)==1 && byte==1 && !(msg.msg_flags&MSG_CTRUNC));
     struct cmsghdr *header=CMSG_FIRSTHDR(&msg);assert(header && header->cmsg_level==SOL_SOCKET && header->cmsg_type==SCM_RIGHTS && header->cmsg_len==CMSG_LEN(2*sizeof(int)));memcpy(fds,CMSG_DATA(header),2*sizeof(int));
 }
+#endif
 #ifndef TEST_EGL
 static void sample_vulkan(const VADRMPRIMESurfaceDescriptor *desc,int fds[2],const uint8_t *expected) {
     VkApplicationInfo app={.sType=VK_STRUCTURE_TYPE_APPLICATION_INFO,.apiVersion=VK_API_VERSION_1_2};
@@ -90,7 +96,7 @@ static void sample_vulkan(const VADRMPRIMESurfaceDescriptor *desc,int fds[2],con
         VkImportMemoryFdInfoKHR import={.sType=VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,.pNext=&dedicated,.handleType=VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,.fd=fds[plane]};VkMemoryAllocateInfo allocation={.sType=VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,.pNext=&import,.allocationSize=req.size,.memoryTypeIndex=memory_type(physical,req.memoryTypeBits&fd_props.memoryTypeBits,VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)};VkDeviceMemory memory;VK_OK(vkAllocateMemory(device,&allocation,NULL,&memory));assert(fcntl(fds[plane],F_GETFD)==-1);VK_OK(vkBindImageMemory(device,image,memory,0));
         VkBufferCreateInfo buffer_info={.sType=VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,.size=(uint64_t)width*height*bytes,.usage=VK_BUFFER_USAGE_TRANSFER_DST_BIT};VkBuffer buffer;VK_OK(vkCreateBuffer(device,&buffer_info,NULL,&buffer));vkGetBufferMemoryRequirements(device,buffer,&req);allocation=(VkMemoryAllocateInfo){.sType=VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,.allocationSize=req.size,.memoryTypeIndex=memory_type(physical,req.memoryTypeBits,VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)};VkDeviceMemory readback;VK_OK(vkAllocateMemory(device,&allocation,NULL,&readback));VK_OK(vkBindBufferMemory(device,buffer,readback,0));void *mapped;VK_OK(vkMapMemory(device,readback,0,VK_WHOLE_SIZE,0,&mapped));
         VkCommandBufferBeginInfo begin={.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};VK_OK(vkBeginCommandBuffer(command,&begin));
-        // Export waits for the actual VideoToolbox callback. Acquire the immutable
+        // Export waits for the native completion callback. Acquire the immutable
         // external contents using GENERAL, never an UNDEFINED discard transition.
         VkImageMemoryBarrier barrier={.sType=VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,.dstAccessMask=VK_ACCESS_TRANSFER_READ_BIT,.oldLayout=VK_IMAGE_LAYOUT_GENERAL,.newLayout=VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,.srcQueueFamilyIndex=VK_QUEUE_FAMILY_FOREIGN_EXT,.dstQueueFamilyIndex=family,.image=image,.subresourceRange={VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1}};vkCmdPipelineBarrier(command,VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,VK_PIPELINE_STAGE_TRANSFER_BIT,0,0,NULL,0,NULL,1,&barrier);
         VkBufferImageCopy region={.imageSubresource={VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},.imageExtent={width,height,1}};vkCmdCopyImageToBuffer(command,image,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,buffer,1,&region);
@@ -137,7 +143,29 @@ static void sample_egl(const VADRMPRIMESurfaceDescriptor *desc,int fds[2],const 
     assert(eglBindAPI(EGL_OPENGL_ES_API));EGLint config_attrs[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT,EGL_NONE};EGLConfig config;EGLint count;assert(eglChooseConfig(display,config_attrs,&config,1,&count) && count);
     EGLint context_attrs[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};EGLContext context=eglCreateContext(display,config,EGL_NO_CONTEXT,context_attrs);assert(context!=EGL_NO_CONTEXT && eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,context));
     PFNEGLCREATEIMAGEKHRPROC create=(void*)eglGetProcAddress("eglCreateImageKHR");PFNEGLDESTROYIMAGEKHRPROC destroy=(void*)eglGetProcAddress("eglDestroyImageKHR");PFNGLEGLIMAGETARGETTEXTURE2DOESPROC target=(void*)eglGetProcAddress("glEGLImageTargetTexture2DOES");assert(create && destroy && target);
-    fprintf(stderr,"EGL renderer: %s\n",glGetString(GL_RENDERER));assert(strstr((const char*)glGetString(GL_RENDERER),"MOLTENVK"));
+    // The bundled Mesa EGL may coexist with a distro GLVND libGLES.
+    // Resolve the complete GLES table on the context's own dispatch.
+#define GLES(name) PFN##name##PROC
+#define LOAD(type, name) GLES(type) name = (void*)eglGetProcAddress(#name); assert(name)
+    LOAD(GLGETSTRING, glGetString);
+    LOAD(GLGENTEXTURES, glGenTextures);
+    LOAD(GLBINDTEXTURE, glBindTexture);
+    LOAD(GLGETERROR, glGetError);
+    LOAD(GLGENFRAMEBUFFERS, glGenFramebuffers);
+    LOAD(GLBINDFRAMEBUFFER, glBindFramebuffer);
+    LOAD(GLFRAMEBUFFERTEXTURE2D, glFramebufferTexture2D);
+    LOAD(GLCHECKFRAMEBUFFERSTATUS, glCheckFramebufferStatus);
+    LOAD(GLREADPIXELS, glReadPixels);
+    LOAD(GLDELETEFRAMEBUFFERS, glDeleteFramebuffers);
+    LOAD(GLDELETETEXTURES, glDeleteTextures);
+#undef LOAD
+#undef GLES
+    const char *renderer = (const char*)glGetString(GL_RENDERER);
+    assert(renderer);
+    fprintf(stderr,"EGL renderer: %s\n",renderer);
+    assert(strstr(renderer,"zink") && (strstr(renderer,"MOLTENVK") ||
+           strstr(renderer,"NVIDIA_PROPRIETARY") || strstr(renderer,"INTEL_PROPRIETARY_WINDOWS") ||
+           strstr(renderer,"AMD_PROPRIETARY")));
     for(unsigned plane=0;plane<2;plane++) {
         uint32_t width=desc->width>>(plane!=0),height=desc->height>>(plane!=0);
         EGLint attrs[]={EGL_WIDTH,(EGLint)width,EGL_HEIGHT,(EGLint)height,EGL_LINUX_DRM_FOURCC_EXT,(EGLint)desc->layers[plane].drm_format,EGL_DMA_BUF_PLANE0_FD_EXT,fds[plane],EGL_DMA_BUF_PLANE0_OFFSET_EXT,0,EGL_DMA_BUF_PLANE0_PITCH_EXT,(EGLint)desc->layers[plane].pitch[0],EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT,0,EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT,0,EGL_NONE};
@@ -150,6 +178,15 @@ static void sample_egl(const VADRMPRIMESurfaceDescriptor *desc,int fds[2],const 
     assert(eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT));assert(eglDestroyContext(display,context));assert(eglTerminate(display));
 }
 #endif
+#ifdef TEST_DIRECT
+// Inject known pixels instead of reading the decoded frame back from VA.
+#ifdef TEST_EGL
+#define TRAMES_TEST_IMPORT sample_egl
+#else
+#define TRAMES_TEST_IMPORT sample_vulkan
+#endif
+#include "../../runtime/tests/abi/guest/video_vaapi.c"
+#else
 int main(int argc,char **argv) {
     assert(argc==2);av_log_set_level(AV_LOG_WARNING);
     AVBufferRef *hardware=NULL;AV_OK(av_hwdevice_ctx_create(&hardware,AV_HWDEVICE_TYPE_VAAPI,"/dev/dri/renderD128",NULL,0));
@@ -173,3 +210,4 @@ int main(int argc,char **argv) {
     close(sockets[1]);free(expected);puts("vaapi-native-import-ok: hardware H.264, export-before-sync, fork/SCM_RIGHTS, native GPU Y/UV pixels match software-visible VA frame");fflush(stdout);_exit(0);}
     close(sockets[1]);send_fds(sockets[0],fds);close(fds[0]);close(fds[1]);av_frame_free(&reference);av_frame_free(&frame);av_packet_free(&packet);avcodec_free_context(&codec);avformat_close_input(&input);av_buffer_unref(&hardware);free(expected);close(sockets[0]);int status;assert(waitpid(child,&status,0)==child && WIFEXITED(status) && WEXITSTATUS(status)==0);return 0;
 }
+#endif

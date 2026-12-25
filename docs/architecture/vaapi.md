@@ -14,8 +14,27 @@ completion token allocated from the shared wake namespace identifies one
 pending job. The monitor posts its result on the existing completion ring.
 Guest signals the original eventfd. Closing a decoder or reusing a surface
 does not invalidate a retained plane. Reading or mapping the planes can
-materialize a shared CPU snapshot. This path does not implement native GPU
-texture import for Guest or Windows.
+materialize a shared CPU snapshot. Vulkan imports the retained planes directly
+when the session also grants graphics access. Only the Guest kernel resolves
+the caller's FD to a monitor frame and plane. A query preserves the FD. An
+accepted memory import consumes it. The monitor imports from that board's
+video registry and keeps the native resource alive independently of the
+decoder, originating process and Linux descriptor.
+
+On Apple, the monitor imports the retained CoreVideo planes through Metal.
+On Windows, the decoder uses the Vulkan adapter LUID when available. DXGI
+may enumerate several adapters with the same name. Two D3D11 shader passes
+copy NV12 into R8 and RG8 GPU textures before signaling completion. The
+native handles remain in the host process. The Vulkan backend checks adapter
+identity and compatible memory types, then imports dedicated external memory.
+This avoids a decoder-to-CPU-to-GPU round trip. It still performs GPU copies.
+Explicit CPU access and video-only sessions retain the VA readback interface.
+
+When both VA and the paired Zink stack are active, the Linux launcher appends
+the app-owned VA driver directory to the graphics library search path. Firefox
+142's sandboxed RDD process needs this to open the selected library. Driver
+selection alone can leave the browser silently decoding in software. See the
+[GPU import and Firefox checks](../validation/video-import-20261225.md).
 
 Apple hosts use VideoToolbox. On Windows both Hosted and WHPX Guest use
 D3D11 H.264 VLD on a hardware adapter. Capability bit 8 selects the versioned

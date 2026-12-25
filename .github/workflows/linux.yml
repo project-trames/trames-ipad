@@ -1261,7 +1261,9 @@ jobs:
           CC_aarch64_unknown_linux_musl: musl-gcc
           AR_aarch64_unknown_linux_musl: ar
         # The 100k mount regression test also enforces a native wall-clock limit.
-        run: cargo test -p trames-core -p trames-vfs --target aarch64-unknown-linux-musl --locked
+        run: |
+          cargo test -p trames-core --target aarch64-unknown-linux-musl --locked
+          CARGO_TARGET_DIR=target cargo test --manifest-path runtime/Cargo.toml -p trames-vfs --target aarch64-unknown-linux-musl --locked
   runtime:
     defaults:
       run:
@@ -1376,8 +1378,9 @@ jobs:
           CC_aarch64_unknown_linux_musl: ${{ github.workspace }}/target/busybox-build/musl/bin/musl-gcc
           AR_aarch64_unknown_linux_musl: aarch64-linux-gnu-ar
         run: |
-          # Select a workspace package that pulls the Runtime crates into Cargo’s test graph.
-          cargo test -p trames-cli -p trames-compute -p trames-native -p trames-cpu -p trames-memory -p trames-accel --target aarch64-unknown-linux-musl --locked
+          # Each workspace owns the dev-dependencies of its tests.
+          cargo test -p trames-cli -p trames-compute -p trames-cpu --target aarch64-unknown-linux-musl --locked
+          CARGO_TARGET_DIR=target cargo test --manifest-path runtime/Cargo.toml -p trames-native -p trames-memory -p trames-accel --target aarch64-unknown-linux-musl --locked
           cargo build -p trames-cli --target aarch64-unknown-linux-musl --release --locked
       - name: Compare pinned Debian 13 glibc aliases, locales and complete native calls
         run: |

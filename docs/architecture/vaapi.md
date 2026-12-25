@@ -1,4 +1,46 @@
-# VA-API over VideoToolbox
+# VA-API hardware decode
+
+## Guest and Windows (2026-12-25)
+
+The ARM64 and amd64 Guest kernels use the same video profile as Hosted. A cold
+launch checks the environment's `components.vaapi`, the matching guest driver
+and native capabilities. The launch record provides the libva driver path and
+name. The ELF auxiliary vector publishes `0x54520009 = 0x10007` only for an
+enabled video session. The desktop and Vulkan permissions are independent.
+
+A Guest submits owned compressed samples through the existing GPU device
+window. The monitor owns the decoder and frame registry for that board. A
+completion token allocated from the shared wake namespace identifies one
+pending job. The monitor posts its result on the existing completion ring.
+Guest signals the original eventfd. Closing a decoder or reusing a surface
+does not invalidate a retained plane. Reading or mapping the planes can
+materialize a shared CPU snapshot. This path does not implement native GPU
+texture import for Guest or Windows.
+
+Apple hosts use VideoToolbox. On Windows both Hosted and WHPX Guest use
+D3D11 H.264 VLD on a hardware adapter. Capability bit 8 selects the versioned
+picture and quantization matrix layouts in
+[`picture.h`](../../runtime/crates/trames-video/guest/picture.h) for operation 5.
+The driver supplies VA surface IDs for decoded references, never host handles.
+The backend maps those IDs to decoder views, converts slice lengths to Annex B
+and copies the output to a retained NV12 texture before reusing a view.
+A DXGI event schedules the completion callback. Windows advertises only
+progressive 8-bit H.264 4:2:0 in this implementation. Linux host capabilities
+remain zero.
+
+For a named environment, stage `trames_drv_video.so` under the guest asset
+root in `<arch>/<libc>/` or install it in `/usr/local/lib/dri/` in the guest.
+The Mac build can reuse the shared musl GuestVideo assets. Point
+`TRAMES_GUEST_VIDEO_MUSL_DIR` and `TRAMES_GUEST_VIDEO_GLIBC_DIR` at the
+respective output directories of `runtime/scripts/build-video-guest.sh`
+to include other ARM64 builds. Use the companion Runtime driver for Windows. Rebuild the monitor and RAM
+templates together. See the [device validation](../validation/guest-video-20261225.md)
+for the exact combinations tested.
+
+## Apple Hosted implementation
+
+The rest of this document describes the original Apple Hosted path, including
+its separate GPU import and browser validation.
 
 Status: experimental H.264, HEVC and AV1 decode, updated 2026-11-12. The shared runtime,
 standard libva driver, retained image FDs, native Vulkan import and Mesa EGL

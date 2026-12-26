@@ -1,5 +1,5 @@
 {
   "Cargo.lock": "1af1bf68102b37cc3769163985b916c565f66752a5e1cbf1b26cba5723645344",
-  "apps/ios/project.yml": "77c5a5cfe8e5cf2ff01c9551df74cac6f58de31d4fbf31065b29cff4832a2b4e",
+  "apps/ios/project.yml": "330470c877fccbd837d84612d1ecf53721152a1063dda8ad2d7500a736f00f97",
   "tests/performance/boundary-cost/Cargo.lock": "e4d8645c9b2480b9668c571c1c74090f5698cd94cde398d384940fe6bfb81dc1"
 }

@@ -70,7 +70,30 @@ int main(void){
     fragmentSource="precision mediump float;uniform sampler2D bitmap;void main(){gl_FragColor=texture2D(bitmap,vec2(.5));}";
     glShaderSource(fragment,1,&fragmentSource,NULL);glCompileShader(fragment);glAttachShader(program,fragment);glLinkProgram(program);glGetProgramiv(program,GL_LINK_STATUS,&linked);check(linked,"HWUI bitmap sampling shader");glUseProgram(program);glUniform1i(glGetUniformLocation(program,"bitmap"),0);
     glDrawArrays(GL_TRIANGLES,0,3);glReadPixels(16,16,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixels);check(glGetError()==GL_NO_ERROR,"HWUI hardware bitmap sampling");check(pixels[0]==17&&pixels[1]==85&&pixels[2]==153&&pixels[3]==255,"HWUI uploaded bitmap pixels");
-    glDeleteTextures(1,&bitmapTexture);destroyImage(display,bitmapImage);AHardwareBuffer_release(bitmap);puts("android-egl: PASS HWUI sampled-only hardware bitmap upload, fence and pixels");
+    // HWUI may import the same bitmap for drawing while the uploader still
+    // owns its EGLImage. Retiring the uploader must not evict the reader.
+    EGLImageKHR drawImage=createImage(display,EGL_NO_CONTEXT,EGL_NATIVE_BUFFER_ANDROID,clientBuffer(bitmap),imageAttrs);
+    check(drawImage!=EGL_NO_IMAGE_KHR,"second hardware bitmap import");
+    GLuint drawTexture;
+    glGenTextures(1,&drawTexture);
+    glBindTexture(GL_TEXTURE_2D,drawTexture);
+    imageTarget(GL_TEXTURE_2D,drawImage);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+    for(int pass=0;pass<2;pass++){
+        if(pass){
+            glDeleteTextures(1,&bitmapTexture);
+            check(destroyImage(display,bitmapImage),"retire upload image");
+            glFinish();
+        }
+        glClear(GL_COLOR_BUFFER_BIT);
+        glDrawArrays(GL_TRIANGLES,0,3);
+        glReadPixels(16,16,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
+        check(glGetError()==GL_NO_ERROR,"sample overlapping hardware bitmap");
+        printf("AHB overlap pass=%d pixel=%u,%u,%u,%u\n",pass,pixels[0],pixels[1],pixels[2],pixels[3]);
+        check(pixels[0]==17&&pixels[1]==85&&pixels[2]==153&&pixels[3]==255,"surviving hardware bitmap pixels");
+    }
+    glDeleteTextures(1,&drawTexture);destroyImage(display,drawImage);AHardwareBuffer_release(bitmap);puts("android-egl: PASS HWUI sampled-only hardware bitmap upload, fence and pixels");
     glDeleteBuffers(1,&vertices);glDeleteProgram(program);glDeleteShader(vertex);glDeleteShader(fragment);glDeleteFramebuffers(1,&frame);glDeleteTextures(1,&texture);destroyImage(display,image);AHardwareBuffer_release(buffer);
     puts("android-egl: PASS original AHardwareBuffer/EGL native image GPU-to-CPU pixels");
     eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(display,context);eglDestroySurface(display,surface);eglTerminate(display);puts("android-egl: PASS original EGL/ANGLE pbuffer pixels");return 0;

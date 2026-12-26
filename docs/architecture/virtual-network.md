@@ -1,13 +1,13 @@
 # Userspace virtual IP fabric
 
-> The default CLI/iPad session now uses [direct native networking](direct-network.md).
-> This packet fabric remains explicitly selectable with `--virtual-network` and is
-> a building block for future guest network namespaces; it is not CLONE_NEWNET.
+> The default CLI/iPad session uses [direct native networking](direct-network.md).
+> `--virtual-network` selects the packet fabric explicitly. The Linux
+> [network namespace implementation](container-network-design.md) uses the
+> same stack for private interfaces and container traffic.
 
-Delivered after M3 on 10 October 2026. Each environment has an IP stack and
-independent service ports. TCP/UDP external traffic also traverses packets and
-the stack; a trusted gateway bridges it to supported native nonblocking sockets.
-There is no host NIC, TUN, route mutation, VPN entitlement or native raw socket.
+Each environment has an IP stack and independent service ports. A trusted
+gateway bridges external TCP/UDP to supported native nonblocking sockets.
+The host needs no virtual interface, route changes, VPN entitlement or raw socket.
 
 ~~~mermaid
 flowchart LR
@@ -30,20 +30,19 @@ flowchart LR
 | Private loopback in each environment | 127.0.0.1, ::1 |
 | Logical interfaces | lo (index 1), eth0 (index 2), MTU 1500 |
 
-One Fabric supports at most 16 simultaneous environments. Distinct fabrics are
-isolated, even if their IDs coincide. Environments share a fabric only when the
-trusted embedder explicitly gives them that same object. Binding another
-endpoint's IP returns EADDRNOTAVAIL. Private ports including 53/80 are allowed;
-no native listener is opened by a virtual bind. Duplicate live bindings in the
-same namespace remain rejected; SO_REUSEADDR records the request without enabling
-UDP port sharing or Linux's complete reuse/TIME_WAIT semantics.
+Each fabric has its own environment IDs and bindings. Environments can
+communicate through a shared fabric or a configured private Ethernet link.
+Binding an unassigned unicast address normally returns EADDRNOTAVAIL.
+A virtual bind alone opens no native listener. Overlapping binds take account
+of the address family, device, peer, socket state, SO_REUSEADDR and SO_REUSEPORT.
+A fresh TCP SYN may replace a TIME_WAIT entry after listener admission.
 
 Off denies sockets and ingress. Loopback allows the environment's loopback and
-own assigned addresses and denies peers/gateway. Outbound and Full allow virtual
-peers and ordinary unicast gateway egress; both can listen on their own/wildcard
-virtual addresses, without exposing a native listener. There is no automatic
-host-to-guest forwarding. IPv6-only defaults true; setting it false before bind
-supports IPv4-mapped addresses and dual-stack wildcard listeners.
+own assigned addresses and denies peers and the gateway. Outbound and Full
+allow virtual peers and ordinary unicast gateway egress. Both can listen on
+their own or wildcard virtual addresses. Publishing a host port is an explicit
+operation. Virtual IPv6 TCP and UDP sockets support mapped IPv4 addresses
+by default. Set IPV6_V6ONLY before binding to restrict a socket to IPv6.
 
 The library creates a Fabric with a fallible entropy check, then
 Network::virtual_network(&fabric, id, mode) or
@@ -57,41 +56,33 @@ to end or drop its session, as with the native backend.
 
 ## Packets, transport and limits
 
-smoltcp 0.12.0, pinned with default features disabled, supplies IP/TCP/UDP/ICMP
-processing: checksums, TCP sequencing/windowing/retransmission, connection
-handshake, FIN/RST and UDP datagram boundaries. Only its Medium::Ip device is
-enabled. Raw host and TUN devices, Ethernet, DHCP and multicast are disabled.
-Initial TCP sequence seeds and ephemeral port selection use host entropy.
+[trames-tcpip](../../runtime/vendor/trames-tcpip) supplies the IP interface,
+TCP sequencing, windows, retransmission, handshake and close, UDP datagrams,
+ICMP, raw IP and checksums. Each node has its own address list, socket
+table and packet port. The caller seeds initial sequences and ephemeral port
+selection from host entropy. The library has no dependency on host sockets.
 
-The adapter fragments outgoing IPv6 packets because this smoltcp version lacks
-that implementation. IPv4 outgoing fragmentation uses smoltcp. Both versions
-use adapter reassembly: out-of-order fragments are accepted, overlapping sets
-are poisoned until expiry, invalid offsets/lengths are rejected, and two
-incomplete datagrams per node expire after 60 seconds. Payload bounds are
-65,507 bytes for IPv4 UDP and 65,527 for IPv6 UDP. No IPv6 jumbograms or arbitrary
-extension-header chains are supplied by the socket API.
+The [Runtime packet path](../../runtime/docs/architecture/packet-networking.md)
+routes whole datagrams through policy and NAT before link fragmentation.
+The [migration report](../../runtime/docs/validation/trames-tcpip-20261226.md)
+covers packet traces, socket compatibility and throughput.
+Reassembly accepts out-of-order spans and rejects overlapping sets. Each
+family has a 4 MiB retention budget per cache. IPv4 entries expire after
+30 seconds and IPv6 follows the namespace timeout. IPv4 UDP can carry
+65,507 bytes and IPv6 UDP can carry 65,527 bytes without jumbograms.
 
-Each port has at most 96 incoming and 96 outgoing frames, each at most 1500
-bytes. Reassembled packets are bounded by the IP length limit. The stack permits
-256 aggregate handles/reservations per fabric, including gateway sockets,
-backlog entries and pending native connections; 64 guest socket objects per
-environment; and 64 native TCP/UDP/ICMP flows per fabric. Listener backlog is capped
-at eight per addressed IP. Wildcard listeners cover assigned and loopback
-addresses, plus IPv4 when explicitly dual stack, so a backlog consumes several
-handles. Quota checks precede allocations/accept side effects.
+Socket buffers can be resized. A UDP queue accounts for bytes and message
+descriptors separately, including zero-byte messages. An empty receive queue
+can take one datagram larger than its byte budget. The full payload counts
+until the reader consumes it. Shrinking below occupancy preserves unread
+data. TCP preserves receive credit already advertised to its peer. A full
+nonblocking writer can advance pending protocol work before returning EAGAIN.
 
-TCP/UDP/ICMP socket buffers are fixed at 64 KiB each direction. UDP/ICMP also have
-16 metadata slots. Guest SNDBUF/RCVBUF requests within the existing 256 KiB
-request cap are accepted but getters report the fixed capacity. Full Linux
-buffer autotuning is not claimed. Packet queues and two 65,535-byte reassembly
-buffers with bounded coverage metadata are extra resources, as are smoltcp's
-own protocol structures. These bounds constrain requests rather than promise
-an exact RSS limit. Tick work is limited to 32 fabric rounds per scheduler slice.
-
-The scheduler polls smoltcp deadlines and native interests, bounded by the
-existing 20 ms wait. Native POLLOUT is requested only for a pending connect or
-queued writes; full receive buffers stop native read interest. Closing a socket
-can retain its TCP handle for up to 30 seconds to drain queued bytes/FIN; explicit
+The scheduler combines protocol deadlines with native readiness. Only dirty
+nodes, pending input and due timers need protocol polling. Native POLLOUT
+is requested only for a pending connect or queued writes. Full receive
+buffers stop native read interest. Closing a socket can retain its TCP handle
+for up to 30 seconds to drain queued bytes and FIN. Explicit
 namespace finish resets connections and releases native flows. TCP handshake
 timeout is 60 seconds; established internal connections have no arbitrary idle
 timeout. Gateway TCP flows remain live while a guest socket owns them, including
@@ -114,7 +105,7 @@ IP/port. Native failures produce a checked RST and the translated guest errno,
 so EINPROGRESS/SO_ERROR/blocking connect remain meaningful. Both directions
 respect short transfers and bounded capacity. Native EOF sends FIN; guest FIN
 shuts down native writes after queued guest data is delivered. Valid stack resets
-are translated after smoltcp checks their sequence; stray out-of-window resets
+are translated after trames-tcpip checks their sequence. Out-of-window resets
 cannot turn normal EOF into ECONNRESET.
 
 UDP is reassembled before native forwarding. A connected native flow per
@@ -127,27 +118,23 @@ fall through to similarly addressed native services.
 DNS implements bounded A/AAAA queries over UDP and TCP, including length-framed
 TCP and truncated UDP replies. env2.trames, env3.trames etc resolve registered
 environments; gateway.trames resolves the gateway; localhost resolves private
-loopback; other .trames names return NXDOMAIN. Other names use supported host
-system resolution on at most two worker threads, with eight queued jobs and
-eight pending guest requests. Results contain at most eight addresses and a
-30-second TTL. Unsupported query types/compression return an explicit error.
-Timed-out/reused TCP DNS sessions check request tokens before delivering a late
-result. A running host getaddrinfo cannot be forcibly canceled; bounded workers
-can finish it without delivering to a ended session. This is ordinary system
-DNS, with no encrypted-DNS or full authoritative DNS claim.
+loopback; other .trames names return NXDOMAIN. Other names use the system
+resolver via an owned request. The endpoint cancels outstanding requests at
+teardown. Late completions are checked against their original request tokens.
 
 ICMP echo operates inside the fabric and at the gateway. The guest API supports
 SOCK_DGRAM/IPPROTO_ICMP or ICMPV6 and bounded guest SOCK_RAW ICMP packets, including
-the raw ABI used by Alpine BusyBox ping. Payloads are 8–1400 bytes. External echo
-uses native unprivileged ICMP datagram sockets, never native raw sockets. At most
-32 echo flows share the 64-flow limit and expire after 60 idle seconds. Replies
-retain guest identifiers and logical remote addresses; unavailable host permission
-or routing returns actual errors. Non-echo external raw ICMP and packet sockets
-remain unsupported. iPad ICMP behavior still requires physical acceptance.
-Read-only SIOCGIFCONF/NAME/INDEX/ADDR/NETMASK/MTU/FLAGS and NETLINK_ROUTE link/address/
-route dumps report guest interfaces; proc/sys views expose runtime statistics.
-Network configuration changes, multicast subscriptions and the full Linux
-interface ABI remain unsupported. See [Linux compatibility](linux-compat.md).
+the raw ABI used by Alpine BusyBox ping. For external echo, the gateway accepts
+8–1,400 byte ICMP messages and uses native unprivileged datagram sockets.
+Echo flows expire after 60 idle seconds or on loss of their owner. Replies
+retain guest identifiers and logical remote addresses. Host permission and
+routing errors propagate to the caller. Physical iPad behavior still needs
+device acceptance. AF_PACKET traffic stays within virtual interfaces.
+
+The Linux control plane exposes guest interfaces, routes and statistics
+through ioctls, NETLINK_ROUTE and proc/sys views. See the
+[packet networking scope](../../runtime/docs/architecture/packet-networking.md)
+for veth, bridge, VLAN, TUN/TAP, packet sockets, multicast and link operations.
 
 HTTP/TLS stays end-to-end in the guest. The gateway neither terminates TLS nor
 rewrites certificates or application requests. It opens no route unavailable to

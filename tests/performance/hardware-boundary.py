@@ -16,7 +16,11 @@ p.add_argument('--vulkan', type=Path, help='optional isolated Vulkan baseline cr
 a = p.parse_args()
 a.product = a.product.resolve()
 a.output.mkdir(parents=True, exist_ok=True)
-deps = {'trames-' + a.backend: a.product / 'crates' / ('trames-' + a.backend)}
+backend = 'trames-' + a.backend
+backend_dir = a.product / 'crates' / backend
+if not (backend_dir / 'Cargo.toml').is_file():
+    backend_dir = a.product / 'runtime/crates' / backend
+deps = {backend: backend_dir}
 for name in ['engine', 'execution', 'memory', 'accel', 'vulkan']:
     deps['trames-' + name] = a.product / 'runtime/crates' / ('trames-' + name)
 if a.vulkan:
@@ -35,8 +39,7 @@ overflow-checks = false
 [dependencies]
 '''
 manifest += ''.join(f'{name} = {{ path = {json.dumps(str(path))} }}\n' for name, path in deps.items())
-manifest += '[patch.crates-io]\n' + ''.join(
-    f'{name} = {{ path = {json.dumps(str(a.product / "runtime/vendor" / name))} }}\n'
-    for name in ['smoltcp', 'wayland-backend'])
+wayland = json.dumps(str(a.product / 'runtime/vendor/wayland-backend'))
+manifest += f'[patch.crates-io]\nwayland-backend = {{ path = {wayland} }}\n'
 (a.output / 'Cargo.toml').write_text(manifest)
 (a.output / 'main.rs').write_bytes(Path(__file__).with_suffix('.rs').read_bytes())

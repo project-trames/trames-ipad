@@ -38,7 +38,7 @@ SNAT/DNAT/MASQUERADE/CT zone。NAT/zone 的合法 hook 和优先级在事务提�
 ## 宿主边界与端口发布
 
 根 guest 的普通 socket 保留 BSD 路径；guest 设备路由或 OUTPUT 重定向走
-共享 smoltcp。容器出站必须经过 forwarding/filter 和实际源 NAT 绑定，才可
+共享 trames-tcpip。容器出站必须经过 forwarding/filter 和实际源 NAT 绑定，才可
 由有界 native TCP/UDP/ICMP 适配器访问宿主网络。`off/loopback/outbound/full`
 策略继续有效，unshare 或设置 forwarding 不会自动扩大宿主网络权限。
 

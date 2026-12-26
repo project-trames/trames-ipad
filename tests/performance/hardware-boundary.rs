@@ -8,7 +8,7 @@ use trames_execution::Registers;
 use trames_hvf::kernel::{Cpu, Engine};
 #[cfg(target_os = "linux")]
 use trames_kvm::kernel::{Cpu, Engine};
-use trames_memory::{parallel::Registry, Memory, Permissions};
+use trames_memory::{Memory, Permissions};
 use trames_vulkan::{Backend, Context, Invocation};
 
 fn wire(m: &mut Memory, address: u64, words: &[u64]) {
@@ -190,10 +190,8 @@ fn main() {
     cpu.set_x(20, 0x2000);
     cpu.set_x(21, if mode == "tape" { 32 } else { 8 });
     let mut engine = Engine::default();
-    let mut registry = Registry::default();
-    Cpu::prepare_hardware_memory(&mut memory, &mut registry).unwrap();
-    let mut view = memory.parallel_view(&mut registry).unwrap();
-    Cpu::prepare_hardware_view(&mut view);
+    Cpu::initialize_mm(&mut memory).unwrap();
+    let mut view = memory.task_memory().unwrap();
     let mut auth = trames_accel::native::Registry::default();
     for sample in 0..6 {
         let mut yields = 0;
@@ -202,7 +200,7 @@ fn main() {
         let start = Instant::now();
         for _ in 0..n {
             loop {
-                match cpu.run_parallel(&mut engine, &mut view, 1_048_576) {
+                match cpu.run_scheduled(&mut engine, &mut view, Some(1_048_576), false) {
                     SliceOutcome::Yield { .. } => {
                         yields += 1;
                         assert!(yields < n * 10 + 100);
@@ -255,7 +253,6 @@ fn main() {
         println!("{{\"mode\":\"{mode}\",\"calls\":{n},\"batch\":{batch},\"sample\":{sample},\"ns\":{ns},\"yields\":{yields},\"checksum\":{checksum}}}");
     }
     drop(view);
-    memory.commit_parallel().unwrap();
     if let Some(expected) = metadata {
         assert_eq!(memory.read_array::<64>(0x3000).unwrap(), expected);
     }

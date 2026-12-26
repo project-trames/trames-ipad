@@ -96,7 +96,7 @@ host netlink socket. Logical interfaces are lo and eth0 in virtual mode; native
 mode exposes the supported loopback view rather than host interface metadata.
 
 The virtual stack supports bounded SOCK_RAW ICMP/ICMPv6 plus existing ICMP
-datagram echo. Raw means guest IP packets handled by smoltcp, never a host raw
+datagram echo. Raw means guest IP packets handled by trames-tcpip, never a host raw
 socket. ICMP echo egress uses native unprivileged ICMP **datagram** sockets,
 validates requests, binds replies to namespace/source/destination/identifier,
 normalizes kernel-selected identifiers and rebuilds valid guest IP checksums.

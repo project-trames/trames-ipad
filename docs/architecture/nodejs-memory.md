@@ -60,7 +60,7 @@ WouldBlock becomes EAGAIN; the scheduler retries only blocking descriptors.
 TCP_KEEPIDLE, TCP_KEEPINTVL and TCP_KEEPCNT validate Linux ranges and support
 readback. Individual TCP settings preserve SO_KEEPALIVE. Native sockets translate
 to socket2's host API, including Apple's TCP_KEEPALIVE equivalent. Virtual TCP
-uses KEEP IDLE as smoltcp's idle/probe period; interval/count are retained
+uses KEEP IDLE as trames-tcpip's idle/probe period; interval/count are retained
 compatibility hints. They do not implement Linux's separate probe interval,
 retry-count expiration or host-gateway TCP tuning.
 

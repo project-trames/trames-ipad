@@ -25,7 +25,7 @@ Trames is a **userspace Linux compatibility runtime** executing inside the stand
 
 ## 3. Networking & Host Access
 
-- **Userspace Packet Stack**: Virtual networking runs in userspace (`smoltcp`) with private guest addressing and loopback. No host virtual network interface, host route mutation, or VPN entitlement is required.
+- **Userspace Packet Stack**: Virtual networking runs in userspace ([trames-tcpip](../../runtime/vendor/trames-tcpip)) with private guest addressing and loopback. No host virtual network interface, host route mutation, or VPN entitlement is required.
 - **Host Policy Applies**: Outbound guest TCP/UDP/ICMP egress uses ordinary nonblocking host sockets subject to iPadOS network permissions and host firewall rules. Guest TLS verification and package signatures (`apk`/`apt`) execute unchanged inside the guest.
 - **Host Access Controls**: Clipboard, file transfers, and host UI bridge actions are gated by per-environment Host Access settings plus iPadOS system permissions. Imported TOML profiles cannot silently escalate existing local grants.
 

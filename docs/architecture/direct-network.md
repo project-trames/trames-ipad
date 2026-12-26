@@ -1,7 +1,7 @@
 # 默认网络：原生连接与系统 DNS
 
 CLI 和 iPad LocalSession 默认采用 `full` 原生网络。TCP/UDP 直接进入宿主
-非阻塞 BSD socket；普通数据不再经过 smoltcp、10.0.0.1 或额外的 NAT/转发。
+非阻塞 BSD socket；普通数据不再经过 trames-tcpip、10.0.0.1 或额外的 NAT/转发。
 guest fork/dup 保持同一个 socket 的引用和 Linux 文件描述符语义。
 
 ```mermaid
@@ -22,7 +22,7 @@ flowchart LR
 - `full` 模式不额外禁止 1024 以下端口，最终由宿主 OS 的身份、沙箱和权限决定。
   `outbound`/`loopback` 保留先前的端口限制。guest root 不授予宿主 root 权限。
 - 可显式选择 `off`、`loopback` 或 `outbound`；库中未配置的 VFS 仍默认 Off。
-  `--virtual-network ID` 继续明确选择旧的独立 packet fabric。
+  `--virtual-network ID` 选择由 trames-tcpip 驱动的独立虚拟网络。
 
 网络受 iOS 的本地网络许可、实际路由/VPN、Wi-Fi 客户端隔离及 App 生命周期约束。
 切换到 Safari 后 App 可能被挂起；直接监听不等于后台常驻服务。真机 Safari/LAN

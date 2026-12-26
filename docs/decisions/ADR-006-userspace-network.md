@@ -7,13 +7,21 @@ following M3. Each environment needs private loopback and service ports, and
 ordinary Internet sockets must work on developer-signed iPadOS without TUN/VPN
 or hardware virtualization.
 
-Use pinned smoltcp 0.12.0 with the Medium::Ip adapter and explicit protocol
-features. All internal and external TCP/UDP socket flows traverse the packet
-stack. Share environments only through a trusted Fabric object. Gateway/DNS
-addresses are 10.0.0.1 and fd00::1; environment IDs are 2–254. The gateway bridges
-TCP streams and reassembled UDP datagrams to supported nonblocking native
-sockets. A transparent gateway preserves logical remote addresses and does not
-terminate TLS. The existing native backend remains available through ADR-005.
+The original implementation used smoltcp 0.12.0 with its Medium::Ip
+adapter. On 26 December 2026 the shared Runtime moved to
+[trames-tcpip](../../runtime/vendor/trames-tcpip) with a queue-backed IP
+device. The [packet network](../../runtime/docs/architecture/packet-networking.md)
+retains the native socket gateway and owns link fragmentation. See the
+[migration report](../../runtime/docs/validation/trames-tcpip-20261226.md).
+
+## Original decision
+
+In virtual mode, internal and external TCP/UDP socket flows traverse the
+packet stack. Share environments only through a trusted Fabric object.
+Gateway and DNS addresses are 10.0.0.1 and fd00::1. Environment IDs range
+from 2 to 254. The gateway bridges TCP streams and reassembled UDP datagrams
+to supported nonblocking native sockets. It preserves logical remote addresses
+and leaves TLS to the guest. The native backend remains available through ADR-005.
 
 Implement missing IPv6 fragmentation in the adapter and bounded reassembly for
 both IP versions, with overlap rejection and expiry. Bound namespace count,

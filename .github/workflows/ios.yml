@@ -98,7 +98,8 @@ jobs:
         run: |
           uname -m
           sysctl hw.pagesize
-          cargo test -p trames-vfs -p trames-core -p trames-linux --locked
+          CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs -p trames-linux --locked
+          cargo test -p trames-core --locked
       - name: Build original release baseline and candidate session libraries
         if: needs.scope.outputs.syscall_parallel != 'true'
         run: |
@@ -266,7 +267,8 @@ jobs:
       - name: Validate affected Apple kernel and network modules
         if: needs.scope.outputs.isolation_retry != 'true'
         run: |
-          cargo test -p trames-net -p trames-vfs -p trames-linux -p trames-core --lib --tests --locked
+          CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-net -p trames-vfs -p trames-linux --lib --tests --locked
+          cargo test -p trames-core --lib --tests --locked
           cargo test -p trames-cpu --lib disabled_authentication_and_ordering_hints_preserve_values --locked
           cargo check -p trames-ffi --target aarch64-apple-ios --locked
       - name: Retry failed Darwin fixture, new seccomp case and remaining Apple checks
@@ -590,13 +592,15 @@ jobs:
           if [[ '${{ needs.scope.outputs.native_scope }}' == worker-handoff ]]; then
             uname -m
             sysctl hw.pagesize
-            cargo test -p trames-shared -p trames-memory -p trames-linux -p trames-vfs -p trames-vulkan -p trames-accel -p trames-core --lib --tests --release --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-shared -p trames-memory -p trames-linux -p trames-vfs -p trames-vulkan -p trames-accel --lib --tests --release --locked
+            cargo test -p trames-core --lib --tests --release --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == wayland-input ]]; then
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-wayland --lib nested_popup_unmap --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == wayland-clipboard ]]; then
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-wayland --lib clipboard_permission --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == host-terminals ]]; then
-            cargo test -p trames-vfs -p trames-core -p trames-ffi --lib --tests --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs --lib --tests --locked
+            cargo test -p trames-core -p trames-ffi --lib --tests --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == runtime-costs ]]; then
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory --locked
             cargo test -p trames-core --lib --tests proc_map --locked
@@ -615,10 +619,12 @@ jobs:
             cargo build -p trames-cli --release --locked
             python3 tests/integration/docker-startup-memory.py
           elif [[ '${{ needs.scope.outputs.targeted }}' == true ]]; then
-            cargo test -p trames-shared -p trames-wayland -p trames-vfs -p trames-ffi --lib --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-shared -p trames-wayland -p trames-vfs --lib --locked
+            cargo test -p trames-ffi --lib --locked
           else
             # Keep each fixture’s concurrent workers without competing worker pools.
-            RUST_TEST_THREADS=1 cargo test -p trames-shared -p trames-wayland -p trames-native -p trames-compute -p trames-cpu -p trames-accel -p trames-memory -p trames-vfs -p trames-core --locked
+            RUST_TEST_THREADS=1 CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-shared -p trames-wayland -p trames-native -p trames-accel -p trames-memory -p trames-vfs --locked
+            RUST_TEST_THREADS=1 cargo test -p trames-compute -p trames-cpu -p trames-core --locked
           fi
       - name: Preserve Docker startup memory evidence
         if: ${{ always() && needs.scope.outputs.native_scope == 'memory-va' }}

@@ -67,12 +67,9 @@ def main():
             manifest += ', features = ["native-aarch64"]'
         manifest += ' }\n'
     manifest += 'serde_json = "=' + serde + '"\n[profile.release]\ndebug=0\nlto="thin"\n'
-    manifest += '[patch.crates-io]\n'
-    for name in ('smoltcp', 'wayland-backend'):
-        manifest += name + ' = { path = ' + json.dumps(str(root/'runtime/vendor'/name)) + ' }\n'
+    wayland = json.dumps(str(root / 'runtime/vendor/wayland-backend'))
+    manifest += f'[patch.crates-io]\nwayland-backend = {{ path = {wayland} }}\n'
     (output / 'Cargo.toml').write_text(manifest)
-    (output / '.cargo').mkdir()
-    shutil.copyfile(root/'.cargo/config.toml', output/'.cargo/config.toml')
     shutil.copyfile(root/'rust-toolchain.toml', output/'rust-toolchain.toml')
     shutil.copyfile(root/'Cargo.lock', output/'Cargo.lock')
     env = dict(os.environ, CARGO_BUILD_JOBS='2', CARGO_INCREMENTAL='0', CARGO_TARGET_DIR=str(a.target_dir.resolve()))

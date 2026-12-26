@@ -1,7 +1,7 @@
 # Guest Docker 网络与隔离路线
 
 目标是原版 Docker 在同一个 Trames Linux guest 内管理容器。继续使用原始
-Docker/containerd/crun、GPL 兼容的现有 smoltcp 协议栈和虚拟 Linux 内核对象；
+Docker/containerd/crun、GPL 兼容的现有 trames-tcpip 协议栈和虚拟 Linux 内核对象；
 不把宿主 Docker socket 或 iPad 网络权限当作容器实现。
 
 ## 已落地的隔离基础
@@ -24,7 +24,7 @@ seccomp=unconfined 或共享 IPC/cgroup namespace 来通过这一项验收。
 开发分支已接通 namespace 拓扑、成对 veth、bridge master、跨 netns FD 移动、
 IPv4/IPv6 地址和直连/经网关静态路由。独立协议栈由同一有界 fabric 调度，
 实际投递沿 up 的 veth 和 bridge 成员关系查找，断开成员或删除地址就停止可达。
-TCP/UDP 使用已有 smoltcp IP 层，不引入新的 CPU 锁，也不将所有 netns 全连接。
+TCP/UDP 使用已有 trames-tcpip IP 层，不引入新的 CPU 锁，也不将所有 netns 全连接。
 1/4 vCPU 的真实 guest 数据验收见[内部网络验证](../validation/container-network.md)
 与[根网络／转发验证](../validation/container-forwarding.md)。
 

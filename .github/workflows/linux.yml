@@ -193,7 +193,8 @@ jobs:
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory --lib --locked parallel::readonly
           else
             cargo clippy -p trames-memory -p trames-core -p trames-vfs --all-targets --no-deps --locked -- -D warnings
-            cargo test -p trames-memory -p trames-core -p trames-linux --lib --tests --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory -p trames-linux --lib --tests --locked
+            cargo test -p trames-core --lib --tests --locked
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs mapped --lib --locked
           fi
           cargo build -p trames-cli --release --locked
@@ -254,7 +255,8 @@ jobs:
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-linux --lib --locked network::tests::invalid_accept_destination_does_not_drop_queued_connection -- --exact
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory --lib --locked
           else
-            cargo test -p trames-memory -p trames-core -p trames-linux --lib --tests --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory -p trames-linux --lib --tests --locked
+            cargo test -p trames-core --lib --tests --locked
           fi
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs mapped --lib --locked
           cargo build -p trames-cli --release --locked
@@ -339,7 +341,8 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo clippy -p trames-vfs -p trames-linux -p trames-core -p trames-memory --all-targets --no-deps --locked -- -D warnings
-          cargo test -p trames-core -p trames-memory --lib --tests --locked
+          CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory --lib --tests --locked
+          cargo test -p trames-core --lib --tests --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs clone_resources --lib --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs process_tests --lib --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs mapped --lib --locked
@@ -371,7 +374,8 @@ jobs:
         run: |
           uname -m
           sysctl hw.pagesize
-          cargo test -p trames-core -p trames-memory --lib --tests --locked
+          CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-memory --lib --tests --locked
+          cargo test -p trames-core --lib --tests --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs clone_resources --lib --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs process_tests --lib --locked
           CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs mapped --lib --locked
@@ -893,7 +897,8 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo clippy -p trames-vfs -p trames-core -p trames-linux -p trames-ffi -p trames-cli --all-targets --all-features --locked -- -D warnings
-          cargo test -p trames-vfs -p trames-core -p trames-linux --locked
+          CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs -p trames-linux --locked
+          cargo test -p trames-core --locked
           python3 -m py_compile tests/performance/prepare-coremark.py tests/performance/session-coremark.py tests/performance/session-docker-tty.py
           cc -O2 -shared -fPIC -Wall -Wextra -Werror tests/performance/session-sampler.c -ldl -o /tmp/trames-session-sampler.so
           cc -O2 -shared -fPIC -Wall -Wextra -Werror tests/performance/disk-io-counts.c -ldl -pthread -o /tmp/trames-disk-counts.so
@@ -1006,7 +1011,8 @@ jobs:
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-wayland --lib clipboard_permission --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == host-terminals ]]; then
             cargo clippy -p trames-vfs -p trames-core -p trames-ffi --all-targets --locked -- -D warnings
-            cargo test -p trames-vfs -p trames-core -p trames-ffi --lib --tests --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-vfs --lib --tests --locked
+            cargo test -p trames-core -p trames-ffi --lib --tests --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == container-storage ]]; then
             if [[ '${{ needs.scope.outputs.storage_proc_only }}' == true ]]; then
               CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo clippy --manifest-path runtime/Cargo.toml -p trames-vfs --all-targets --locked -- -D warnings
@@ -1055,12 +1061,14 @@ jobs:
             cargo test -p trames-core --lib --tests seccomp --locked
           elif [[ '${{ needs.scope.outputs.native_scope }}' == container-isolation ]]; then
             cargo clippy -p trames-net -p trames-vfs -p trames-linux -p trames-core --all-targets --locked -- -D warnings
-            cargo test -p trames-net -p trames-vfs -p trames-linux -p trames-core --lib --tests --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-net -p trames-vfs -p trames-linux --lib --tests --locked
+            cargo test -p trames-core --lib --tests --locked
             CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-net --test virtual --locked
             cargo test -p trames-cpu --lib disabled_authentication_and_ordering_hints_preserve_values --locked
           else
             cargo clippy -p trames-shared -p trames-wayland -p trames-vfs -p trames-ffi --all-targets --locked -- -D warnings
-            cargo test -p trames-shared -p trames-wayland -p trames-vfs -p trames-ffi --lib --locked
+            CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}" cargo test --manifest-path runtime/Cargo.toml -p trames-shared -p trames-wayland -p trames-vfs --lib --locked
+            cargo test -p trames-ffi --lib --locked
           fi
       - name: Exercise original GTK3 and mousepad, including clipboard FD transfers
         if: needs.scope.outputs.skip_modules != 'true' && needs.scope.outputs.native_scope != 'host-terminals' && needs.scope.outputs.native_scope != 'container-isolation' && needs.scope.outputs.native_scope != 'container-network' && needs.scope.outputs.native_scope != 'container-storage' && needs.scope.outputs.native_scope != 'docker-default'

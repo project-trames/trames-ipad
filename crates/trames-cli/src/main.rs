@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#![recursion_limit = "512"]
+// Resolve Send through suspended calls and their shared network resources.
+#![recursion_limit = "1024"]
 use std::{
     env,
     fs::File,

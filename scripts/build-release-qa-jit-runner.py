@@ -30,11 +30,18 @@ def main():
     output = a.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     source_path = root / 'crates/trames-cli/src/main.rs'
+    android_policy = root / 'crates/trames-ffi/src/android_boot.rs'
     source = source_path.read_text()
     changes = {
         'use trames_core::{Runtime, DEFAULT_INSTRUCTION_LIMIT};':
+            'mod android_boot;\n'
             'use trames_core::DEFAULT_INSTRUCTION_LIMIT;\n'
             'type Runtime = trames_session::Runtime<trames_jit_v2::Cpu>;',
+        # Share the embedding's slow-device policy only for Android boots.
+        # The helper preserves explicit image settings and guest time.
+        '        trames_distro::android::prepare(&mut vfs)?;':
+            '        trames_distro::android::prepare(&mut vfs)?;\n'
+            '        android_boot::interpreter_timeouts(&mut vfs)?;',
         '    let backend = "cached";': '    let backend = "jit";',
         'fn run() -> Result<u8, Box<dyn std::error::Error>> {':
             'fn run() -> Result<u8, Box<dyn std::error::Error>> {\n'
@@ -50,6 +57,7 @@ def main():
         source = source.replace(before, after)
     (output / 'src').mkdir()
     (output / 'src/main.rs').write_text(source)
+    shutil.copyfile(android_policy, output / 'src/android_boot.rs')
     dependencies = {
         'trames-cli-common': root / 'cli',
         'trames-core': root / 'crates/trames-core',
@@ -81,6 +89,7 @@ def main():
     binary = a.target_dir.resolve() / 'release/trames-qa-jit-run'
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     receipt = dict(source_cli_sha256=sha(source_path), generated_cli_sha256=sha(output/'src/main.rs'),
+                   android_boot_sha256=sha(output/'src/android_boot.rs'),
                    transformations=changes, runner=str(binary), runner_sha256=sha(binary),
                    cargo_lock_sha256=sha(output/'Cargo.lock'), executor='software-jit', native_feature=True)
     (output / 'build.json').write_text(json.dumps(receipt, indent=2)+'\n')

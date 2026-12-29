@@ -2,6 +2,7 @@
 //! No host network or wall clock. See build.py for the isolated stack hooks.
 mod link;
 mod observer;
+mod risk;
 
 use link::{Case, Link, Sequence, tcp};
 use observer::{MILD, Observer, STOCK};
@@ -254,6 +255,16 @@ enum Policy {
 }
 
 fn trial(case: Case, seed: u64, policy: Policy, bytes: &[u8]) -> Stats {
+    simulate(case, seed, policy, bytes, None)
+}
+
+fn simulate(
+    case: Case,
+    seed: u64,
+    policy: Policy,
+    bytes: &[u8],
+    mut lab: Option<&mut risk::Lab<'_>>,
+) -> Stats {
     let outer_floor = if matches!(policy, Policy::Outer100) {
         100
     } else {
@@ -310,6 +321,11 @@ fn trial(case: Case, seed: u64, policy: Policy, bytes: &[u8]) -> Stats {
 
         let mut admission = (0, false);
         if let Some(pair) = &mut inner {
+            if let Some(lab) = lab.as_deref_mut()
+                && outer[0].tcp().recv_queue() != 0
+            {
+                lab.sender.reverse_data(ms);
+            }
             for d in 0..2 {
                 frame[d].decode(outer[1 - d].tcp(), &mut pair[1 - d]);
             }
@@ -336,10 +352,30 @@ fn trial(case: Case, seed: u64, policy: Policy, bytes: &[u8]) -> Stats {
         let mut sent = false;
         for (d, side) in outer.iter_mut().enumerate() {
             side.poll(now);
+            if d == 0
+                && let Some(lab) = lab.as_deref_mut()
+            {
+                lab.sender.observe(ms, side.tcp());
+            }
             for ip in side.port.tx.drain(..) {
+                if d == 0
+                    && let Some(lab) = lab.as_deref_mut()
+                {
+                    lab.sender.remember(&ip);
+                }
                 links[d].send(ms, ip, case, d, seed);
                 sent = true;
             }
+        }
+        if let Some(lab) = lab.as_deref_mut() {
+            if let Some(ip) = lab.sender.copy_head() {
+                let before = links[0].arrivals.len();
+                links[0].send_copy(ms, ip, case, seed);
+                lab.dropped += usize::from(links[0].arrivals.len() == before);
+                sent = true;
+            }
+            // Independent evaluation trace, inaccessible to the outer sender.
+            lab.record(ms, inner.as_mut().unwrap()[0].tcp().lab_timeouts());
         }
         let losses = outer[0].tcp().lab_losses();
         if stats.first_cut_ms == 0 && losses > 0 {
@@ -422,6 +458,9 @@ fn contents(n: usize) -> Vec<u8> {
 
 fn main() {
     let args: Vec<_> = std::env::args().collect();
+    if args[1] == "risk" {
+        return risk::run(&args[2..]);
+    }
     let case = Case::new(&args[1]);
     let seed = args[2].parse().unwrap();
     let file = contents(args[3].parse::<usize>().unwrap() * 1024);

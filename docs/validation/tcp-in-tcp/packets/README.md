@@ -4,6 +4,8 @@
 
 用真实的 trames-tcpip 0.14.0 状态机运行内外层 TCP，虚拟时钟驱动，链路与丢包为合成输入。没有连接公网，也没有更改 Runtime 或部署默认值。
 
+[后续的超时预警实验](risk/README.md)让外层只用本端可见的信号预测内层超时，分别测了即时补发、延迟补发和不干预的效果。
+
 ## 哪一部分有用
 
 基线 `stock` 是正常的 TCP-in-TCP。下表单位为 Mbit/s。每行使用 256 个配对种子。每种策略各传 256 份 4 MiB 的文件，总有效位数除以总完成时间。
@@ -101,7 +103,7 @@
 
 ## 复现
 
-在本目录运行。需要 Python 3.9+、仓库 Rust 工具链、Git、tar 和含指定提交的 Runtime 子模块。[构建脚本](build.py) 通过 git archive 将 Runtime `5cc321619e6c029e356b7ef18a6b78caa4ae37a9` 内的 trames-tcpip `bf939588c9f2934f6278a697cd4ef3e7c35ebb35` 导出到临时目录。仅在这份副本上加入统计、实验退让系数和 pacing 上限。脚本离线编译并先运行 8 项测试。
+在本目录运行。需要 Python 3.9+、仓库 Rust 工具链、Git、tar 和含指定提交的 Runtime 子模块。[构建脚本](build.py) 通过 git archive 将 Runtime `5cc321619e6c029e356b7ef18a6b78caa4ae37a9` 内的 trames-tcpip `bf939588c9f2934f6278a697cd4ef3e7c35ebb35` 导出到临时目录。仅在这份副本上加入统计、实验退让系数和 pacing 上限。脚本离线编译并先运行实验测试。
 
 ```sh
 python3 run.py

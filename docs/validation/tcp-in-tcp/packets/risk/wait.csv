@@ -1,0 +1,15 @@
+group,scope,windows,immediate_dropped,immediate_cleared,still_before_first_rto,deferred_dropped,deferred_cleared
+known,positive,236,228,5,53,1,37
+known,true_alert,50,49,0,16,0,14
+random,positive,0,0,0,0,0,0
+random,true_alert,0,0,0,0,0,0
+long,positive,9,1,5,1,0,0
+long,true_alert,2,1,0,0,0,0
+burst,positive,154,154,0,28,0,19
+burst,true_alert,39,39,0,11,0,9
+mixed,positive,73,73,0,24,1,18
+mixed,true_alert,9,9,0,5,0,5
+vary,positive,282,264,14,206,85,98
+vary,true_alert,49,49,0,44,18,25
+reverse,positive,258,0,0,191,0,0
+reverse,true_alert,45,0,0,43,0,0

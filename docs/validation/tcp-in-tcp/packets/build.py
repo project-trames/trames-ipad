@@ -60,6 +60,9 @@ impl Socket {
     pub fn lab_timeouts(&self) -> usize { self.path.lab_timeouts }
     pub fn lab_gap(&self) -> bool { self.rx.lab_gap() }
     pub fn lab_pending(&self) -> usize { self.tx.pending() }
+    pub fn lab_ack(&self) -> (u32, usize, usize) {
+        (self.tx.una, self.tx.flight, self.tx.scoreboard.sacked)
+    }
 }
 """)
 
